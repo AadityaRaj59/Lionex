@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LIONEX AI</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #0b0b0b;
+    color: #e5e5e5;
+}
+
+/* LAYOUT */
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: #111;
+    border-right: 1px solid #222;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    padding: 20px;
+    font-size: 20px;
+    color: #ff2e2e;
+    border-bottom: 1px solid #222;
+}
+
+.new-chat {
+    margin: 15px;
+    padding: 10px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.new-chat:hover {
+    background: #222;
+}
+
+/* CHAT LIST */
+.chat-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.chat-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+.chat-item:hover {
+    background: #1a1a1a;
+}
+
+.chat-item.active {
+    background: #ff2e2e;
+    color: white;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* HEADER */
+.ai-header {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.ai-title {
+    color: #ff2e2e;
+    font-size: 18px;
+}
+
+.ai-sub {
+    font-size: 12px;
+    color: #666;
+}
+
+/* CHAT AREA */
+.messages {
+    width: 100%;
+    max-width: 700px;
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px 100px;
+}
+
+/* MESSAGES */
+.msg {
+    max-width: 75%;
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 12px;
+}
+
+.user {
+    background: #ff2e2e;
+    color: white;
+    margin-left: auto;
+}
+
+.ai {
+    background: #1f1f1f;
+}
+
+/* INPUT */
+.input-area {
+    position: fixed;
+    bottom: 0;
+    left: 260px;
+    width: calc(100% - 260px);
+    display: flex;
+    justify-content: center;
+    padding: 15px;
+    background: #0b0b0b;
+    border-top: 1px solid #222;
+}
+
+.input-wrapper {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+}
+
+.chat-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #1a1a1a;
+    transition: 0.2s;
+}
+
+.chat-item:hover {
+    background: #1a1a1a;
+    transform: translateX(3px);
+}
+
+.input-wrapper input {
+    flex: 1;
+    padding: 12px;
+    background: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    color: white;
+}
+
+.logo {
+    cursor: pointer;
+}
+
+.delete-btn {
+    float: right;
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    opacity: 1;
+}
+
+.input-wrapper button {
+    margin-left: 10px;
+    padding: 12px 18px;
+    background: #ff2e2e;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+/* SCROLLBAR */
+.chat-list::-webkit-scrollbar,
+.messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-list::-webkit-scrollbar-thumb,
+.messages::-webkit-scrollbar-thumb {
+    background: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo" onclick="goDashboard()">LIONEX</div>
+        
+
+        <div class="new-chat" onclick="createNewChat()">+ New Chat</div>
+
+        <div class="chat-list" id="chatList"></div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <div class="ai-header">
+            <div class="ai-title">LIONEX AI</div>
+            <div class="ai-sub">AI-Native Intelligence System</div>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+    </div>
+
+</div>
+
+<!-- INPUT -->
+<div class="input-area">
+    <div class="input-wrapper">
+        <input type="text" id="input" placeholder="Ask anything...">
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+
+let currentChat = null;
+
+/* LOAD CHAT LIST */
+async function loadChats() {
+    let res = await fetch("/api/chats");
+    let data = await res.json();
+
+    let list = document.getElementById("chatList");
+    list.innerHTML = "";
+
+    data.chats.forEach(chat => {
+        let div = document.createElement("div");
+div.className = "chat-item";
+
+div.innerHTML = `
+    <span>${chat.title || "Chat"}</span>
+    <span class="delete-btn" onclick="deleteChat(${chat.id}, event)">🗑️</span>
+`;
+        
+
+        div.onclick = () => loadChat(chat.id);
+
+        if (chat.id === currentChat) {
+            div.classList.add("active");
+        }
+
+        list.appendChild(div);
+    });
+}
+
+async function createNewChat() {
+    let res = await fetch("/api/new-chat", {
+        method: "POST"
+    });
+
+    let data = await res.json();
+
+    currentChat = data.chat_id;
+
+    await loadChats();
+    await loadChat(currentChat);
+}
+
+async function loadChat(id) {
+    currentChat = id;
+
+    let res = await fetch(`/api/chat-history/${id}`);
+    let data = await res.json();
+
+    let box = document.getElementById("messages");
+    box.innerHTML = "";
+
+    data.history.forEach(msg => {
+        let cls = msg.role === "user" ? "user" : "ai";
+
+        if (msg.content.startsWith("[IMAGE]")) {
+            let url = msg.content.replace("[IMAGE]", "").trim();
+            box.innerHTML += `
+                <div class="msg ${cls}">
+                    <img src="${url}" style="max-width:300px; border-radius:10px;">
+                </div>
+            `;
+        } else {
+            box.innerHTML += `<div class="msg ${cls}">${msg.content}</div>`;
+        }
+    });
+
+    await loadChats();
+}
+
+/* CREATE NEW CHAT */
+async function send() {
+    let input = document.getElementById("input");
+    let text = input.value.trim();
+    if (!text || !currentChat) return;
+
+    let box = document.getElementById("messages");
+
+    // ✅ USER MESSAGE
+    box.innerHTML += `<div class="msg user">${text}</div>`;
+    input.value = "";
+
+    // ✅ AI MESSAGE CONTAINER
+    let aiMsg = document.createElement("div");
+    aiMsg.className = "msg ai";
+    aiMsg.innerHTML = "⏳...";
+    box.appendChild(aiMsg);
+
+    box.scrollTo({
+        top: box.scrollHeight,
+        behavior: "smooth"
+    });
+
+    try {
+        let res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                message: text,
+                chat_id: currentChat
+            })
+        });
+
+        // 🔥 TRY JSON FIRST (IMAGE CASE)
+        let clone = res.clone();
+
+        try {
+            let data = await clone.json();
+
+            if (data.reply) {
+
+                // ✅ IMAGE RESPONSE
+                if (data.reply.startsWith("[IMAGE]")) {
+                    let url = data.reply.replace("[IMAGE]", "").trim();
+
+                    aiMsg.innerHTML = `
+                        <div style="display:flex; justify-content:center; align-items:center; min-height:200px;">
+                            <span style="color:#888;">Generating image...</span>
+                            <img src="${url}"
+                                 style="display:none; max-width:320px; border-radius:12px; margin-left:10px;"
+                                 onload="
+                                    this.style.display='block';
+                                    this.previousElementSibling.remove();
+                                 "
+                                 onerror="
+                                    this.style.display='block';
+                                    this.src='https://picsum.photos/400/300';
+                                    this.previousElementSibling.innerText='⚠️ Failed, showing fallback';
+                                 ">
+                        </div>
+                    `;
+                } 
+                // ✅ NORMAL TEXT RESPONSE
+                else {
+                    aiMsg.innerText = data.reply;
+                }
+
+                return;
+            }
+        } catch (e) {
+            // Not JSON → fallback to streaming
+        }
+
+        // 🔥 STREAMING TEXT RESPONSE
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        let full = "";
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            full += chunk;
+
+            aiMsg.innerText = full;
+
+            box.scrollTo({
+                top: box.scrollHeight,
+                behavior: "smooth"
+            });
+        }
+
+        // 🔥 HANDLE IMAGE AFTER STREAM (safety)
+        if (full.startsWith("[IMAGE]")) {
+            let url = full.replace("[IMAGE]", "").trim();
+
+            aiMsg.innerHTML = `
+                <div style="display:flex; justify-content:center; align-items:center; min-height:200px;">
+                    <span style="color:#888;">Generating image...</span>
+                    <img src="${url}"
+                         style="display:none; max-width:320px; border-radius:12px; margin-left:10px;"
+                         onload="
+                            this.style.display='block';
+                            this.previousElementSibling.remove();
+                         "
+                         onerror="
+                            this.style.display='block';
+                            this.src='https://picsum.photos/400/300';
+                            this.previousElementSibling.innerText='⚠️ Failed, showing fallback';
+                         ">
+                </div>
+            `;
+        }
+
+    } catch (err) {
+        console.error("CHAT ERROR:", err);
+        aiMsg.innerText = "⚠️ Error generating response";
+    }
+}
+
+async function deleteChat(id, e) {
+    e.stopPropagation();
+
+    await fetch(`/api/delete-chat/${id}`, {
+        method: "POST"
+    });
+
+    if (currentChat === id) {
+        let res = await fetch("/api/chats");
+        let data = await res.json();
+
+        if (data.chats.length > 0) {
+            loadChat(data.chats[0].id);
+        } else {
+            createNewChat();
+        }
+    }
+
+    loadChats();
+}
+
+
+// 🔥 ADD THIS HERE
+function goDashboard() {
+    window.location.href = "/dashboard";
+}
+
+window.onload = async () => {
+    await loadChats();
+
+    if (!currentChat) {
+        await createNewChat();  // 🔥 auto create chat
+    }
+};
+
+document.getElementById("input").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        send();
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Create Image Post • Lionex</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<style>
+
+body{
+    background:#000;
+    color:white;
+    font-family:sans-serif;
+}
+
+.upload-container{
+    width:900px;
+    max-width:95%;
+    margin:40px auto;
+    background:#050510;
+    border:1px solid rgba(255,0,0,0.3);
+    border-radius:20px;
+    padding:30px;
+}
+
+.upload-title{
+    font-size:40px;
+    color:#ff2a2a;
+    margin-bottom:20px;
+}
+
+.back-btn{
+    color:#ff2a2a;
+    text-decoration:none;
+    display:inline-block;
+    margin-bottom:20px;
+}
+
+.preview-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:15px;
+    margin-top:20px;
+    margin-bottom:20px;
+}
+
+.preview-grid img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:12px;
+    border:1px solid rgba(255,0,0,0.3);
+}
+
+.upload-box{
+    border:2px dashed rgba(255,0,0,0.4);
+    border-radius:15px;
+    padding:30px;
+    text-align:center;
+}
+
+.file-input{
+    margin-top:20px;
+}
+
+textarea{
+    width:100%;
+    min-height:120px;
+    background:#0b0b0b;
+    color:white;
+    border:1px solid rgba(255,0,0,0.3);
+    border-radius:12px;
+    padding:15px;
+    resize:vertical;
+    margin-top:20px;
+}
+
+.post-btn{
+    margin-top:20px;
+    background:#ff2a2a;
+    color:white;
+    border:none;
+    padding:14px 35px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.post-btn:hover{
+    opacity:0.9;
+}
+
+.debug-box{
+    margin-top:15px;
+    color:#888;
+    font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="upload-container">
+
+<a href="/dashboard" class="back-btn">
+← Back to Dashboard
+</a>
+
+<h1 class="upload-title">
+Create Image Post
+</h1>
+
+<form
+method="POST"
+action="/create-post"
+enctype="multipart/form-data">
+
+<div class="upload-box">
+
+<h3>Select Images</h3>
+
+<input
+type="file"
+name="images"
+id="images"
+accept="image/*"
+multiple
+required
+class="file-input">
+
+<div class="debug-box">
+Selected Images:
+<span id="imageCount">0</span>
+</div>
+
+</div>
+
+<div
+id="previewGrid"
+class="preview-grid">
+</div>
+
+<textarea
+name="content"
+placeholder="Write a caption..."></textarea>
+
+<button
+type="submit"
+class="post-btn">
+🚀 Post
+</button>
+
+</form>
+
+</div>
+
+<script>
+
+const imageInput =
+document.getElementById("images");
+
+const previewGrid =
+document.getElementById("previewGrid");
+
+const imageCount =
+document.getElementById("imageCount");
+
+imageInput.addEventListener(
+    "change",
+    function(event){
+
+        previewGrid.innerHTML = "";
+
+        const files = event.target.files;
+
+        imageCount.textContent =
+            files.length;
+
+        for(let i=0;i<files.length;i++){
+
+            const file = files[i];
+
+            const reader =
+                new FileReader();
+
+            reader.onload =
+            function(e){
+
+                const img =
+                    document.createElement("img");
+
+                img.src =
+                    e.target.result;
+
+                previewGrid.appendChild(img);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+);
+
+</script>
+
+</body>
+</html>

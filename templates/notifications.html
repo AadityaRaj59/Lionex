@@ -1,0 +1,15 @@
+<h2>Friend Requests</h2>
+
+{% for r in requests %}
+    <div>
+        <b>{{ r.sender }}</b>
+
+        <a href="/accept/{{ r.id }}">
+            <button>Accept</button>
+        </a>
+
+        <a href="/reject/{{ r.id }}">
+            <button>Reject</button>
+        </a>
+    </div>
+{% endfor %}

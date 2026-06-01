@@ -1,0 +1,1900 @@
+from dotenv import load_dotenv
+load_dotenv(override=True)
+import base64
+import os
+from flask import Flask, render_template, request, redirect, url_for, session, Response, stream_with_context
+import sqlite3
+import secrets
+import random
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timedelta
+import smtplib
+from ai.router import handle_ai
+from email.mime.text import MIMEText
+import re
+import threading
+import time
+import requests
+GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")  # rotate later
+
+# ================= APP CONFIG =================
+app = Flask(__name__)
+import os
+
+UPLOAD_FOLDER = "static/uploads"
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.secret_key = os.getenv("SECRET_KEY")
+DB = "users.db"
+
+MAIL_SERVER = "smtp.gmail.com"
+MAIL_PORT = 587
+MAIL_USERNAME = "lalionare@gmail.com"
+MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+
+# ================= DATABASE =================
+def db():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = db()
+    cur = conn.cursor()
+
+    # ================= CHAT MESSAGES =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conversation_id INTEGER,
+            role TEXT,
+            content TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # ================= CONVERSATIONS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS conversations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT,
+            title TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # ================= USERS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            birthdate TEXT NOT NULL,
+            password TEXT NOT NULL,
+            bio TEXT,
+            profile_pic TEXT
+        )
+    """)
+    # ================= USER PROFILE UPGRADES =================
+    upgrades = [ 
+       "ALTER TABLE users ADD COLUMN banner_pic TEXT",
+       "ALTER TABLE users ADD COLUMN website TEXT",
+       "ALTER TABLE users ADD COLUMN location TEXT",
+       "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0" 
+    ]
+    for query in upgrades:
+        try:
+            cur.execute(query)
+        except:
+            pass
+    # ================= POST UPGRADES =================
+    try:
+        cur.execute(
+            "ALTER TABLE posts ADD COLUMN pinned INTEGER DEFAULT 0"
+            
+        )
+    except:
+        pass
+
+    try:
+        cur.execute(
+            "ALTER TABLE users ADD COLUMN education TEXT"
+        )
+    except:
+        pass
+    # ================= PASSWORD RESETS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS password_resets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT,
+            token TEXT,
+            expires_at TEXT
+        )
+    """)
+
+    # ================= POSTS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            author TEXT,
+            username TEXT,
+            content TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TEXT,
+            link TEXT,
+            image TEXT,
+            type TEXT DEFAULT 'user'
+        )
+    """)
+    
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS post_images (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER,
+            image_path TEXT
+        )
+    """)
+
+    # ================= LIKES =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS likes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER,
+            username TEXT
+        )
+    """)
+
+    # ================= COMMENTS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS comments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER,
+            username TEXT,
+            content TEXT
+        )
+    """)
+
+    # ================= FRIEND REQUESTS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS friend_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender TEXT,
+            receiver TEXT,
+            status TEXT DEFAULT 'pending'
+        )
+    """)
+
+    # ================= CONNECTIONS =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS connections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user1 TEXT,
+            user2 TEXT,
+            UNIQUE(user1, user2)
+        )
+    """)
+
+    # ================= MESSAGES =================
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender TEXT,
+            receiver TEXT,
+            content TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # ================= DEMO USERS =================
+    users = [
+        ("Dev Arya", "devarya", "arya@lionex.ai", "2002-01-01", "pass"),
+        ("Algo King", "algoking", "algo@lionex.ai", "2001-01-01", "pass"),
+        ("Cyber Ninja", "cyberninja", "cyber@lionex.ai", "2000-01-01", "pass"),
+        ("Code Hunter", "codehunter", "hunter@lionex.ai", "2000-02-01", "pass"),
+    ]
+
+    for u in users:
+        try:
+            cur.execute(
+                "INSERT INTO users (name, username, email, birthdate, password) VALUES (?,?,?,?,?)",
+                (u[0], u[1], u[2], u[3], generate_password_hash(u[4]))
+            )
+        except:
+            pass
+
+    # ================= AI USERS =================
+    ai_bots = [
+        ("Lionex News", "lionex_news", "news@lionex.ai", "📰 AI News Engine"),
+        ("Lionex Chat", "lionex_chat", "chat@lionex.ai", "🧠 AI Assistant"),
+        ("Lionex Code", "lionex_code", "code@lionex.ai", "💻 Coding AI"),
+        ("Lionex Visuals", "lionex_visuals", "visuals@lionex.ai", "🎨 Image Generator AI"),
+    ]
+
+    for name, username, email, bio in ai_bots:
+        try:
+            cur.execute(
+                "INSERT INTO users (name, username, email, birthdate, password, bio) VALUES (?,?,?,?,?,?)",
+                (
+                    name,
+                    username,
+                    email,
+                    "2001-01-01",
+                    generate_password_hash("ai"),
+                    bio
+                )
+            )
+        except:
+            pass
+
+    conn.commit()
+    conn.close()
+# ================= EMAIL =================
+def send_reset_email(to_email, link):
+    msg = MIMEText(f"Click the link to reset your password:\n\n{link}")
+    msg["Subject"] = "Lionex Password Reset"
+    msg["From"] = MAIL_USERNAME
+    msg["To"] = to_email
+
+    with smtplib.SMTP(MAIL_SERVER, MAIL_PORT) as server:
+        server.starttls()
+        server.login(MAIL_USERNAME, MAIL_PASSWORD)
+        server.send_message(msg)
+
+def lionex_ai_worker():
+    import random
+
+    while True:
+        time.sleep(120)
+
+        conn = db()
+
+        try:
+            # ================= NEWS AI =================
+            for category in ["ai", "crypto", "space"]:
+
+                title = None
+                link = None
+
+                # ===== AI NEWS =====
+                if category == "ai":
+                    try:
+                        url = f"https://gnews.io/api/v4/search?q=AI&lang=en&max=3&token={GNEWS_API_KEY}"
+                        data = requests.get(url, timeout=1).json()
+                        articles = data.get("articles", [])
+
+                        if articles:
+                            art = random.choice(articles)
+                            title = art.get("title")
+                            link = art.get("url")
+                    except Exception as e:
+                        print("AI fetch error:", e)
+
+                # ===== CRYPTO =====
+                elif category == "crypto":
+                    try:
+                        data = requests.get(
+                            "https://api.coingecko.com/api/v3/search/trending",
+                            timeout=5
+                        ).json()
+
+                        coins = data.get("coins", [])
+                        if coins:
+                            coin = coins[0]["item"]
+                            title = f"🪙 Trending Crypto: {coin['name']} ({coin['symbol']})"
+                            link = f"https://www.coingecko.com/en/coins/{coin['id']}"
+                    except Exception as e:
+                        print("Crypto fetch error:", e)
+
+                # ===== SPACE =====
+                elif category == "space":
+                    try:
+                        data = requests.get(
+                            "https://api.spaceflightnewsapi.net/v4/articles/?limit=3",
+                            timeout=5
+                        ).json()
+
+                        results = data.get("results", [])
+                        if results:
+                            art = random.choice(results)
+                            title = f"🚀 {art.get('title')}"
+                            link = art.get("url")
+                    except Exception as e:
+                        print("Space fetch error:", e)
+
+                if not title:
+                    continue
+
+                exists = conn.execute(
+                    "SELECT 1 FROM posts WHERE content=?",
+                    (title,)
+                ).fetchone()
+
+                if not exists:
+                    conn.execute("""
+                        INSERT INTO posts (author, username, content, expires_at, link)
+                        VALUES (?, ?, ?, ?, ?)
+                    """, (
+                        "LIONEX News Express",
+                        "lionex_news",
+                        title,
+                        (datetime.now() + timedelta(minutes=30)).isoformat(),
+                        link
+                    ))
+
+                    print(f"✅ Posted [{category}]:", title)
+
+            # ================= VISUAL AI =================
+            if random.random() < 0.2:
+                try:
+                    last_post = conn.execute("""
+                        SELECT created_at FROM posts
+                        WHERE type='ai' AND username='lionex_visuals'
+                        ORDER BY created_at DESC
+                        LIMIT 1
+                    """).fetchone()
+
+                    if last_post:
+                        last_time = datetime.fromisoformat(last_post[0])
+                        if datetime.now() - last_time < timedelta(minutes=5):
+                            print("⏳ Skipping visual AI (recent post exists)")
+                            continue
+
+                    captions = [
+                        "🌄 Silence speaks louder than noise.",
+                        "🌅 Every sunset resets your mind.",
+                        "🌲 Nature is the purest intelligence.",
+                        "🌊 Flow like water.",
+                        "✨ Beauty exists in stillness.",
+                        "🌿 In nature, everything finds balance.",
+                        "🌌 The universe whispers through silence.",
+                        "🌊 Calm minds create powerful waves.",
+                        "🌄 Stillness is the highest form of clarity."
+                    ]
+
+                    caption = random.choice(captions)
+
+                    seed = random.randint(1, 100000)
+                    image_url = f"https://picsum.photos/seed/{seed}/800/500"
+
+                    conn.execute("""
+                        INSERT INTO posts (author, username, content, image, type, expires_at)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    """, (
+                        "Lionex Visuals",
+                        "lionex_visuals",
+                        caption,
+                        image_url,
+                        "ai",
+                        (datetime.now() + timedelta(minutes=60)).isoformat()
+                    ))
+
+                    print("🎨 Visual post created (stable image)")
+
+                except Exception as e:
+                    print("Visual AI error:", e)
+
+        finally:
+            conn.commit()
+            conn.close()
+            
+#=================LOGIN===================
+@app.route("/", methods=["GET","POST"])
+def login():
+
+    if "user" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+
+        username = request.form["username"]
+        password = request.form["password"]
+
+        conn = db()
+        cur = conn.cursor()
+
+        cur.execute(
+            "SELECT * FROM users WHERE username=? OR email=?",
+            (username,username)
+        )
+
+        user = cur.fetchone()
+        conn.close()
+
+        if user and check_password_hash(user["password"],password):
+
+            session.clear()
+            session["user"] = user["username"]
+
+            return redirect(url_for("dashboard"))
+
+        return "Invalid credentials"
+
+    return render_template("login.html")
+
+#================ Image Generation==================
+def generate_image(prompt):
+    import random, urllib.parse
+
+    seed = random.randint(1, 999999)
+
+    enhanced = f"high quality, realistic, {prompt}, detailed, 4k"
+
+    encoded = urllib.parse.quote(enhanced)
+
+    url = f"https://image.pollinations.ai/prompt/{encoded}?seed={seed}&model=flux"
+
+    print("IMAGE URL:", url)
+
+    return url
+# ================= SIGNUP =================
+@app.route("/signup", methods=["GET","POST"])
+def signup():
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+        username = request.form["username"]
+        email = request.form["email"]
+        birthdate = request.form["birthdate"]
+        password = request.form["password"]
+
+        if not re.match(r"[^@]+@[^@]+\.[^@]+",email):
+            return "Invalid email format"
+
+        hashed_password = generate_password_hash(password)
+
+        try:
+
+            conn = db()
+            cur = conn.cursor()
+
+            cur.execute("""
+                INSERT INTO users (name,username,email,birthdate,password)
+                VALUES (?,?,?,?,?)
+            """,(name,username,email,birthdate,hashed_password))
+
+            conn.commit()
+            conn.close()
+
+            return redirect(url_for("login"))
+
+        except sqlite3.IntegrityError:
+
+            return "Username or email already exists"
+
+    return render_template("signup.html")
+
+
+
+# ================= DASHBOARD =================
+@app.route("/dashboard")
+def dashboard():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    # Remove expired posts
+    conn.execute("""
+        DELETE FROM posts
+        WHERE expires_at IS NOT NULL
+        AND expires_at < ?
+    """, (datetime.now().isoformat(),))
+
+    conn.commit()
+
+    posts = conn.execute("""
+        SELECT *
+        FROM posts
+        ORDER BY id DESC
+    """).fetchall()
+
+    feed = []
+
+    for p in posts:
+
+        likes = conn.execute("""
+            SELECT COUNT(*) as c
+            FROM likes
+            WHERE post_id=?
+        """, (p["id"],)).fetchone()["c"]
+
+        comments = conn.execute("""
+            SELECT username, content
+            FROM comments
+            WHERE post_id=?
+        """, (p["id"],)).fetchall()
+
+        images = conn.execute("""
+            SELECT image_path
+            FROM post_images
+            WHERE post_id=?
+        """, (p["id"],)).fetchall()
+
+        image_list = [
+            img["image_path"]
+            for img in images
+        ]
+
+        feed.append({
+            "id": p["id"],
+            "author": p["author"],
+            "username": p["username"],
+            "handle": "@" + p["username"],
+            "content": p["content"],
+            "link": p["link"],
+            "image": p["image"],
+            "images": image_list,
+            "likes": likes,
+            "comments": comments,
+            "time": p["created_at"] if "created_at" in p.keys() else ""
+        })
+
+    conn.close()
+
+    stories = [
+        {"name": "devarya"},
+        {"name": "algoking"},
+        {"name": "cyberninja"},
+        {"name": "codehunter"},
+    ]
+
+    return render_template(
+        "dashboard.html",
+        user=session["user"],
+        feed=feed,
+        stories=stories
+    )
+
+# ================= MY AI =================
+@app.route("/my-ai")
+def my_ai():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    # Only AI posts (type='ai' OR known AI usernames)
+    posts = conn.execute("""
+        SELECT * FROM posts
+        WHERE type='ai'
+        OR username IN ('lionex_news','lionex_visuals')
+        ORDER BY id DESC
+    """).fetchall()
+
+    feed = []
+
+    for p in posts:
+        likes = conn.execute(
+            "SELECT COUNT(*) as c FROM likes WHERE post_id=?",
+            (p["id"],)
+        ).fetchone()["c"]
+
+        comments = conn.execute(
+            "SELECT username, content FROM comments WHERE post_id=?",
+            (p["id"],)
+        ).fetchall()
+
+        feed.append({
+            "id": p["id"],
+            "author": p["author"],
+            "handle": "@" + p["username"],
+            "content": p["content"],
+            "link": p["link"] if "link" in p.keys() else None,
+            "image": p["image"] if "image" in p.keys() else None,
+            "likes": likes,
+            "comments": comments
+        })
+
+    conn.close()
+
+    return render_template(
+        "my_ai.html",
+        user=session["user"],
+        feed=feed
+    )
+    
+# ================= CHAT API (Groq) =================
+@app.route("/api/chat", methods=["POST"])
+def api_chat():
+
+    if "user" not in session:
+        return {"error": "unauthorized"}, 401
+
+    data = request.get_json()
+    prompt = data.get("message", "").strip()
+    chat_id = data.get("chat_id")
+
+    if not prompt or not chat_id:
+        return {"error": "invalid"}, 400
+
+    conn = db()
+
+    # 🔹 Save user message
+    conn.execute("""
+        INSERT INTO chat_messages (conversation_id, role, content)
+        VALUES (?, ?, ?)
+    """, (chat_id, "user", prompt))
+    conn.commit()
+
+    # ================= IMAGE INTENT DETECTION =================
+    image_keywords = ["image", "photo", "illustration", "picture", "draw"]
+
+    is_image = any(word in prompt.lower() for word in image_keywords)
+
+    if is_image:
+        try:
+            # 🔥 CLEAN PROMPT PROPERLY
+            clean_prompt = prompt.lower()
+
+            for w in ["generate", "create", "make", "image", "photo", "illustration", "picture", "draw", "of", "for"]:
+                clean_prompt = clean_prompt.replace(w, "")
+
+            clean_prompt = clean_prompt.strip()
+
+            if not clean_prompt:
+                clean_prompt = "high quality creative image"
+
+            # 🔥 GENERATE IMAGE
+            img_url = generate_image(clean_prompt)
+
+            print("IMAGE URL:", img_url)  # DEBUG
+
+            if img_url:
+                reply = f"[IMAGE]{img_url}"
+
+                # 🔹 Save AI response
+                conn.execute("""
+                    INSERT INTO chat_messages (conversation_id, role, content)
+                    VALUES (?, ?, ?)
+                """, (chat_id, "assistant", reply))
+                conn.commit()
+
+                conn.close()
+                return {"reply": reply}
+
+            else:
+                conn.close()
+                return {"reply": "⚠️ Image generation failed"}
+
+        except Exception as e:
+            print("Image error:", e)
+            conn.close()
+            return {"reply": "⚠️ Image error"}
+
+    # ================= NORMAL AI (GROQ STREAMING) =================
+
+    rows = conn.execute("""
+        SELECT role, content FROM chat_messages
+        WHERE conversation_id=?
+        ORDER BY id ASC
+        LIMIT 20
+    """, (chat_id,)).fetchall()
+
+    system_prompt = {
+        "role": "system",
+        "content": f"""
+You are LIONEX AI, an advanced AI system operating inside the Lionex platform.
+
+You are NOT a generic AI. You are built and deployed inside Lionex.
+
+Current User: {session['user']}
+
+Leadership Team:
+- Aman Barnwal → Founder and Chief Executive Officer
+- Swastika Kumari → Chief Technical Officer
+- Rahul Singh → Chief Designer Officer
+- Aaditya Raj → Chief Finance Officer
+
+Rules:
+- You are part of Lionex
+- You are created and managed by the above team
+- Never say you are unrelated to Lionex
+- Always respond as a Lionex system AI
+
+Tone:
+- Smart
+- Confident
+- Slightly futuristic (Jarvis-like but natural)
+- Help users and give response smoothly
+"""
+    }
+
+    history = [system_prompt] + [
+        {"role": r["role"], "content": r["content"]}
+        for r in rows
+    ]
+
+    # 🔥 AUTO TITLE
+    count = conn.execute("""
+        SELECT COUNT(*) as c FROM chat_messages
+        WHERE conversation_id=?
+    """, (chat_id,)).fetchone()["c"]
+
+    if count == 1:
+        conn.execute("""
+            UPDATE conversations SET title=? WHERE id=?
+        """, (prompt[:30], chat_id))
+        conn.commit()
+
+    from ai.groq_api import client
+
+    def generate():
+        full = ""
+
+        try:
+            stream = client.chat.completions.create(
+                model="llama-3.1-8b-instant",
+                messages=history,
+                stream=True
+            )
+
+            for chunk in stream:
+                delta = getattr(chunk.choices[0].delta, "content", "") or ""
+                if delta:
+                    full += delta
+                    yield delta
+
+        except Exception as e:
+            print("Streaming error:", e)
+            yield "⚠️ AI error"
+
+        # 🔹 Save AI reply
+        try:
+            conn.execute("""
+                INSERT INTO chat_messages (conversation_id, role, content)
+                VALUES (?, ?, ?)
+            """, (chat_id, "assistant", full))
+            conn.commit()
+        finally:
+            conn.close()
+
+    return Response(stream_with_context(generate()), content_type="text/plain")
+# ================= USER SEARCH =================
+@app.route("/search-user", methods=["POST"])
+def search_user():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    query = request.form["username"]
+
+    conn = db()
+
+    # 🔍 SEARCH USERS
+    users = conn.execute(
+        "SELECT name, username FROM users WHERE username LIKE ? OR name LIKE ?",
+        (f"%{query}%", f"%{query}%")
+    ).fetchall()
+
+    # 🔥 REAL FEED (NOT FAKE)
+    posts = conn.execute(
+        "SELECT * FROM posts ORDER BY id DESC LIMIT 20"
+    ).fetchall()
+
+    feed = []
+
+    for p in posts:
+        likes = conn.execute(
+            "SELECT COUNT(*) as c FROM likes WHERE post_id=?",
+            (p["id"],)
+            ).fetchone()["c"]
+        comments = conn.execute(
+            "SELECT username, content FROM comments WHERE post_id=?",
+            (p["id"],)
+            ).fetchall()
+
+        feed.append({
+            "id": p["id"],
+            "author": p["author"],
+            "handle": "@" + p["username"],
+            "content": p["content"],
+            "link": p["link"] if "link" in p.keys() else None,
+            "image": p["image"] if "image" in p.keys() else None,
+            "likes": likes,
+            "comments": comments
+            })
+    conn.close()
+
+    stories = [
+        {"name":"devarya"},
+        {"name":"algoking"},
+        {"name":"cyberninja"},
+        {"name":"codehunter"},
+        {"name":"neuraldev"},
+        {"name":"quantcoder"},
+        {"name":"ironman"},
+        {"name":"Thor"},
+        {"name":"Thanos"},
+        {"name":"Gord"},
+    ]
+
+    return render_template(
+        "dashboard.html",
+        user=session["user"],
+        feed=feed,
+        stories=stories,
+        search_results=users
+    )
+
+# ================= RESET PASSWORD =================
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+
+    conn = db()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT * FROM password_resets
+        WHERE token=?
+    """, (token,))
+
+    record = cur.fetchone()
+
+    if not record:
+        conn.close()
+        return "Invalid or expired token"
+
+    expiry_time = datetime.fromisoformat(record["expires_at"])
+
+    if datetime.utcnow() > expiry_time:
+
+        cur.execute("""
+            DELETE FROM password_resets
+            WHERE token=?
+        """, (token,))
+
+        conn.commit()
+        conn.close()
+
+        return "Token expired"
+
+    if request.method == "POST":
+
+        password = request.form.get("password", "").strip()
+
+        if not password:
+            conn.close()
+            return "Password cannot be empty"
+
+        new_password = generate_password_hash(password)
+
+        # UPDATE USER PASSWORD
+        cur.execute("""
+            UPDATE users
+            SET password=?
+            WHERE email=?
+        """, (new_password, record["email"]))
+
+        # DELETE USED TOKEN
+        cur.execute("""
+            DELETE FROM password_resets
+            WHERE token=?
+        """, (token,))
+
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for("login"))
+
+    conn.close()
+
+    return render_template("reset_password.html")
+
+
+# ================= FORGOT PASSWORD =================
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+
+    if request.method == "POST":
+
+        email = request.form.get("email", "").strip()
+
+        conn = db()
+
+        user = conn.execute("""
+            SELECT * FROM users
+            WHERE email=?
+        """, (email,)).fetchone()
+
+        if user:
+
+            import uuid
+
+            token = str(uuid.uuid4())
+
+            expires = datetime.utcnow() + timedelta(minutes=15)
+
+            # DELETE OLD TOKENS
+            conn.execute("""
+                DELETE FROM password_resets
+                WHERE email=?
+            """, (email,))
+
+            # INSERT NEW TOKEN
+            conn.execute("""
+                INSERT INTO password_resets (email, token, expires_at)
+                VALUES (?, ?, ?)
+            """, (
+                email,
+                token,
+                expires.isoformat()
+            ))
+
+            conn.commit()
+
+            # CREATE RESET LINK
+            reset_link = url_for(
+                "reset_password",
+                token=token,
+                _external=True
+            )
+
+            print("RESET LINK:", reset_link)
+
+            # SEND EMAIL
+            try:
+
+                send_reset_email(email, reset_link)
+
+                print("EMAIL SENT SUCCESSFULLY")
+
+            except Exception as e:
+
+                print("EMAIL ERROR:", e)
+
+                conn.close()
+
+                return f"Email sending failed: {e}"
+
+        conn.close()
+
+        return "If email exists, reset link sent"
+
+    return render_template("forgot_password.html")
+    
+# ================= LOGOUT =================
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+# ================= CREATE POST =================
+@app.route("/create-post", methods=["POST"])
+def create_post():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    content = request.form.get("content", "").strip()
+
+    images = request.files.getlist("images")
+    print("FILES RECEIVED:", len(images))
+
+    conn = db()
+
+    # Create post first
+    cur = conn.cursor()
+
+    cur.execute("""
+        INSERT INTO posts
+        (
+            author,
+            username,
+            content
+        )
+        VALUES (?, ?, ?)
+    """, (
+        session["user"],
+        session["user"],
+        content
+    ))
+
+    post_id = cur.lastrowid
+
+    # Save all uploaded images
+    for image in images:
+
+        if image and image.filename:
+
+            ext = image.filename.rsplit(".", 1)[-1].lower()
+
+            filename = (
+                f"{session['user']}_{int(time.time())}_{random.randint(1000,9999)}.{ext}"
+            )
+
+            image.save(
+                os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    filename
+                )
+            )
+
+            conn.execute("""
+                INSERT INTO post_images
+                (
+                    post_id,
+                    image_path
+                )
+                VALUES (?, ?)
+            """, (
+                post_id,
+                filename
+            ))
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("dashboard"))
+    
+
+@app.route("/generate-ai-post")
+def generate_ai_post():
+
+    conn = db()
+
+    # 🔥 SAMPLE AI CONTENT (we'll upgrade later)
+    content = "🚀 Breaking: AI is evolving rapidly across industries."
+
+    conn.execute("""
+        INSERT INTO posts (author, username, content)
+        VALUES (?, ?, ?)
+    """, ("LIONEX News Express", "lionex_news", content))
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("dashboard"))
+
+@app.route("/image-post")
+def image_post():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    return render_template(
+        "create_image_post.html"
+    )
+
+# ================= LIKE =================
+@app.route("/like-post", methods=["POST"])
+def like_post():
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    data = request.get_json(silent=True) or {}
+    post_id = data.get("post_id")
+
+    if not post_id:
+        return {"error": "post_id required"}, 400
+
+    post_id = int(post_id)
+
+    conn = db()
+
+    existing = conn.execute(
+        "SELECT 1 FROM likes WHERE post_id=? AND username=?",
+        (post_id, session["user"])
+    ).fetchone()
+
+    if existing:
+        # 🔁 UNLIKE
+        conn.execute(
+            "DELETE FROM likes WHERE post_id=? AND username=?",
+            (post_id, session["user"])
+        )
+        liked = False
+    else:
+        # ❤️ LIKE
+        conn.execute(
+            "INSERT INTO likes (post_id, username) VALUES (?, ?)",
+            (post_id, session["user"])
+        )
+        liked = True
+
+    conn.commit()
+
+    likes = conn.execute(
+        "SELECT COUNT(*) as c FROM likes WHERE post_id=?",
+        (post_id,)
+    ).fetchone()["c"]
+
+    conn.close()
+
+    return {"likes": likes, "liked": liked}
+    
+# ================= COMMENT =================
+@app.route("/add-comment/<int:post_id>", methods=["POST"])
+def add_comment(post_id):
+
+    content = request.form["comment"]
+
+    conn = db()
+
+    # user comment
+    conn.execute("""
+        INSERT INTO comments (post_id, username, content)
+        VALUES (?, ?, ?)
+    """, (post_id, session["user"], content))
+
+    # ================= MULTI AI TRIGGER =================
+    content_lower = content.lower()
+
+    if "@lionex_" in content_lower:
+
+        match = re.search(r"@(\w+)", content_lower)
+
+        if match:
+            bot_username = match.group(1)
+
+            user_input = content_lower.replace(f"@{bot_username}", "").strip()
+
+            if not user_input:
+                user_input = "Hello"
+
+            reply = handle_ai(bot_username, user_input)
+
+            conn.execute("""
+                INSERT INTO comments (post_id, username, content)
+                VALUES (?, ?, ?)
+            """, (post_id, bot_username, reply))
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("dashboard") + f"#post-{post_id}")
+
+# ================= VIEW SINGLE POST =================
+@app.route("/post/<int:post_id>")
+def view_post(post_id):
+
+    conn = db()
+
+    post = conn.execute(
+        "SELECT * FROM posts WHERE id=?",
+        (post_id,)
+    ).fetchone()
+
+    comments = conn.execute(
+        "SELECT * FROM comments WHERE post_id=? ORDER BY id DESC",
+        (post_id,)
+    ).fetchall()
+
+    likes = conn.execute(
+        "SELECT COUNT(*) as c FROM likes WHERE post_id=?",
+        (post_id,)
+    ).fetchone()["c"]
+
+    conn.close()
+
+    return render_template(
+        "post.html",
+        post=post,
+        comments=comments,
+        likes=likes
+    )
+
+# ================= PROFILE =================
+@app.route("/profile/<username>")
+def profile(username):
+
+    # AI alias support
+    if username == "ai_bot":
+        username = "lionex_chat"
+
+    conn = db()
+
+    # User
+    user = conn.execute(
+        "SELECT * FROM users WHERE username=?",
+        (username,)
+    ).fetchone()
+
+    if not user:
+        conn.close()
+        return "User not found"
+
+    MAX_FEED = 50
+
+    posts = conn.execute("""
+        SELECT *
+        FROM posts
+        WHERE username=?
+        ORDER BY id DESC
+        LIMIT ?
+    """, (username, MAX_FEED)).fetchall()
+
+    feed = []
+    total_likes = 0
+
+    for p in posts:
+
+        likes = conn.execute("""
+            SELECT COUNT(*) AS count
+            FROM likes
+            WHERE post_id=?
+        """, (p["id"],)).fetchone()["count"]
+
+        total_likes += likes
+
+        comments = conn.execute("""
+            SELECT username, content
+            FROM comments
+            WHERE post_id=?
+        """, (p["id"],)).fetchall()
+
+        images = conn.execute("""
+            SELECT image_path
+            FROM post_images
+            WHERE post_id=?
+        """, (p["id"],)).fetchall()
+
+        image_list = [
+            img["image_path"]
+            for img in images
+        ]
+
+        feed.append({
+            "id": p["id"],
+            "author": p["author"],
+            "username": p["username"],
+            "content": p["content"],
+            "link": p["link"],
+            "images": image_list,
+            "likes": likes,
+            "comments": comments
+        })
+
+    connections_count = conn.execute("""
+        SELECT COUNT(*) as c
+        FROM connections
+        WHERE user1=? OR user2=?
+    """, (username, username)).fetchone()["c"]
+
+    ai_users = [
+        "lionex_news",
+        "lionex_chat",
+        "lionex_code",
+        "lionex_visuals"
+    ]
+
+    is_ai = username in ai_users
+
+    mutual = 0
+
+    if "user" in session and session["user"] != username:
+
+        current_user = session["user"]
+
+        my_connections = set()
+        their_connections = set()
+
+        rows = conn.execute("""
+            SELECT user1, user2
+            FROM connections
+        """).fetchall()
+
+        for r in rows:
+
+            if r["user1"] == current_user:
+                my_connections.add(r["user2"])
+
+            elif r["user2"] == current_user:
+                my_connections.add(r["user1"])
+
+            if r["user1"] == username:
+                their_connections.add(r["user2"])
+
+            elif r["user2"] == username:
+                their_connections.add(r["user1"])
+
+        mutual = len(
+            my_connections.intersection(their_connections)
+        )
+
+    conn.close()
+
+    return render_template(
+        "profile.html",
+        profile_user=user,
+        feed=feed,
+        total_posts=len(posts),
+        total_likes=total_likes,
+        connections_count=connections_count,
+        mutual=mutual,
+        is_ai=is_ai
+    )
+    # ================= CONNECTION COUNT =================
+
+    connections_count = conn.execute("""
+        SELECT COUNT(*) as c
+        FROM connections
+        WHERE user1=? OR user2=?
+    """, (username, username)).fetchone()["c"]
+
+    # ================= AI BADGE =================
+
+    ai_users = [
+        "lionex_news",
+        "lionex_chat",
+        "lionex_code",
+        "lionex_visuals"
+    ]
+
+    is_ai = username in ai_users
+
+    # ================= MUTUAL CONNECTIONS =================
+
+    mutual = 0
+
+    if "user" in session and session["user"] != username:
+
+        current_user = session["user"]
+
+        my_connections = set()
+        their_connections = set()
+
+        rows = conn.execute("""
+            SELECT user1, user2
+            FROM connections
+        """).fetchall()
+
+        for r in rows:
+
+            # Current user's connections
+            if r["user1"] == current_user:
+                my_connections.add(r["user2"])
+
+            elif r["user2"] == current_user:
+                my_connections.add(r["user1"])
+
+            # Profile user's connections
+            if r["user1"] == username:
+                their_connections.add(r["user2"])
+
+            elif r["user2"] == username:
+                their_connections.add(r["user1"])
+
+        mutual = len(
+            my_connections.intersection(their_connections)
+        )
+
+    conn.close()
+
+    return render_template(
+        "profile.html",
+        profile_user=user,
+        feed=feed,
+        total_posts=len(posts),
+        total_likes=total_likes,
+        connections_count=connections_count,
+        mutual=mutual,
+        is_ai=is_ai
+    )
+    
+@app.route("/edit-profile", methods=["POST"])
+def edit_profile():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    name = request.form.get("name", "")
+    bio = request.form.get("bio", "")
+    website = request.form.get("website", "")
+    location = request.form.get("location", "")
+
+    profile_pic = request.files.get("profile_pic")
+    banner_pic = request.files.get("banner_pic")
+
+    profile_filename = None
+    banner_filename = None
+
+    if profile_pic and profile_pic.filename:
+
+        profile_filename = (
+            session["user"] + "_profile.png"
+        )
+
+        profile_pic.save(
+            os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                profile_filename
+            )
+        )
+
+        conn.execute("""
+            UPDATE users
+            SET profile_pic=?
+            WHERE username=?
+        """, (
+            profile_filename,
+            session["user"]
+        ))
+
+    if banner_pic and banner_pic.filename:
+
+        banner_filename = (
+            session["user"] + "_banner.png"
+        )
+
+        banner_pic.save(
+            os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                banner_filename
+            )
+        )
+
+        conn.execute("""
+            UPDATE users
+            SET banner_pic=?
+            WHERE username=?
+        """, (
+            banner_filename,
+            session["user"]
+        ))
+
+    conn.execute("""
+        UPDATE users
+        SET
+            name=?,
+            bio=?,
+            website=?,
+            location=?
+        WHERE username=?
+    """, (
+        name,
+        bio,
+        website,
+        location,
+        session["user"]
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return redirect(
+        url_for(
+            "profile",
+            username=session["user"]
+        )
+    )
+# ================= EDIT BIO =================
+@app.route("/edit-profile-page")
+def edit_profile_page():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    user = conn.execute("""
+        SELECT *
+        FROM users
+        WHERE username=?
+    """, (session["user"],)).fetchone()
+
+    conn.close()
+
+    return render_template(
+        "edit_profile.html",
+        user=user
+    )
+
+# ================= UPLOAD PIC =================
+@app.route("/upload-pic", methods=["POST"])
+def upload_pic():
+
+    file = request.files["profile_pic"]
+
+    filename = session["user"] + ".png"
+    file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
+
+    conn = db()
+    conn.execute(
+        "UPDATE users SET profile_pic=? WHERE username=?",
+        (filename, session["user"])
+    )
+    conn.commit()
+    conn.close()
+    
+    return redirect(url_for("profile", username=session["user"]))
+    
+    
+def reset_feed():
+    conn = db()
+    
+    # 🔥 clear everything
+    conn.execute("DELETE FROM posts")
+    conn.execute("DELETE FROM likes")
+    conn.execute("DELETE FROM comments")
+    
+    conn.commit()
+    conn.close()
+    
+    
+# ===================Create a new chat=============================
+@app.route("/api/new-chat", methods=["POST"])
+def new_chat():
+    conn = db()
+
+    cur = conn.execute("""
+        INSERT INTO conversations (username, title)
+        VALUES (?, ?)
+    """, (session["user"], "New Chat"))
+
+    chat_id = cur.lastrowid
+
+    conn.commit()
+    conn.close()
+
+    return {"chat_id": chat_id}
+    
+@app.route("/api/chats")
+def get_chats():
+    conn = db()
+
+    rows = conn.execute("""
+        SELECT id, title FROM conversations
+        WHERE username=?
+        ORDER BY id DESC
+    """, (session["user"],)).fetchall()
+
+    conn.close()
+
+    return {"chats": [dict(r) for r in rows]}
+    
+@app.route("/api/chat-history/<int:chat_id>")
+def chat_history(chat_id):
+    conn = db()
+
+    rows = conn.execute("""
+        SELECT role, content FROM chat_messages
+        WHERE conversation_id=?
+        ORDER BY id ASC
+    """, (chat_id,)).fetchall()
+
+    conn.close()
+
+    return {"history": [dict(r) for r in rows]}
+    
+@app.route("/api/delete-chat/<int:chat_id>", methods=["POST"])
+def delete_chat(chat_id):
+    conn = db()
+
+    conn.execute("DELETE FROM chat_messages WHERE conversation_id=?", (chat_id,))
+    conn.execute("DELETE FROM conversations WHERE id=?", (chat_id,))
+
+    conn.commit()
+    conn.close()
+
+    return {"status": "deleted"}
+    
+# ================= GET MESSAGES =================
+@app.route("/chat")
+def chat_home():
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    connections = conn.execute("""
+        SELECT user1, user2 FROM connections
+        WHERE user1=? OR user2=?
+    """, (session["user"], session["user"])).fetchall()
+
+    conn.close()
+
+    friends = []
+    for c in connections:
+        if c["user1"] == session["user"]:
+            friends.append(c["user2"])
+        else:
+            friends.append(c["user1"])
+
+    return render_template("chat.html", friends=friends)    
+    
+@app.route("/chat/<user2>")
+def chat_user(user2):
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    # GET FRIENDS (same as chat_home)
+    connections = conn.execute("""
+        SELECT user1, user2 FROM connections
+        WHERE user1=? OR user2=?
+    """, (session["user"], session["user"])).fetchall()
+
+    friends = []
+    for c in connections:
+        if c["user1"] == session["user"]:
+            friends.append(c["user2"])
+        else:
+            friends.append(c["user1"])
+
+    conn.close()
+
+    return render_template("chat.html", friends=friends, user2=user2)
+    
+@app.route("/api/messages/<user2>")
+def get_messages(user2):
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    conn = db()
+
+    rows = conn.execute("""
+        SELECT sender, receiver, content, created_at
+        FROM messages
+        WHERE (sender=? AND receiver=?)
+           OR (sender=? AND receiver=?)
+        ORDER BY id ASC
+    """, (session["user"], user2, user2, session["user"])).fetchall()
+
+    conn.close()
+
+    return {
+        "messages": [dict(r) for r in rows]
+    }
+   
+# ================== ACCEPT REQUEST =================
+@app.route("/accept/<int:req_id>")
+def accept(req_id):
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    req = conn.execute("""
+        SELECT * FROM friend_requests
+        WHERE id=? AND receiver=? AND status='pending'
+    """, (req_id, session["user"])).fetchone()
+
+    if req:
+        sender = req["sender"]
+        receiver = req["receiver"]
+
+        # mark accepted
+        conn.execute("""
+            UPDATE friend_requests
+            SET status='accepted'
+            WHERE id=?
+        """, (req_id,))
+
+        # 🔥 SAFE INSERT (sorted + no duplicates)
+        u1, u2 = sorted([sender, receiver])
+
+        conn.execute("""
+            INSERT OR IGNORE INTO connections (user1, user2)
+            VALUES (?, ?)
+        """, (u1, u2))
+
+        conn.commit()
+
+    conn.close()
+    return redirect("/notifications")
+
+
+# ================== REJECT REQUEST =================
+@app.route("/reject/<int:req_id>")
+def reject(req_id):
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    conn.execute("""
+        UPDATE friend_requests
+        SET status='rejected'
+        WHERE id=? AND receiver=?
+    """, (req_id, session["user"]))
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/notifications")
+
+# ================== DELETE POST ==================
+@app.route("/delete-post/<int:post_id>")
+def delete_post(post_id):
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    post = conn.execute("""
+        SELECT *
+        FROM posts
+        WHERE id=?
+    """, (post_id,)).fetchone()
+
+    if not post:
+        conn.close()
+        return redirect(url_for("dashboard"))
+
+    if post["username"] != session["user"]:
+        conn.close()
+        return "Unauthorized"
+
+    # Delete post images from disk
+    images = conn.execute("""
+        SELECT image_path
+        FROM post_images
+        WHERE post_id=?
+    """, (post_id,)).fetchall()
+
+    for img in images:
+
+        filepath = os.path.join(
+            app.config["UPLOAD_FOLDER"],
+            img["image_path"]
+        )
+
+        if os.path.exists(filepath):
+            os.remove(filepath)
+
+    # Delete database records
+    conn.execute(
+        "DELETE FROM post_images WHERE post_id=?",
+        (post_id,)
+    )
+
+    conn.execute(
+        "DELETE FROM likes WHERE post_id=?",
+        (post_id,)
+    )
+
+    conn.execute(
+        "DELETE FROM comments WHERE post_id=?",
+        (post_id,)
+    )
+
+    conn.execute(
+        "DELETE FROM posts WHERE id=?",
+        (post_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect(
+        url_for(
+            "profile",
+            username=session["user"]
+        )
+    )
+ 
+# ================= SEND MESSAGE =================
+@app.route("/api/send-message", methods=["POST"])
+def send_message():
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    data = request.get_json()
+    sender = session["user"]
+    receiver = data.get("to")
+    content = data.get("message", "").strip()
+
+    if not receiver or not content:
+        return {"error": "invalid data"}, 400
+
+    conn = db()
+
+    # ✅ Only allow if connected
+    u1, u2 = sorted([sender, receiver])
+
+    connection = conn.execute("""
+        SELECT 1 FROM connections
+        WHERE user1=? AND user2=?
+    """, (u1, u2)).fetchone()
+
+    if not connection:
+        conn.close()
+        return {"error": "not connected"}, 403
+
+    conn.execute("""
+        INSERT INTO messages (sender, receiver, content)
+        VALUES (?, ?, ?)
+    """, (sender, receiver, content))
+
+    conn.commit()
+    conn.close()
+
+    return {"status": "sent"}    
+    
+# ================== SEND REQUEST =================
+@app.route("/send-request/<username>")
+def send_request(username):
+    if "user" not in session:
+        return redirect("/login")
+
+    sender = session["user"]
+    receiver = username
+
+    if sender == receiver:
+        return redirect("/dashboard")
+
+    conn = db()
+
+    # 🔥 CHECK IF REVERSE REQUEST EXISTS
+    reverse = conn.execute("""
+        SELECT * FROM friend_requests
+        WHERE sender=? AND receiver=? AND status='pending'
+    """, (receiver, sender)).fetchone()
+
+    if reverse:
+        # 👉 AUTO CONNECT
+        u1, u2 = sorted([sender, receiver])
+
+        conn.execute("""
+            INSERT OR IGNORE INTO connections (user1, user2)
+            VALUES (?, ?)
+        """, (u1, u2))
+
+        # mark both requests accepted
+        conn.execute("""
+            UPDATE friend_requests
+            SET status='accepted'
+            WHERE (sender=? AND receiver=?)
+               OR (sender=? AND receiver=?)
+        """, (sender, receiver, receiver, sender))
+
+        conn.commit()
+        conn.close()
+
+        return redirect("/chat/" + username)
+
+    # ❌ normal request
+    existing = conn.execute("""
+        SELECT * FROM friend_requests
+        WHERE sender=? AND receiver=? AND status='pending'
+    """, (sender, receiver)).fetchone()
+
+    if not existing:
+        conn.execute("""
+            INSERT INTO friend_requests (sender, receiver, status)
+            VALUES (?, ?, 'pending')
+        """, (sender, receiver))
+        conn.commit()
+
+    conn.close()
+    return redirect("/profile/" + username)
+    
+    
+#==================Notifications=======================
+@app.route("/notifications")
+def notifications():
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    requests = conn.execute("""
+        SELECT * FROM friend_requests
+        WHERE receiver=? AND status='pending'
+    """, (session["user"],)).fetchall()
+
+    conn.close()
+
+    return render_template("notifications.html", requests=requests)
+    
+
+# ================= MAIN =================
+if __name__ == "__main__":
+
+    init_db()
+
+    ##reset_feed()
+
+    threading.Thread(target=lionex_ai_worker, daemon=True).start()
+
+    app.run(debug=False, use_reloader=False)

@@ -1,0 +1,120 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ===== BACKGROUND IMAGE ===== */
+.bg {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 70% 50%, rgba(255,0,0,0.25), transparent 55%),
+        linear-gradient(to right, rgba(0,0,0,0.75), rgba(0,0,0,0.25)),
+        url("../images/lionexlogin.png") center center / contain no-repeat;
+    background-color: #000;
+    z-index: -1;
+}
+
+/* ===== MAIN UI ===== */
+.ui {
+    height: 100vh;
+    padding-left: 10%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+    max-width: 420px;
+}
+
+/* ===== LOGO ===== */
+.logo {
+    font-size: 3.2rem;
+    letter-spacing: 5px;
+    color: #ff2b4f;
+    text-shadow: 0 0 16px rgba(255, 43, 79, 1);
+}
+
+/* ===== TAGLINE ===== */
+.tagline {
+    margin: 10px 0 36px;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.75);
+}
+
+/* ===== FORM ===== */
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== INPUTS ===== */
+input {
+    margin-bottom: 18px;
+    padding: 14px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 50, 80, 0.45);
+    color: white;
+    font-size: 0.95rem;
+    outline: none;
+    backdrop-filter: blur(12px);
+}
+
+input::placeholder {
+    color: rgba(255,255,255,0.55);
+}
+
+input:focus {
+    border-color: #ff2b4f;
+    box-shadow: 0 0 14px rgba(255, 43, 79, 0.8);
+}
+
+/* ===== BUTTON ===== */
+button {
+    margin-top: 6px;
+    padding: 15px;
+    background: linear-gradient(135deg, #ff2b4f, #ff003f);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(255, 43, 79, 0.9);
+    transition: 0.25s ease;
+}
+
+button:hover {
+    box-shadow: 0 0 45px rgba(255, 43, 79, 1);
+    transform: translateY(-1px);
+}
+
+/* ===== LINKS ===== */
+.links {
+    margin-top: 22px;
+    font-size: 0.85rem;
+}
+
+.links a {
+    color: #ff2b4f;
+    text-decoration: none;
+}
+
+.links span {
+    margin: 0 6px;
+    color: rgba(255,255,255,0.5);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    margin-top: 28px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+}
+
+.footer span {
+    color: #ff2b4f;
+}
+

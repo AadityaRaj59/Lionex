@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Post View</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<div class="main">
+
+<!-- LEFT -->
+<div class="sidebar">
+<h2>LIONEX</h2>
+<ul>
+<li>
+<a href="/dashboard" style="color:inherit;text-decoration:none;">⬅ Back</a>
+</li>
+</ul>
+</div>
+
+<!-- CENTER -->
+<div class="center-column">
+
+<div class="post-card">
+
+    <!-- HEADER -->
+    <div class="post-header">
+        <strong>{{ post.author }}</strong>
+        <span>@{{ post.username }}</span>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="post-content">
+        {{ post.content | replace('\n','<br>') | safe }}
+
+        {% if post.image %}
+        <br>
+        <img src="{{ url_for('static',
+filename='uploads/' + post.image) }}"
+class="post-image">
+        {% endif %}
+
+        {% if post.link %}
+        <br><br>
+        <a href="{{ post.link }}" target="_blank" style="color:#ff2a2a;">
+            🔗 Read full news
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="post-actions">
+
+        <button class="like-btn" onclick="likePost({{ post.id }})">
+            <span id="heart-{{ post.id }}"></span>
+            <span id="likes-{{ post.id }}">{{ likes }}</span>
+        </button>
+
+        <span>{{ comments|length }}</span>
+
+        <span class="share-btn" onclick="sharePost({{ post.id }})">🔁</span>
+
+    </div>
+
+    <hr style="border:1px solid rgba(255,42,42,0.2);margin:15px 0;">
+
+    <!-- COMMENTS -->
+    <h3>Comments</h3>
+
+    <div class="comments-box">
+        {% for c in comments %}
+        <div class="comment">
+            <strong>{{ c.username }}</strong>: {{ c.content }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ADD COMMENT -->
+    <form method="POST" action="/add-comment/{{ post.id }}">
+        <input
+            class="comment-input"
+            name="comment"
+            placeholder="Write a comment..."
+            required>
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+<div class="side-panel"></div>
+
+</div>
+
+<!-- 🔥 LIKE SYSTEM -->
+<script>
+function likePost(postId) {
+    fetch("/like-post", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ post_id: postId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("likes-" + postId).innerText = data.likes;
+        document.getElementById("heart-" + postId).innerText =
+            data.liked ? "❤️" : "🤍";
+    });
+}
+</script>
+
+<!-- 🔁 SHARE SYSTEM -->
+<script>
+function sharePost(postId) {
+    const url = window.location.origin + "/post/" + postId;
+
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(url)
+            .then(() => showToast("🔗 Link copied!"))
+            .catch(() => fallbackCopy(url));
+    } else {
+        fallbackCopy(url);
+    }
+}
+
+function fallbackCopy(text) {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+
+    showToast("🔗 Link copied!");
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.innerText = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2000);
+}
+</script>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+</body>
+</html>
