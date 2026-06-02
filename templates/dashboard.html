@@ -41,16 +41,29 @@
 
 .carousel-image{
     width:100%;
-    height:600px;
+    height:550px;
     object-fit:contain;
     background:#050510;
+    border-radius:14px;
 }
+
+.post-image{
+    width:100%;
+    max-height:550px;
+    object-fit:contain;
+    border-radius:14px;
+    margin-top:12px;
+    display:block;
+}
+
 
 </style>
 
 </head>
 
 <body>
+
+</div>
 
 <div class="main">
 
@@ -247,14 +260,11 @@ Post
 
 <img
 class="post-image"
-src="{{ url_for(
-    'static',
-    filename='uploads/' + post.image
-) }}"
-alt="visual">
+src="{% if post.image.startswith('http') %}{{ post.image }}{% else %}{{ url_for('static', filename='uploads/' + post.image) }}{% endif %}"
+alt="post image"
+loading="lazy">
 
 {% endif %}
-
 {% if post.images %}
 
 <div class="carousel">

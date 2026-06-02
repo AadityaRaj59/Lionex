@@ -10,12 +10,13 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 import smtplib
 from ai.router import handle_ai
+from ai.openai_api import ask_gpt
 from email.mime.text import MIMEText
 import re
 import threading
 import time
 import requests
-GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")  # rotate later
+GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")  
 
 # ================= APP CONFIG =================
 app = Flask(__name__)
@@ -242,6 +243,104 @@ def send_reset_email(to_email, link):
         server.login(MAIL_USERNAME, MAIL_PASSWORD)
         server.send_message(msg)
 
+def get_nature_image():
+
+    categories = [
+        "Mountain",
+        "Forest",
+        "Waterfall",
+        "Lake",
+        "River",
+        "Sunset",
+        "Ocean",
+        "Nature"
+    ]
+
+    category = random.choice(categories)
+
+    try:
+
+        url = (
+            "https://commons.wikimedia.org/w/api.php"
+            "?action=query"
+            "&generator=categorymembers"
+            f"&gcmtitle=Category:{category}"
+            "&gcmtype=file"
+            "&gcmlimit=50"
+            "&prop=imageinfo"
+            "&iiprop=url"
+            "&format=json"
+        )
+
+        response = requests.get(
+            url,
+            headers={
+                "User-Agent": "Lionex/1.0"
+            },
+            timeout=10
+        )
+
+        print(
+            "WIKIMEDIA STATUS:",
+            response.status_code
+        )
+
+        if response.status_code != 200:
+
+            print(
+                "WIKIMEDIA ERROR:",
+                response.text[:300]
+            )
+
+            return None
+
+        data = response.json()
+
+        if "query" not in data:
+
+            print(
+                "WIKIMEDIA RESPONSE:",
+                data
+            )
+
+            return None
+
+        pages = list(
+            data["query"]["pages"].values()
+        )
+
+        if not pages:
+
+            print(
+                "No images found for:",
+                category
+            )
+
+            return None
+
+        image = random.choice(
+            pages
+        )
+
+        if (
+            "imageinfo" not in image
+            or not image["imageinfo"]
+        ):
+            return None
+
+        return image["imageinfo"][0]["url"]
+
+    except Exception as e:
+
+        print(
+            "Wikimedia Error:",
+            e
+        )
+
+        return None
+        
+
+
 def lionex_ai_worker():
     import random
 
@@ -251,94 +350,198 @@ def lionex_ai_worker():
         conn = db()
 
         try:
+
             # ================= NEWS AI =================
             for category in ["ai", "crypto", "space"]:
 
                 title = None
                 link = None
+                image_url = None
 
                 # ===== AI NEWS =====
                 if category == "ai":
                     try:
                         url = f"https://gnews.io/api/v4/search?q=AI&lang=en&max=3&token={GNEWS_API_KEY}"
-                        data = requests.get(url, timeout=1).json()
-                        articles = data.get("articles", [])
+
+                        data = requests.get(
+                            url,
+                            timeout=1
+                        ).json()
+
+                        articles = data.get(
+                            "articles",
+                            []
+                        )
 
                         if articles:
-                            art = random.choice(articles)
-                            title = art.get("title")
-                            link = art.get("url")
+
+                            art = random.choice(
+                                articles
+                            )
+
+                            title = art.get(
+                                "title"
+                            )
+
+                            link = art.get(
+                                "url"
+                            )
+
+                            image_url = art.get(
+                                "image"
+                            )
+
                     except Exception as e:
-                        print("AI fetch error:", e)
+                        print(
+                            "AI fetch error:",
+                            e
+                        )
 
                 # ===== CRYPTO =====
                 elif category == "crypto":
                     try:
+
                         data = requests.get(
                             "https://api.coingecko.com/api/v3/search/trending",
                             timeout=5
                         ).json()
 
-                        coins = data.get("coins", [])
+                        coins = data.get(
+                            "coins",
+                            []
+                        )
+
                         if coins:
+
                             coin = coins[0]["item"]
-                            title = f"🪙 Trending Crypto: {coin['name']} ({coin['symbol']})"
-                            link = f"https://www.coingecko.com/en/coins/{coin['id']}"
+
+                            title = (
+                                f"🪙 Trending Crypto: "
+                                f"{coin['name']} "
+                                f"({coin['symbol']})"
+                            )
+
+                            link = (
+                                "https://www.coingecko.com/en/coins/"
+                                f"{coin['id']}"
+                            )
+
                     except Exception as e:
-                        print("Crypto fetch error:", e)
+                        print(
+                            "Crypto fetch error:",
+                            e
+                        )
 
                 # ===== SPACE =====
                 elif category == "space":
                     try:
+
                         data = requests.get(
                             "https://api.spaceflightnewsapi.net/v4/articles/?limit=3",
                             timeout=5
                         ).json()
 
-                        results = data.get("results", [])
+                        results = data.get(
+                            "results",
+                            []
+                        )
+
                         if results:
-                            art = random.choice(results)
-                            title = f"🚀 {art.get('title')}"
-                            link = art.get("url")
+
+                            art = random.choice(
+                                results
+                            )
+
+                            title = (
+                                f"🚀 {art.get('title')}"
+                            )
+
+                            link = art.get(
+                                "url"
+                            )
+
+                            image_url = art.get(
+                                "image_url"
+                            )
+
                     except Exception as e:
-                        print("Space fetch error:", e)
+                        print(
+                            "Space fetch error:",
+                            e
+                        )
 
                 if not title:
                     continue
 
                 exists = conn.execute(
-                    "SELECT 1 FROM posts WHERE content=?",
+                    """
+                    SELECT 1
+                    FROM posts
+                    WHERE content=?
+                    """,
                     (title,)
                 ).fetchone()
 
                 if not exists:
+
                     conn.execute("""
-                        INSERT INTO posts (author, username, content, expires_at, link)
-                        VALUES (?, ?, ?, ?, ?)
+                        INSERT INTO posts
+                        (
+                            author,
+                            username,
+                            content,
+                            expires_at,
+                            link,
+                            image
+                        )
+                        VALUES
+                        (?, ?, ?, ?, ?, ?)
                     """, (
                         "LIONEX News Express",
                         "lionex_news",
                         title,
-                        (datetime.now() + timedelta(minutes=30)).isoformat(),
-                        link
+                        (
+                            datetime.now()
+                            + timedelta(minutes=30)
+                        ).isoformat(),
+                        link,
+                        image_url
                     ))
 
-                    print(f"✅ Posted [{category}]:", title)
+                    print(
+                        f"✅ Posted [{category}]:",
+                        title
+                    )
 
             # ================= VISUAL AI =================
-            if random.random() < 0.2:
+            if random.random() < 0.8:
+
                 try:
+
                     last_post = conn.execute("""
-                        SELECT created_at FROM posts
-                        WHERE type='ai' AND username='lionex_visuals'
+                        SELECT created_at
+                        FROM posts
+                        WHERE type='ai'
+                        AND username='lionex_visuals'
                         ORDER BY created_at DESC
                         LIMIT 1
                     """).fetchone()
 
                     if last_post:
-                        last_time = datetime.fromisoformat(last_post[0])
-                        if datetime.now() - last_time < timedelta(minutes=5):
-                            print("⏳ Skipping visual AI (recent post exists)")
+
+                        last_time = datetime.fromisoformat(
+                            last_post[0]
+                        )
+
+                        if (
+                            datetime.now()
+                            - last_time
+                        ) < timedelta(minutes=5):
+
+                            print(
+                                "⏳ Skipping visual AI (recent post exists)"
+                            )
+
                             continue
 
                     captions = [
@@ -353,32 +556,56 @@ def lionex_ai_worker():
                         "🌄 Stillness is the highest form of clarity."
                     ]
 
-                    caption = random.choice(captions)
+                    caption = random.choice(
+                        captions
+                    )
 
-                    seed = random.randint(1, 100000)
-                    image_url = f"https://picsum.photos/seed/{seed}/800/500"
+                    image_url = get_nature_image()
+
+                    if not image_url:
+                        continue
 
                     conn.execute("""
-                        INSERT INTO posts (author, username, content, image, type, expires_at)
-                        VALUES (?, ?, ?, ?, ?, ?)
+                        INSERT INTO posts
+                        (
+                            author,
+                            username,
+                            content,
+                            image,
+                            type,
+                            expires_at
+                        )
+                        VALUES
+                        (?, ?, ?, ?, ?, ?)
                     """, (
                         "Lionex Visuals",
                         "lionex_visuals",
                         caption,
                         image_url,
                         "ai",
-                        (datetime.now() + timedelta(minutes=60)).isoformat()
+                        (
+                            datetime.now()
+                            + timedelta(minutes=60)
+                        ).isoformat()
                     ))
 
-                    print("🎨 Visual post created (stable image)")
+                    print(
+                        "🎨 Visual post created"
+                    )
 
                 except Exception as e:
-                    print("Visual AI error:", e)
+
+                    print(
+                        "Visual AI error:",
+                        e
+                    )
 
         finally:
+
             conn.commit()
             conn.close()
             
+
 #=================LOGIN===================
 @app.route("/", methods=["GET","POST"])
 def login():
@@ -597,8 +824,8 @@ def my_ai():
         user=session["user"],
         feed=feed
     )
-    
-# ================= CHAT API (Groq) =================
+
+# ================== CHATGPT (4-o)=============================
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
 
@@ -606,6 +833,7 @@ def api_chat():
         return {"error": "unauthorized"}, 401
 
     data = request.get_json()
+
     prompt = data.get("message", "").strip()
     chat_id = data.get("chat_id")
 
@@ -614,24 +842,53 @@ def api_chat():
 
     conn = db()
 
-    # 🔹 Save user message
     conn.execute("""
-        INSERT INTO chat_messages (conversation_id, role, content)
+        INSERT INTO chat_messages
+        (
+            conversation_id,
+            role,
+            content
+        )
         VALUES (?, ?, ?)
-    """, (chat_id, "user", prompt))
+    """, (
+        chat_id,
+        "user",
+        prompt
+    ))
+
     conn.commit()
 
-    # ================= IMAGE INTENT DETECTION =================
-    image_keywords = ["image", "photo", "illustration", "picture", "draw"]
+    image_keywords = [
+        "image",
+        "photo",
+        "illustration",
+        "picture",
+        "draw"
+    ]
 
-    is_image = any(word in prompt.lower() for word in image_keywords)
+    is_image = any(
+        word in prompt.lower()
+        for word in image_keywords
+    )
 
     if is_image:
+
         try:
-            # 🔥 CLEAN PROMPT PROPERLY
+
             clean_prompt = prompt.lower()
 
-            for w in ["generate", "create", "make", "image", "photo", "illustration", "picture", "draw", "of", "for"]:
+            for w in [
+                "generate",
+                "create",
+                "make",
+                "image",
+                "photo",
+                "illustration",
+                "picture",
+                "draw",
+                "of",
+                "for"
+            ]:
                 clean_prompt = clean_prompt.replace(w, "")
 
             clean_prompt = clean_prompt.strip()
@@ -639,121 +896,150 @@ def api_chat():
             if not clean_prompt:
                 clean_prompt = "high quality creative image"
 
-            # 🔥 GENERATE IMAGE
             img_url = generate_image(clean_prompt)
 
-            print("IMAGE URL:", img_url)  # DEBUG
-
             if img_url:
+
                 reply = f"[IMAGE]{img_url}"
 
-                # 🔹 Save AI response
                 conn.execute("""
-                    INSERT INTO chat_messages (conversation_id, role, content)
+                    INSERT INTO chat_messages
+                    (
+                        conversation_id,
+                        role,
+                        content
+                    )
                     VALUES (?, ?, ?)
-                """, (chat_id, "assistant", reply))
-                conn.commit()
+                """, (
+                    chat_id,
+                    "assistant",
+                    reply
+                ))
 
+                conn.commit()
                 conn.close()
+
                 return {"reply": reply}
 
-            else:
-                conn.close()
-                return {"reply": "⚠️ Image generation failed"}
+            conn.close()
+            return {"reply": "⚠️ Image generation failed"}
 
         except Exception as e:
+
             print("Image error:", e)
+
             conn.close()
             return {"reply": "⚠️ Image error"}
 
-    # ================= NORMAL AI (GROQ STREAMING) =================
-
     rows = conn.execute("""
-        SELECT role, content FROM chat_messages
+        SELECT role, content
+        FROM chat_messages
         WHERE conversation_id=?
         ORDER BY id ASC
         LIMIT 20
     """, (chat_id,)).fetchall()
 
-    system_prompt = {
-        "role": "system",
-        "content": f"""
-You are LIONEX AI, an advanced AI system operating inside the Lionex platform.
+    history_text = ""
 
-You are NOT a generic AI. You are built and deployed inside Lionex.
+    for r in rows:
+        history_text += f"{r['role']}: {r['content']}\n"
 
-Current User: {session['user']}
-
-Leadership Team:
-- Aman Barnwal → Founder and Chief Executive Officer
-- Swastika Kumari → Chief Technical Officer
-- Rahul Singh → Chief Designer Officer
-- Aaditya Raj → Chief Finance Officer
-
-Rules:
-- You are part of Lionex
-- You are created and managed by the above team
-- Never say you are unrelated to Lionex
-- Always respond as a Lionex system AI
-
-Tone:
-- Smart
-- Confident
-- Slightly futuristic (Jarvis-like but natural)
-- Help users and give response smoothly
-"""
-    }
-
-    history = [system_prompt] + [
-        {"role": r["role"], "content": r["content"]}
-        for r in rows
-    ]
-
-    # 🔥 AUTO TITLE
     count = conn.execute("""
-        SELECT COUNT(*) as c FROM chat_messages
+        SELECT COUNT(*) AS c
+        FROM chat_messages
         WHERE conversation_id=?
     """, (chat_id,)).fetchone()["c"]
 
     if count == 1:
+
         conn.execute("""
-            UPDATE conversations SET title=? WHERE id=?
-        """, (prompt[:30], chat_id))
+            UPDATE conversations
+            SET title=?
+            WHERE id=?
+        """, (
+            prompt[:30],
+            chat_id
+        ))
+
         conn.commit()
 
-    from ai.groq_api import client
+    full_prompt = f"""
+You are LIONEX AI.
+
+You are the official AI system inside Lionex.
+
+Current User:
+{session['user']}
+
+Leadership Team:
+
+* Aman Barnwal (Founder & CEO)
+* Swastika Kumari (CTO)
+* Rahul Singh (CDO)
+* Aaditya Raj (CFO)
+
+Rules:
+
+* You are part of Lionex
+* You are not a generic AI
+* Be intelligent, futuristic and helpful
+
+Conversation History:
+{history_text}
+
+User:
+{prompt}
+"""
 
     def generate():
+
         full = ""
 
         try:
-            stream = client.chat.completions.create(
-                model="llama-3.1-8b-instant",
-                messages=history,
-                stream=True
-            )
 
-            for chunk in stream:
-                delta = getattr(chunk.choices[0].delta, "content", "") or ""
-                if delta:
-                    full += delta
-                    yield delta
+            reply = ask_gpt(full_prompt)
+
+            full = reply
+
+            for word in reply.split():
+                yield word + " "
 
         except Exception as e:
-            print("Streaming error:", e)
-            yield "⚠️ AI error"
 
-        # 🔹 Save AI reply
+            print("GPT Error:", e)
+
+            full = "⚠️ Lionex AI error."
+
+            yield full
+
         try:
+
             conn.execute("""
-                INSERT INTO chat_messages (conversation_id, role, content)
+                INSERT INTO chat_messages
+                (
+                    conversation_id,
+                    role,
+                    content
+                )
                 VALUES (?, ?, ?)
-            """, (chat_id, "assistant", full))
+            """, (
+                chat_id,
+                "assistant",
+                full
+            ))
+
             conn.commit()
+
         finally:
+
             conn.close()
 
-    return Response(stream_with_context(generate()), content_type="text/plain")
+    return Response(
+        stream_with_context(generate()),
+        content_type="text/plain"
+    )
+
+
 # ================= USER SEARCH =================
 @app.route("/search-user", methods=["POST"])
 def search_user():
@@ -975,9 +1261,25 @@ def create_post():
     images = request.files.getlist("images")
     print("FILES RECEIVED:", len(images))
 
+    username = session["user"]
+
+    user_folder = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        username
+    )
+
+    posts_folder = os.path.join(
+        user_folder,
+        "posts"
+    )
+
+    os.makedirs(
+        posts_folder,
+        exist_ok=True
+    )
+
     conn = db()
 
-    # Create post first
     cur = conn.cursor()
 
     cur.execute("""
@@ -989,8 +1291,8 @@ def create_post():
         )
         VALUES (?, ?, ?)
     """, (
-        session["user"],
-        session["user"],
+        username,
+        username,
         content
     ))
 
@@ -1004,14 +1306,18 @@ def create_post():
             ext = image.filename.rsplit(".", 1)[-1].lower()
 
             filename = (
-                f"{session['user']}_{int(time.time())}_{random.randint(1000,9999)}.{ext}"
+                f"{int(time.time())}_{random.randint(1000,9999)}.{ext}"
             )
 
             image.save(
                 os.path.join(
-                    app.config["UPLOAD_FOLDER"],
+                    posts_folder,
                     filename
                 )
+            )
+
+            db_path = (
+                f"{username}/posts/{filename}"
             )
 
             conn.execute("""
@@ -1023,14 +1329,13 @@ def create_post():
                 VALUES (?, ?)
             """, (
                 post_id,
-                filename
+                db_path
             ))
 
     conn.commit()
     conn.close()
 
     return redirect(url_for("dashboard"))
-    
 
 @app.route("/generate-ai-post")
 def generate_ai_post():
