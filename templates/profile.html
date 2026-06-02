@@ -328,10 +328,10 @@ body{
 
                 {% if profile_user.profile_pic %}
 
-                <img
-                src="{{ url_for('static',
-                filename='uploads/' + profile_user.profile_pic) }}"
-                class="avatar-img">
+<img
+src="{{ url_for('static',
+filename=profile_user.profile_pic) }}"
+class="avatar-img">
 
                 {% else %}
 

@@ -1,5 +1,8 @@
 from openai import OpenAI
+from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 client = OpenAI(
     base_url="https://models.github.ai/inference",
