@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>LIONEX ROOT</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#05050a;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:260px;
+    height:100vh;
+    background:#0b0b12;
+    border-right:1px solid #ff1a1a33;
+}
+
+.logo{
+    padding:25px;
+    font-size:24px;
+    color:#ff1a1a;
+    font-weight:bold;
+}
+
+.nav a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:15px 25px;
+}
+
+.nav a:hover{
+    background:#15151f;
+}
+
+.main{
+    margin-left:260px;
+    padding:30px;
+}
+
+.title{
+    font-size:32px;
+    margin-bottom:25px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.card{
+    background:#111;
+    border:1px solid #ff1a1a22;
+    border-radius:14px;
+    padding:20px;
+}
+
+.label{
+    color:#999;
+    font-size:14px;
+}
+
+.value{
+    font-size:32px;
+    margin-top:10px;
+    color:#ff1a1a;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+        LIONEX ROOT
+    </div>
+
+    <div class="nav">
+
+        <a href="/root">Dashboard</a>
+
+        <a href="/root/users">Users</a>
+
+        <a href="/root/posts">Posts</a>
+
+        <a href="/root/messages">Messages</a>
+
+        <a href="/root/ai">AI Citizens</a>
+
+        <a href="/root/analytics">Analytics</a>
+
+    </div>
+
+</div>
+
+<div class="main">
+
+    <div class="title">
+
+        Root Dashboard
+
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="label">Users</div>
+            <div class="value">
+                {{ total_users }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="label">Posts</div>
+            <div class="value">
+                {{ total_posts }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="label">Comments</div>
+            <div class="value">
+                {{ total_comments }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="label">Messages</div>
+            <div class="value">
+                {{ total_messages }}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

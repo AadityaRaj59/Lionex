@@ -1,0 +1,240 @@
+{% extends "root/base.html" %}
+
+{% block title %}
+User Investigation
+{% endblock %}
+
+{% block page_title %}
+👤 User Investigation
+{% endblock %}
+
+{% block content %}
+
+<!-- USER HEADER -->
+
+<div class="card">
+
+    <h2 style="margin-bottom:10px;">
+        @{{ user.username }}
+    </h2>
+
+    <p>
+        {{ user.name }}
+    </p>
+
+</div>
+
+<!-- QUICK STATS -->
+
+<div class="cards">
+
+    <a
+        href="/root/user/{{ user.username }}/posts"
+        class="card"
+        style="text-decoration:none;color:inherit;"
+    >
+        <div class="card-title">Posts</div>
+        <div class="card-value">{{ post_count }}</div>
+    </a>
+
+    <a
+        href="/root/user/{{ user.username }}/comments"
+        class="card"
+        style="text-decoration:none;color:inherit;"
+    >
+        <div class="card-title">Comments</div>
+        <div class="card-value">{{ comment_count }}</div>
+    </a>
+
+    <a
+        href="/root/user/{{ user.username }}/messages"
+        class="card"
+        style="text-decoration:none;color:inherit;"
+    >
+        <div class="card-title">Messages</div>
+        <div class="card-value">{{ message_count }}</div>
+    </a>
+
+    <a
+        href="/root/user/{{ user.username }}/connections"
+        class="card"
+        style="text-decoration:none;color:inherit;"
+    >
+        <div class="card-title">Connections</div>
+        <div class="card-value">{{ connection_count }}</div>
+    </a>
+
+</div>
+
+<br>
+
+<!-- MODERATION ACTIONS -->
+
+<div class="card">
+
+    <h3 style="margin-bottom:15px;">
+        Moderation Actions
+    </h3>
+
+    <div style="
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+    ">
+
+        <a
+            href="/root/user/{{ user.username }}/verify"
+            class="btn"
+        >
+            Verify
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/unverify"
+            class="btn"
+        >
+            Unverify
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/promote"
+            class="btn"
+        >
+            Promote
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/demote"
+            class="btn"
+        >
+            Demote
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/ban"
+            class="btn"
+        >
+            Ban
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/unban"
+            class="btn"
+        >
+            Unban
+        </a>
+
+        <a
+            href="/root/user/{{ user.username }}/delete"
+            class="btn"
+            onclick="return confirm('Delete this user?')"
+        >
+            Delete
+        </a>
+
+    </div>
+
+</div>
+
+<br>
+
+<!-- PROFILE INFORMATION -->
+
+<div class="table-wrapper">
+
+    <table>
+
+        <tbody>
+
+            <tr>
+                <th>ID</th>
+                <td>{{ user.id }}</td>
+            </tr>
+
+            <tr>
+                <th>Name</th>
+                <td>{{ user.name }}</td>
+            </tr>
+
+            <tr>
+                <th>Username</th>
+                <td>{{ user.username }}</td>
+            </tr>
+
+            <tr>
+                <th>Email</th>
+                <td>{{ user.email }}</td>
+            </tr>
+
+            <tr>
+                <th>Birthdate</th>
+                <td>{{ user.birthdate }}</td>
+            </tr>
+
+            <tr>
+                <th>Bio</th>
+                <td>{{ user.bio or "-" }}</td>
+            </tr>
+
+            <tr>
+                <th>Location</th>
+                <td>{{ user.location or "-" }}</td>
+            </tr>
+
+            <tr>
+                <th>Website</th>
+                <td>{{ user.website or "-" }}</td>
+            </tr>
+
+            <tr>
+                <th>Education</th>
+                <td>{{ user.education or "-" }}</td>
+            </tr>
+
+            <tr>
+                <th>Verified</th>
+                <td>
+                    {% if user.verified %}
+                        ✅ Verified
+                    {% else %}
+                        ❌ Not Verified
+                    {% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <th>Role</th>
+                <td>{{ user.role }}</td>
+            </tr>
+
+            <tr>
+                <th>Hidden</th>
+                <td>
+                    {% if user.hidden %}
+                        ✅ Hidden
+                    {% else %}
+                        ❌ Visible
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% if user.banned is defined %}
+            <tr>
+                <th>Banned</th>
+                <td>
+                    {% if user.banned %}
+                        🚫 Banned
+                    {% else %}
+                        ✅ Active
+                    {% endif %}
+                </td>
+            </tr>
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

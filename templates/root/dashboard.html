@@ -1,0 +1,139 @@
+{% extends "root/base.html" %}
+
+{% block title %}
+LIONEX ROOT
+{% endblock %}
+
+{% block page_title %}
+👑 Root Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="cards">
+
+    <div class="card">
+
+        <div class="card-title">
+            Total Users
+        </div>
+
+        <div class="card-value">
+            {{ total_users }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Total Posts
+        </div>
+
+        <div class="card-value">
+            {{ total_posts }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Total Comments
+        </div>
+
+        <div class="card-value">
+            {{ total_comments }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Total Messages
+        </div>
+
+        <div class="card-value">
+            {{ total_messages }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            AI Citizens
+        </div>
+
+        <div class="card-value">
+            {{ total_ai }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Connections
+        </div>
+
+        <div class="card-value">
+            {{ total_connections }}
+        </div>
+
+    </div>
+
+</div>
+
+<br><br>
+
+<div class="table-wrapper">
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>
+                    System
+                </th>
+
+                <th>
+                    Status
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Root Access</td>
+                <td>🟢 Active</td>
+            </tr>
+
+            <tr>
+                <td>AI Citizens</td>
+                <td>🟢 Online</td>
+            </tr>
+
+            <tr>
+                <td>Auto Posting</td>
+                <td>🟢 Running</td>
+            </tr>
+
+            <tr>
+                <td>Messaging System</td>
+                <td>🟢 Operational</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

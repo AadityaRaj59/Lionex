@@ -1,6 +1,11 @@
 from dotenv import load_dotenv
 load_dotenv(override=True)
 import base64
+from ai.ai_comments import generate_ai_comment
+from ai.ai_social import generate_social_reply
+from ai.ai_worker import ai_post_worker
+from ai.ai_dm import generate_ai_reply
+from root.routes import root_bp
 import os
 from flask import Flask, render_template, request, redirect, url_for, session, Response, stream_with_context
 import sqlite3
@@ -1431,42 +1436,156 @@ def like_post():
 @app.route("/add-comment/<int:post_id>", methods=["POST"])
 def add_comment(post_id):
 
-    content = request.form["comment"]
+    if "user" not in session:
+        return redirect("/login")
+
+    content = request.form["comment"].strip()
+
+    print("COMMENT:", content)
 
     conn = db()
 
-    # user comment
+    # ================= USER COMMENT =================
+
     conn.execute("""
-        INSERT INTO comments (post_id, username, content)
+        INSERT INTO comments
+        (
+            post_id,
+            username,
+            content
+        )
         VALUES (?, ?, ?)
-    """, (post_id, session["user"], content))
+    """, (
+        post_id,
+        session["user"],
+        content
+    ))
 
-    # ================= MULTI AI TRIGGER =================
-    content_lower = content.lower()
+    # ================= AI CITIZEN MENTIONS =================
 
-    if "@lionex_" in content_lower:
+    from ai.ai_profiles import AI_PROFILES
 
-        match = re.search(r"@(\w+)", content_lower)
+    mentions = re.findall(
+        r"@(\w+)",
+        content.lower()
+    )
 
-        if match:
-            bot_username = match.group(1)
+    print("MENTIONS:", mentions)
 
-            user_input = content_lower.replace(f"@{bot_username}", "").strip()
+    for ai_name in mentions:
 
-            if not user_input:
-                user_input = "Hello"
+        if ai_name not in AI_PROFILES:
+            continue
 
-            reply = handle_ai(bot_username, user_input)
+        try:
+
+            reply = generate_social_reply(
+                conn=conn,
+                ai_name=ai_name,
+                post_id=post_id,
+                user_comment=content,
+                commenter=session["user"]
+            )
+
+            print("AI:", ai_name)
+            print("REPLY:", reply)
+
+            if not reply:
+                continue
+
+            # ================= FIRST AI REPLY =================
 
             conn.execute("""
-                INSERT INTO comments (post_id, username, content)
+                INSERT INTO comments
+                (
+                    post_id,
+                    username,
+                    content
+                )
                 VALUES (?, ?, ?)
-            """, (post_id, bot_username, reply))
+            """, (
+                post_id,
+                ai_name,
+                reply
+            ))
+
+            # ================= AI TO AI =================
+
+            ai_mentions_in_reply = re.findall(
+                r"@(\w+)",
+                reply.lower()
+            )
+
+            print(
+                "AI MENTIONS IN REPLY:",
+                ai_mentions_in_reply
+            )
+
+            for target_ai in ai_mentions_in_reply:
+
+                if target_ai == ai_name:
+                    continue
+
+                if target_ai not in AI_PROFILES:
+                    continue
+
+                try:
+
+                    second_reply = generate_social_reply(
+                        conn=conn,
+                        ai_name=target_ai,
+                        post_id=post_id,
+                        user_comment=reply,
+                        commenter=ai_name
+                    )
+
+                    print(
+                        "SECOND AI:",
+                        target_ai
+                    )
+
+                    print(
+                        "SECOND REPLY:",
+                        second_reply
+                    )
+
+                    if second_reply:
+
+                        conn.execute("""
+                            INSERT INTO comments
+                            (
+                                post_id,
+                                username,
+                                content
+                            )
+                            VALUES (?, ?, ?)
+                        """, (
+                            post_id,
+                            target_ai,
+                            second_reply
+                        ))
+
+                except Exception as e:
+
+                    print(
+                        f"SECOND AI ERROR [{target_ai}]:",
+                        e
+                    )
+
+        except Exception as e:
+
+            print(
+                f"AI COMMENT ERROR [{ai_name}]:",
+                e
+            )
 
     conn.commit()
     conn.close()
 
-    return redirect(url_for("dashboard") + f"#post-{post_id}")
+    return redirect(
+        url_for("dashboard")
+        + f"#post-{post_id}"
+    )
 
 # ================= VIEW SINGLE POST =================
 @app.route("/post/<int:post_id>")
@@ -1964,6 +2083,90 @@ def get_messages(user2):
         "messages": [dict(r) for r in rows]
     }
    
+# ================= SEND MESSAGE =================
+@app.route("/api/send-message", methods=["POST"])
+def send_message():
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    data = request.get_json()
+
+    sender = session["user"]
+    receiver = data.get("to")
+    content = data.get("message", "").strip()
+
+    if not receiver or not content:
+        return {"error": "invalid data"}, 400
+
+    conn = db()
+
+    u1, u2 = sorted([sender, receiver])
+
+    connection = conn.execute("""
+        SELECT 1
+        FROM connections
+        WHERE user1=? AND user2=?
+    """, (u1, u2)).fetchone()
+
+    if not connection:
+        conn.close()
+        return {"error": "not connected"}, 403
+
+    conn.execute("""
+        INSERT INTO messages
+        (
+            sender,
+            receiver,
+            content
+        )
+        VALUES (?, ?, ?)
+    """, (
+        sender,
+        receiver,
+        content
+    ))
+
+    from ai.ai_profiles import AI_PROFILES
+
+    # ================= AI REPLY =================
+
+    if receiver in AI_PROFILES:
+
+        try:
+
+            ai_reply = generate_ai_reply(
+                ai_name=receiver,
+                user_message=content,
+                username=sender
+            )
+
+            conn.execute("""
+                INSERT INTO messages
+                (
+                    sender,
+                    receiver,
+                    content
+                )
+                VALUES (?, ?, ?)
+            """, (
+                receiver,
+                sender,
+                ai_reply
+            ))
+
+        except Exception as e:
+
+            print(
+                f"AI DM ERROR [{receiver}]",
+                e
+            )
+
+    conn.commit()
+    conn.close()
+
+    return {"status": "sent"}
+
 # ================== ACCEPT REQUEST =================
 @app.route("/accept/<int:req_id>")
 def accept(req_id):
@@ -2093,46 +2296,9 @@ def delete_post(post_id):
     )
  
 # ================= SEND MESSAGE =================
-@app.route("/api/send-message", methods=["POST"])
-def send_message():
-    if "user" not in session:
-        return {"error": "login required"}, 401
-
-    data = request.get_json()
-    sender = session["user"]
-    receiver = data.get("to")
-    content = data.get("message", "").strip()
-
-    if not receiver or not content:
-        return {"error": "invalid data"}, 400
-
-    conn = db()
-
-    # ✅ Only allow if connected
-    u1, u2 = sorted([sender, receiver])
-
-    connection = conn.execute("""
-        SELECT 1 FROM connections
-        WHERE user1=? AND user2=?
-    """, (u1, u2)).fetchone()
-
-    if not connection:
-        conn.close()
-        return {"error": "not connected"}, 403
-
-    conn.execute("""
-        INSERT INTO messages (sender, receiver, content)
-        VALUES (?, ?, ?)
-    """, (sender, receiver, content))
-
-    conn.commit()
-    conn.close()
-
-    return {"status": "sent"}    
-    
-# ================== SEND REQUEST =================
 @app.route("/send-request/<username>")
 def send_request(username):
+
     if "user" not in session:
         return redirect("/login")
 
@@ -2144,50 +2310,132 @@ def send_request(username):
 
     conn = db()
 
-    # 🔥 CHECK IF REVERSE REQUEST EXISTS
-    reverse = conn.execute("""
-        SELECT * FROM friend_requests
-        WHERE sender=? AND receiver=? AND status='pending'
-    """, (receiver, sender)).fetchone()
+    # ================= AI CITIZENS =================
 
-    if reverse:
-        # 👉 AUTO CONNECT
+    from ai.ai_profiles import AI_PROFILES
+
+    if receiver in AI_PROFILES:
+
         u1, u2 = sorted([sender, receiver])
 
         conn.execute("""
-            INSERT OR IGNORE INTO connections (user1, user2)
+            INSERT OR IGNORE INTO connections
+            (user1, user2)
             VALUES (?, ?)
         """, (u1, u2))
 
-        # mark both requests accepted
+        conn.commit()
+        conn.close()
+
+        return redirect("/chat/" + receiver)
+
+    # ================= NORMAL USERS =================
+
+    reverse = conn.execute("""
+        SELECT *
+        FROM friend_requests
+        WHERE sender=? AND receiver=?
+        AND status='pending'
+    """, (receiver, sender)).fetchone()
+
+    if reverse:
+
+        u1, u2 = sorted([sender, receiver])
+
+        conn.execute("""
+            INSERT OR IGNORE INTO connections
+            (user1, user2)
+            VALUES (?, ?)
+        """, (u1, u2))
+
         conn.execute("""
             UPDATE friend_requests
             SET status='accepted'
             WHERE (sender=? AND receiver=?)
                OR (sender=? AND receiver=?)
-        """, (sender, receiver, receiver, sender))
+        """, (
+            sender,
+            receiver,
+            receiver,
+            sender
+        ))
 
         conn.commit()
         conn.close()
 
-        return redirect("/chat/" + username)
+        return redirect("/chat/" + receiver)
 
-    # ❌ normal request
     existing = conn.execute("""
-        SELECT * FROM friend_requests
-        WHERE sender=? AND receiver=? AND status='pending'
+        SELECT *
+        FROM friend_requests
+        WHERE sender=? AND receiver=?
+        AND status='pending'
     """, (sender, receiver)).fetchone()
 
     if not existing:
+
         conn.execute("""
-            INSERT INTO friend_requests (sender, receiver, status)
+            INSERT INTO friend_requests
+            (sender, receiver, status)
             VALUES (?, ?, 'pending')
-        """, (sender, receiver))
+        """, (
+            sender,
+            receiver
+        ))
+
         conn.commit()
 
     conn.close()
-    return redirect("/profile/" + username)
+
+    return redirect("/profile/" + receiver)
     
+    
+#===================ROOT HTML===========================
+@app.route("/root")
+def root():
+
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = db()
+
+    me = conn.execute("""
+        SELECT *
+        FROM users
+        WHERE username=?
+    """, (
+        session["user"],
+    )).fetchone()
+
+    if not me or me["role"] != "super_admin":
+        conn.close()
+        return "Unauthorized", 403
+
+    total_users = conn.execute(
+        "SELECT COUNT(*) AS c FROM users"
+    ).fetchone()["c"]
+
+    total_posts = conn.execute(
+        "SELECT COUNT(*) AS c FROM posts"
+    ).fetchone()["c"]
+
+    total_comments = conn.execute(
+        "SELECT COUNT(*) AS c FROM comments"
+    ).fetchone()["c"]
+
+    total_messages = conn.execute(
+        "SELECT COUNT(*) AS c FROM messages"
+    ).fetchone()["c"]
+
+    conn.close()
+
+    return render_template(
+        "root.html",
+        total_users=total_users,
+        total_posts=total_posts,
+        total_comments=total_comments,
+        total_messages=total_messages
+    )
     
 #==================Notifications=======================
 @app.route("/notifications")
@@ -2214,6 +2462,17 @@ if __name__ == "__main__":
 
     ##reset_feed()
 
-    threading.Thread(target=lionex_ai_worker, daemon=True).start()
+    threading.Thread(
+        target=lionex_ai_worker,
+        daemon=True
+    ).start()
 
-    app.run(debug=False, use_reloader=False)
+    threading.Thread(
+        target=ai_post_worker,
+        daemon=True
+    ).start()
+    app.register_blueprint(root_bp)
+    app.run(
+        debug=False,
+        use_reloader=False
+    )
