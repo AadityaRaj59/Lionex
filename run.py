@@ -612,7 +612,7 @@ def lionex_ai_worker():
             
 
 #=================LOGIN===================
-@app.route("/", methods=["GET","POST"])
+@app.route("/", methods=["GET", "POST"])
 def login():
 
     if "user" in session:
@@ -620,31 +620,58 @@ def login():
 
     if request.method == "POST":
 
-        username = request.form["username"]
-        password = request.form["password"]
+        identifier = request.form.get(
+            "username",
+            ""
+        ).strip()
 
-        conn = db()
-        cur = conn.cursor()
-
-        cur.execute(
-            "SELECT * FROM users WHERE username=? OR email=?",
-            (username,username)
+        password = request.form.get(
+            "password",
+            ""
         )
 
-        user = cur.fetchone()
+        conn = db()
+
+        user = conn.execute("""
+            SELECT *
+            FROM users
+            WHERE username=?
+               OR email=?
+        """, (
+            identifier,
+            identifier
+        )).fetchone()
+
         conn.close()
 
-        if user and check_password_hash(user["password"],password):
+        if not user:
+            return "Invalid credentials"
 
-            session.clear()
-            session["user"] = user["username"]
+        if not check_password_hash(
+            user["password"],
+            password
+        ):
+            return "Invalid credentials"
 
-            return redirect(url_for("dashboard"))
+        # Deleted account
+        if user["deleted"]:
+            return "This account has been deleted."
 
-        return "Invalid credentials"
+        # Banned account
+        if user["banned"]:
+            return "This account has been suspended."
 
-    return render_template("login.html")
+        session.clear()
 
+        session["user"] = user["username"]
+
+        return redirect(
+            url_for("dashboard")
+        )
+
+    return render_template(
+        "login.html"
+    )
 #================ Image Generation==================
 def generate_image(prompt):
     import random, urllib.parse
@@ -1064,58 +1091,116 @@ User:
 def search_user():
 
     if "user" not in session:
-        return redirect(url_for("login"))
+        return redirect(
+            url_for("login")
+        )
 
-    query = request.form["username"]
+    query = request.form.get(
+        "username",
+        ""
+    ).strip()
 
     conn = db()
 
-    # 🔍 SEARCH USERS
-    users = conn.execute(
-        "SELECT name, username FROM users WHERE username LIKE ? OR name LIKE ?",
-        (f"%{query}%", f"%{query}%")
-    ).fetchall()
+    # ================= SEARCH USERS =================
 
-    # 🔥 REAL FEED (NOT FAKE)
-    posts = conn.execute(
-        "SELECT * FROM posts ORDER BY id DESC LIMIT 20"
-    ).fetchall()
+    users = conn.execute("""
+        SELECT
+            name,
+            username
+        FROM users
+        WHERE
+        (
+            username LIKE ?
+            OR
+            name LIKE ?
+        )
+        AND banned = 0
+        AND deleted = 0
+        AND hidden = 0
+        ORDER BY username ASC
+    """, (
+        f"%{query}%",
+        f"%{query}%"
+    )).fetchall()
+
+    # ================= FEED =================
+
+    posts = conn.execute("""
+        SELECT *
+        FROM posts
+        WHERE username NOT IN
+        (
+            SELECT username
+            FROM users
+            WHERE banned = 1
+               OR deleted = 1
+        )
+        ORDER BY id DESC
+        LIMIT 20
+    """).fetchall()
 
     feed = []
 
     for p in posts:
-        likes = conn.execute(
-            "SELECT COUNT(*) as c FROM likes WHERE post_id=?",
-            (p["id"],)
-            ).fetchone()["c"]
-        comments = conn.execute(
-            "SELECT username, content FROM comments WHERE post_id=?",
-            (p["id"],)
-            ).fetchall()
+
+        likes = conn.execute("""
+            SELECT COUNT(*) AS c
+            FROM likes
+            WHERE post_id=?
+        """, (
+            p["id"],
+        )).fetchone()["c"]
+
+        comments = conn.execute("""
+            SELECT
+                username,
+                content
+            FROM comments
+            WHERE post_id=?
+        """, (
+            p["id"],
+        )).fetchall()
 
         feed.append({
+
             "id": p["id"],
+
             "author": p["author"],
+
             "handle": "@" + p["username"],
+
             "content": p["content"],
-            "link": p["link"] if "link" in p.keys() else None,
-            "image": p["image"] if "image" in p.keys() else None,
+
+            "link": (
+                p["link"]
+                if "link" in p.keys()
+                else None
+            ),
+
+            "image": (
+                p["image"]
+                if "image" in p.keys()
+                else None
+            ),
+
             "likes": likes,
+
             "comments": comments
-            })
+        })
+
     conn.close()
 
     stories = [
-        {"name":"devarya"},
-        {"name":"algoking"},
-        {"name":"cyberninja"},
-        {"name":"codehunter"},
-        {"name":"neuraldev"},
-        {"name":"quantcoder"},
-        {"name":"ironman"},
-        {"name":"Thor"},
-        {"name":"Thanos"},
-        {"name":"Gord"},
+        {"name": "algoking"},
+        {"name": "cyberninja"},
+        {"name": "codehunter"},
+        {"name": "neuraldev"},
+        {"name": "quantcoder"},
+        {"name": "ironman"},
+        {"name": "Thor"},
+        {"name": "Thanos"},
+        {"name": "Gord"}
     ]
 
     return render_template(

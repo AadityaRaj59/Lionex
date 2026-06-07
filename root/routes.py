@@ -11,6 +11,8 @@ root_bp = Blueprint(
 )
 
 
+# ================= ROOT DASHBOARD =================
+
 @root_bp.route("/root")
 @require_root
 def dashboard():
@@ -20,25 +22,30 @@ def dashboard():
 
     conn = db()
 
-    total_users = conn.execute(
-        "SELECT COUNT(*) AS c FROM users"
-    ).fetchone()["c"]
+    total_users = conn.execute("""
+        SELECT COUNT(*) AS c
+        FROM users
+    """).fetchone()["c"]
 
-    total_posts = conn.execute(
-        "SELECT COUNT(*) AS c FROM posts"
-    ).fetchone()["c"]
+    total_posts = conn.execute("""
+        SELECT COUNT(*) AS c
+        FROM posts
+    """).fetchone()["c"]
 
-    total_comments = conn.execute(
-        "SELECT COUNT(*) AS c FROM comments"
-    ).fetchone()["c"]
+    total_comments = conn.execute("""
+        SELECT COUNT(*) AS c
+        FROM comments
+    """).fetchone()["c"]
 
-    total_messages = conn.execute(
-        "SELECT COUNT(*) AS c FROM messages"
-    ).fetchone()["c"]
+    total_messages = conn.execute("""
+        SELECT COUNT(*) AS c
+        FROM messages
+    """).fetchone()["c"]
 
-    total_connections = conn.execute(
-        "SELECT COUNT(*) AS c FROM connections"
-    ).fetchone()["c"]
+    total_connections = conn.execute("""
+        SELECT COUNT(*) AS c
+        FROM connections
+    """).fetchone()["c"]
 
     conn.close()
 
@@ -51,6 +58,12 @@ def dashboard():
         total_connections=total_connections,
         total_ai=len(AI_PROFILES)
     )
+
+
+# ================= MODULE REGISTRATION =================
+
 from root.users import register_user_routes
+from root.moderation import register_moderation_routes
 
 register_user_routes(root_bp)
+register_moderation_routes(root_bp)

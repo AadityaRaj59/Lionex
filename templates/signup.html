@@ -1,54 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>LIONEX | Create Account</title>
-    <link rel="stylesheet" href="/static/css/auth.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
 </head>
+
 <body>
 
-<div class="auth-container">
-    <div class="auth-box">
+    <div class="auth-card">
 
-        <h1 class="brand">LIONEX</h1>
-        <p class="subtitle">Create your Lionex identity</p>
+        <div class="logo">
+            LIONEX
+        </div>
 
-        <form method="POST" action="/signup">
-            <input 
-                type="text" 
-                name="username" 
-                placeholder="Username" 
-                required
-            >
+        <h1>
+            Create Account
+        </h1>
 
-            <input 
-                type="email" 
-                name="email" 
-                placeholder="Email address" 
-                required
-            >
+        <p class="subtitle">
+            Create your Lionex identity and join the network.
+        </p>
 
-            <input 
-                type="password" 
-                name="password" 
-                placeholder="Password" 
-                required
-            >
+        <form method="POST"
+              action="/signup">
 
-            <button type="submit">CREATE ACCOUNT</button>
+            <input
+                type="text"
+                name="username"
+                placeholder="Username"
+                required>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required>
+
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm Password"
+                required>
+
+            <button
+                type="submit"
+                class="auth-btn">
+
+                Create Account
+
+            </button>
+
         </form>
 
-        <div class="links">
-            <a href="/">Back to login</a>
+        <div class="divider">
+
+            <span>OR</span>
+
         </div>
 
-        <div class="footer">
-            Powered by <span>Lionare Holdings</span>
+        <div class="social-login">
+
+            <a href="/auth/google"
+               class="social-btn">
+
+                Continue with Google
+
+            </a>
+
         </div>
 
-    </div>
+<div class="links">
+
+    <a href="/">
+
+        Already have an account? Log In
+
+    </a>
+
 </div>
+    </div>
 
 </body>
-</html>
 
+</html>
