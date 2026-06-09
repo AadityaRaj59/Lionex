@@ -1,178 +1,248 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
-<title>LIONEX Chat</title>
 
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
 
-<style>
-body {
-    margin: 0;
-    font-family: 'Orbitron', sans-serif;
-    background: #05050a;
-    color: white;
-}
+<title>
+    LIONEX Chat
+</title>
 
-.container {
-    display: flex;
-    height: 100vh;
-}
+<link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+>
 
-/* SIDEBAR */
-.sidebar {
-    width: 260px;
-    border-right: 1px solid #ff1a1a44;
-    padding: 20px;
-}
+<link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+>
 
-.logo {
-    color: #ff1a1a;
-    font-size: 24px;
-    margin-bottom: 20px;
-}
+<link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+>
 
-.friend {
-    padding: 10px;
-    cursor: pointer;
-    border-bottom: 1px solid #111;
-}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/chat.css') }}"
+>
 
-.friend:hover {
-    background: #111;
-}
-
-/* CHAT AREA */
-.chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.chat-header {
-    padding: 15px;
-    border-bottom: 1px solid #ff1a1a33;
-    color: #ff1a1a;
-}
-
-/* MESSAGES */
-.chat-box {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.msg {
-    margin-bottom: 10px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    max-width: 60%;
-}
-
-.me {
-    background: #ff1a1a;
-    align-self: flex-end;
-}
-
-.other {
-    background: #111;
-    border: 1px solid #ff1a1a33;
-}
-
-/* INPUT */
-.input-area {
-    display: flex;
-    border-top: 1px solid #ff1a1a33;
-}
-
-.input-wrapper {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    background: #000;
-}
-
-.input-icon {
-    color: #ff1a1a;
-    margin-left: 12px;
-}
-
-input {
-    flex: 1;
-    padding: 15px;
-    background: transparent;
-    color: white;
-    border: none;
-    outline: none;
-}
-
-button {
-    background: #ff1a1a;
-    border: none;
-    padding: 15px 20px;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #ff3333;
-}
-</style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="background-overlay"></div>
+
+<div class="app">
 
     <!-- SIDEBAR -->
-    <div class="sidebar">
-        <div class="logo">LIONEX</div>
 
-        {% if friends %}
-            {% for f in friends %}
-    <div onclick="window.location='/chat/{{ f }}'" style="cursor:pointer; margin:10px 0;">
-        {{ f }}
-    </div>
-{% endfor %}
-        {% else %}
-            <p>No connections</p>
-        {% endif %}
-    </div>
+    <aside class="sidebar">
 
-    <!-- CHAT AREA -->
-    <div class="chat-area">
+<a
+    href="/dashboard"
+    class="logo"
+>
+    LIONEX
+</a>
+        <div class="search-box">
 
-        <div class="chat-header">
-            {% if user2 %}
-                Chat with {{ user2 }}
-            {% else %}
-                Select a user to start chatting
-            {% endif %}
+            <input
+                type="text"
+                placeholder="Search conversations..."
+            >
+
         </div>
 
-        <div id="chat-box" class="chat-box"></div>
+        <div class="friends-list">
 
-        <!-- INPUT -->
-        <div class="input-area">
+            {% if friends %}
 
-            <div class="input-wrapper">
-                <i data-lucide="message-square" class="input-icon"></i>
+                {% for f in friends %}
 
-                <input 
-                    id="msg" 
-                    placeholder="Transmit message..." 
-                    onkeydown="if(event.key==='Enter') sendMsg()"
-                />
+                <a
+                    href="/chat/{{ f }}"
+                    class="friend-card {% if user2 == f %}active{% endif %}"
+                >
+
+                    <div class="avatar">
+
+                        {{ f[0]|upper }}
+
+                    </div>
+
+                    <div class="friend-info">
+
+                        <div class="friend-name">
+
+                            {{ f }}
+
+                        </div>
+
+                        <div class="friend-status">
+
+                            Online
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    No Connections
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </aside>
+
+<!-- CHAT SECTION -->
+
+<main class="chat-section">
+
+{% if user2 %}
+
+<!-- HEADER -->
+
+<div class="chat-header">
+
+    <div class="header-left">
+
+        <div class="avatar large">
+            {{ user2[0]|upper }}
+        </div>
+
+        <div class="user-meta">
+
+            <div class="chat-user">
+
+                {{ user2 }}
+
+                {% if user2 in ["nova","twinkle","rogue","atlas"] %}
+                <span class="ai-badge">
+                    AI
+                </span>
+                {% endif %}
+
             </div>
 
-            <button onclick="sendMsg()">
-                <i data-lucide="send"></i>
-            </button>
+<div class="chat-status">
 
+{% if online %}
+    Active now
+{% else %}
+    Active recently
+{% endif %}
+
+</div>
         </div>
 
     </div>
+
+    <div class="header-actions">
+
+        <button class="header-btn">
+            ⋮
+        </button>
+
+    </div>
+
+</div>
+
+<!-- TYPING -->
+
+<div
+    id="typing-indicator"
+    class="typing-indicator"
+></div>
+
+<!-- CHAT AREA -->
+
+<div class="chat-container">
+
+    <div
+        id="chat-box"
+        class="chat-box"
+    >
+
+    </div>
+
+</div>
+
+<!-- MESSAGE INPUT -->
+
+<div class="message-bar">
+
+    <button class="icon-btn">
+
+        ＋
+
+    </button>
+
+    <input
+        id="msg"
+        type="text"
+        placeholder="Type your message..."
+        onkeydown="
+        if(event.key==='Enter')
+        sendMsg()
+        "
+    >
+
+    <button
+        class="emoji-btn"
+        type="button"
+    >
+        😊
+    </button>
+
+    <button
+        onclick="sendMsg()"
+        class="send-btn"
+    >
+        ➤
+    </button>
+
+</div>
+
+{% else %}
+
+<div class="chat-home">
+
+    <div class="chat-home-content">
+
+        <h1>
+            LIONEX
+        </h1>
+
+        <p>
+            Direct Messages
+        </p>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+</main>
 
 </div>
 
@@ -182,103 +252,383 @@ const user2 = "{{ user2 or '' }}";
 
 let firstLoad = true;
 
-/* OPEN CHAT */
-function openChat(user) {
+/* ================= LOAD MESSAGES ================= */
 
-    window.location = "/chat/" + user;
-}
-
-/* LOAD MESSAGES */
 function loadMessages() {
 
-    if (!user2) return;
+    if (!user2)
+        return;
 
-    const box = document.getElementById("chat-box");
+    const box =
+        document.getElementById(
+            "chat-box"
+        );
 
-    const wasNearBottom =
+    if (!box)
+        return;
+
+    const nearBottom =
         box.scrollHeight -
         box.scrollTop -
         box.clientHeight < 150;
 
-    fetch(`/api/messages/${user2}`)
-    .then(res => res.json())
-    .then(data => {
+    fetch(
+        `/api/messages/${user2}`
+    )
+    .then(
+        res => res.json()
+    )
+    .then(
+        data => {
 
-        box.innerHTML = "";
+            box.innerHTML = "";
 
-        data.messages.forEach(m => {
+            data.messages.forEach(
+                m => {
 
-            const div = document.createElement("div");
+                    const wrap =
+                        document.createElement(
+                            "div"
+                        );
 
-            div.classList.add("msg");
+                    wrap.classList.add(
+                        "message-wrapper"
+                    );
 
-            if (m.sender === "{{ session['user'] }}") {
+                    const bubble =
+                        document.createElement(
+                            "div"
+                        );
 
-                div.classList.add("me");
+                    bubble.classList.add(
+                        "message"
+                    );
 
-            } else {
+                    if (
+                        m.sender ===
+                        "{{ session['user'] }}"
+                    ) {
 
-                div.classList.add("other");
+                        wrap.classList.add(
+                            "me-wrap"
+                        );
+
+                        bubble.classList.add(
+                            "me"
+                        );
+
+                    } else {
+
+                        wrap.classList.add(
+                            "other-wrap"
+                        );
+
+                        bubble.classList.add(
+                            "other"
+                        );
+                    }
+
+                    /* ================= MESSAGE ================= */
+
+                    const content =
+                        document.createElement(
+                            "div"
+                        );
+
+                    content.classList.add(
+                        "message-content"
+                    );
+
+                    content.innerText =
+                        m.content;
+
+                    bubble.appendChild(
+                        content
+                    );
+
+                    /* ================= FOOTER ================= */
+
+                    const footer =
+                        document.createElement(
+                            "div"
+                        );
+
+                    footer.classList.add(
+                        "message-footer"
+                    );
+
+                    let footerText =
+                        "";
+
+                    if (
+                        m.created_at
+                    ) {
+
+                        const date =
+                            new Date(
+                                m.created_at + " UTC"
+                            );
+
+                        footerText =
+                            date.toLocaleTimeString(
+                                "en-IN",
+                                {
+                                    hour: "2-digit",
+                                    minute: "2-digit"
+                                }
+                            );
+                    }
+
+                    /* ================= SEEN TICKS ================= */
+
+                    if (
+                        m.sender ===
+                        "{{ session['user'] }}"
+                    ) {
+
+                        if (
+                            m.seen
+                        ) {
+
+                            footerText +=
+                            " ✓✓";
+
+                        } else {
+
+                            footerText +=
+                            " ✓";
+                        }
+                    }
+
+                    footer.innerText =
+                        footerText;
+
+                    bubble.appendChild(
+                        footer
+                    );
+
+                    wrap.appendChild(
+                        bubble
+                    );
+
+                    box.appendChild(
+                        wrap
+                    );
+                }
+            );
+
+            if (
+                firstLoad
+            ) {
+
+                box.scrollTop =
+                    box.scrollHeight;
+
+                firstLoad =
+                    false;
+
+            } else if (
+                nearBottom
+            ) {
+
+                box.scrollTop =
+                    box.scrollHeight;
             }
-
-            div.innerText = m.content;
-
-            box.appendChild(div);
-        });
-
-        if (firstLoad) {
-
-            box.scrollTop = box.scrollHeight;
-
-            firstLoad = false;
-
-        } else if (wasNearBottom) {
-
-            box.scrollTop = box.scrollHeight;
         }
-    });
-}
+    )
+    .catch(
+        err => {
 
-/* SEND MESSAGE */
+            console.error(
+                "LOAD ERROR:",
+                err
+            );
+        }
+    );
+}
+/* ================= SEND MESSAGE ================= */
+
 function sendMsg() {
 
-    if (!user2) return;
+    if (!user2)
+        return;
 
-    const input = document.getElementById("msg");
+    const input =
+        document.getElementById(
+            "msg"
+        );
 
-    const message = input.value.trim();
+    const message =
+        input.value.trim();
 
-    if (!message) return;
+    if (!message)
+        return;
 
-    fetch("/api/send-message", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            to: user2,
-            message: message
-        })
-    })
-    .then(() => {
+    fetch(
+        "/api/send-message",
+        {
+            method: "POST",
 
-        input.value = "";
+            headers: {
+                "Content-Type":
+                "application/json"
+            },
 
-        loadMessages();
-    });
+            body: JSON.stringify({
+                to: user2,
+                message: message
+            })
+        }
+    )
+    .then(
+        response => response.json()
+    )
+    .then(
+        () => {
+
+            input.value = "";
+
+            fetch(
+                "/api/stop-typing",
+                {
+                    method:"POST"
+                }
+            );
+
+            loadMessages();
+        }
+    )
+    .catch(
+        err => console.error(
+            err
+        )
+    );
 }
 
-/* AUTO REFRESH */
+/* ================= TYPING ================= */
+
+let typingTimer;
+
+const msgInput =
+document.getElementById(
+    "msg"
+);
+
+if (
+    msgInput
+) {
+
+    msgInput.addEventListener(
+        "input",
+        () => {
+
+            if (!user2)
+                return;
+
+            fetch(
+                "/api/typing",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:JSON.stringify({
+                        to:user2
+                    })
+                }
+            );
+
+            clearTimeout(
+                typingTimer
+            );
+
+            typingTimer =
+            setTimeout(
+                () => {
+
+                    fetch(
+                        "/api/stop-typing",
+                        {
+                            method:"POST"
+                        }
+                    );
+
+                },
+                1500
+            );
+        }
+    );
+}
+
+/* ================= CHECK TYPING ================= */
+
+setInterval(
+    () => {
+
+        if (!user2)
+            return;
+
+        fetch(
+            `/api/is-typing/${user2}`
+        )
+        .then(
+            r => r.json()
+        )
+        .then(
+            d => {
+
+                const indicator =
+                document.getElementById(
+                    "typing-indicator"
+                );
+
+                if (
+                    !indicator
+                )
+                    return;
+
+                if (
+                    d.typing
+                ) {
+
+                    indicator.innerHTML =
+                    `${user2} is typing...`;
+
+                    indicator.style.opacity =
+                    "1";
+
+                } else {
+
+                    indicator.innerHTML =
+                    "";
+
+                    indicator.style.opacity =
+                    "0";
+                }
+            }
+        );
+    },
+    2000
+);
+
+/* ================= AUTO REFRESH ================= */
+
 setInterval(
     loadMessages,
-    5000
+    3000
 );
 
 loadMessages();
 
-lucide.createIcons();
+console.log(
+    "LIONEX CHAT LOADED"
+);
 
 </script>
 
 </body>
+
 </html>

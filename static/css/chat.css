@@ -1,0 +1,936 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    height:100vh;
+    overflow:hidden;
+    color:white;
+
+    background:
+    url("/static/images/login.png")
+    center center / cover
+    no-repeat fixed;
+}
+
+.background-overlay{
+    position:fixed;
+    inset:0;
+
+    background:
+    rgba(0,0,0,0.72);
+
+    backdrop-filter:
+    blur(8px);
+
+    z-index:-1;
+}
+
+.app{
+    height:100vh;
+    display:flex;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+
+    width:320px;
+
+    background:
+    rgba(10,10,15,0.55);
+
+    backdrop-filter:
+    blur(25px);
+
+    border-right:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+
+    padding:30px;
+
+    font-size:26px;
+
+    font-weight:700;
+
+    letter-spacing:8px;
+
+    text-align:center;
+}
+
+.search-box{
+
+    padding:
+    0 20px
+    20px;
+}
+
+.search-box input{
+
+    width:100%;
+
+    padding:14px 18px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:18px;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+
+    color:white;
+}
+
+.search-box input::placeholder{
+
+    color:
+    rgba(
+        255,
+        255,
+        255,
+        0.45
+    );
+}
+
+.friends-list{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:10px;
+}
+
+.friend-card{
+
+    text-decoration:none;
+
+    color:white;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    padding:14px;
+
+    border-radius:18px;
+
+    margin-bottom:10px;
+
+    transition:.25s;
+}
+
+.friend-card:hover{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.06
+    );
+}
+
+.friend-card.active{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.10
+    );
+}
+
+.avatar{
+
+    width:48px;
+
+    height:48px;
+
+    border-radius:50%;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.08
+    );
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-weight:700;
+}
+
+.avatar.large{
+
+    width:56px;
+
+    height:56px;
+}
+
+.friend-info{
+
+    flex:1;
+}
+
+.friend-name{
+
+    font-weight:600;
+
+    margin-bottom:4px;
+}
+
+.friend-status{
+
+    font-size:13px;
+
+    opacity:.6;
+}
+
+/* CHAT */
+
+.chat-section{
+
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+}
+
+.chat-header{
+
+    height:90px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    padding:
+    0 30px;
+
+    background:
+    rgba(
+        10,
+        10,
+        15,
+        0.35
+    );
+
+    backdrop-filter:
+    blur(25px);
+
+    border-bottom:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+.header-left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+}
+
+.chat-user{
+
+    font-size:20px;
+
+    font-weight:600;
+}
+
+.chat-status{
+
+    opacity:.6;
+
+    font-size:13px;
+}
+
+/* CHAT BOX */
+
+.chat-box{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:30px;
+}
+
+.message-wrapper{
+
+    display:flex;
+
+    margin-bottom:16px;
+}
+
+.me-wrap{
+
+    justify-content:flex-end;
+}
+
+.other-wrap{
+
+    justify-content:flex-start;
+}
+
+.message{
+
+    max-width:65%;
+
+    padding:
+    14px 18px;
+
+    border-radius:22px;
+
+    line-height:1.5;
+
+    backdrop-filter:
+    blur(20px);
+}
+
+.message.me{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.10
+    );
+
+    border:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.08
+    );
+}
+
+.message.other{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.04
+    );
+
+    border:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.04
+    );
+}
+
+/* INPUT */
+
+.message-bar{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    padding:20px;
+
+    background:
+    rgba(
+        10,
+        10,
+        15,
+        0.45
+    );
+
+    backdrop-filter:
+    blur(25px);
+
+    border-top:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+.message-bar input{
+
+    flex:1;
+
+    border:none;
+
+    outline:none;
+
+    color:white;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+
+    padding:
+    16px 20px;
+
+    border-radius:18px;
+}
+
+.message-bar input::placeholder{
+
+    color:
+    rgba(
+        255,
+        255,
+        255,
+        0.45
+    );
+}
+
+.icon-btn{
+
+    width:50px;
+
+    height:50px;
+
+    border:none;
+
+    border-radius:16px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-size:22px;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+.send-btn{
+
+    border:none;
+
+    cursor:pointer;
+
+    color:black;
+
+    font-weight:600;
+
+    padding:
+    15px 24px;
+
+    border-radius:18px;
+
+    background:white;
+}
+
+.send-btn:hover{
+
+    transform:
+    translateY(-1px);
+}
+
+.chat-placeholder{
+
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+}
+
+.chat-placeholder h1{
+
+    font-size:42px;
+
+    margin-bottom:12px;
+}
+
+.chat-placeholder p{
+
+    opacity:.7;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.15
+    );
+
+    border-radius:20px;
+}
+.typing-indicator{
+
+    height:24px;
+
+    padding-left:25px;
+
+    font-size:13px;
+
+    color:rgba(
+        255,
+        255,
+        255,
+        0.65
+    );
+
+    transition:.3s;
+}
+
+/* ================= LIONEX V2 ================= */
+
+.logo{
+
+    text-decoration:none;
+    color:white;
+
+    text-align:left;
+
+    padding-left:40px;
+
+    transition:.25s;
+}
+
+.logo:hover{
+
+    opacity:.85;
+}
+
+.ai-badge{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    margin-left:10px;
+
+    padding:4px 10px;
+
+    border-radius:999px;
+
+    font-size:11px;
+    font-weight:700;
+
+    letter-spacing:1px;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.08
+    );
+
+    border:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.08
+    );
+}
+
+.user-meta{
+
+    display:flex;
+
+    flex-direction:column;
+}
+
+.header-actions{
+
+    display:flex;
+
+    gap:10px;
+}
+
+.header-btn{
+
+    width:42px;
+    height:42px;
+
+    border:none;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-size:18px;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+.header-btn:hover{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.10
+    );
+}
+
+.chat-container{
+
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    overflow:hidden;
+}
+
+.chat-home{
+
+    flex:1;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+}
+
+.chat-home-content h1{
+
+    font-size:72px;
+
+    font-weight:800;
+
+    letter-spacing:10px;
+
+    margin-bottom:18px;
+}
+
+.chat-home-content p{
+
+    max-width:500px;
+
+    line-height:1.7;
+
+    opacity:.7;
+}
+
+.emoji-btn{
+
+    width:50px;
+
+    height:50px;
+
+    border:none;
+
+    border-radius:16px;
+
+    cursor:pointer;
+
+    font-size:20px;
+
+    color:white;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+.emoji-btn:hover{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.10
+    );
+}
+
+.friend-card{
+
+    position:relative;
+}
+
+.friend-card::after{
+
+    content:"";
+
+    position:absolute;
+
+    top:20px;
+    right:18px;
+
+    width:8px;
+    height:8px;
+
+    border-radius:50%;
+
+    background:#4cff7a;
+}
+
+.chat-user{
+
+    display:flex;
+
+    align-items:center;
+}
+
+.message{
+
+    box-shadow:
+    0 8px 30px
+    rgba(
+        0,
+        0,
+        0,
+        0.25
+    );
+}
+
+.message.me{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.12
+    );
+}
+
+.message.other{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.05
+    );
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width:900px){
+
+    .sidebar{
+
+        width:90px;
+    }
+
+    .friend-info{
+
+        display:none;
+    }
+
+    .search-box{
+
+        display:none;
+    }
+
+    .logo{
+
+        font-size:18px;
+
+        letter-spacing:4px;
+
+        padding-left:18px;
+    }
+}
+
+@media (max-width:700px){
+
+    body{
+
+        overflow:hidden;
+    }
+
+    .app{
+
+        flex-direction:column;
+    }
+
+    .sidebar{
+
+        width:100%;
+
+        height:95px;
+
+        border-right:none;
+
+        border-bottom:
+        1px solid rgba(
+            255,
+            255,
+            255,
+            0.05
+        );
+    }
+
+    .friends-list{
+
+        display:flex;
+
+        overflow-x:auto;
+
+        overflow-y:hidden;
+
+        gap:10px;
+
+        padding:10px;
+    }
+
+    .friend-card{
+
+        min-width:80px;
+
+        flex-direction:column;
+
+        text-align:center;
+    }
+
+    .friend-info{
+
+        display:block;
+    }
+
+    .friend-name{
+
+        font-size:12px;
+    }
+
+    .friend-status{
+
+        display:none;
+    }
+
+    .chat-home-content h1{
+
+        font-size:42px;
+    }
+
+    .message{
+
+        max-width:85%;
+    }
+
+    .chat-header{
+
+        padding:0 15px;
+    }
+
+    .message-bar{
+
+        padding:12px;
+    }
+
+    .icon-btn,
+    .emoji-btn{
+
+        width:42px;
+        height:42px;
+    }
+
+    .send-btn{
+
+        padding:
+        12px 18px;
+    }
+}
+.message-content{
+
+    margin-bottom:6px;
+
+    line-height:1.5;
+}
+
+.message-footer{
+
+    font-size:11px;
+
+    opacity:.55;
+
+    text-align:right;
+
+    margin-top:4px;
+}

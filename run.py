@@ -2105,6 +2105,27 @@ def delete_chat(chat_id):
     return {"status": "deleted"}
     
 # ================= GET MESSAGES =================
+@app.route("/api/ping")
+def ping():
+
+    if "user" not in session:
+        return {"ok": False}
+
+    conn = db()
+
+    conn.execute("""
+        UPDATE users
+        SET last_seen=CURRENT_TIMESTAMP
+        WHERE username=?
+    """, (
+        session["user"],
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return {"ok": True}
+    
 @app.route("/chat")
 def chat_home():
     if "user" not in session:
@@ -2130,49 +2151,163 @@ def chat_home():
     
 @app.route("/chat/<user2>")
 def chat_user(user2):
+
     if "user" not in session:
         return redirect("/login")
 
     conn = db()
 
-    # GET FRIENDS (same as chat_home)
+    # ================= GET FRIENDS =================
+
     connections = conn.execute("""
-        SELECT user1, user2 FROM connections
+        SELECT user1, user2
+        FROM connections
         WHERE user1=? OR user2=?
-    """, (session["user"], session["user"])).fetchall()
+    """, (
+        session["user"],
+        session["user"]
+    )).fetchall()
 
     friends = []
+
     for c in connections:
+
         if c["user1"] == session["user"]:
-            friends.append(c["user2"])
+
+            friends.append(
+                c["user2"]
+            )
+
         else:
-            friends.append(c["user1"])
+
+            friends.append(
+                c["user1"]
+            )
+
+    # ================= GET TARGET USER =================
+
+    target_user = conn.execute("""
+        SELECT
+            username,
+            last_seen
+        FROM users
+        WHERE username=?
+    """, (
+        user2,
+    )).fetchone()
+
+    online = False
+
+    if (
+        target_user
+        and
+        target_user["last_seen"]
+    ):
+
+        try:
+
+            last_seen = datetime.fromisoformat(
+                target_user["last_seen"]
+            )
+
+            online = (
+                datetime.now()
+                -
+                last_seen
+            ) < timedelta(
+                minutes=2
+            )
+
+        except:
+            pass
 
     conn.close()
 
-    return render_template("chat.html", friends=friends, user2=user2)
-    
+    return render_template(
+        "chat.html",
+        friends=friends,
+        user2=user2,
+        online=online
+    )
+
 @app.route("/api/messages/<user2>")
 def get_messages(user2):
+
     if "user" not in session:
         return {"error": "login required"}, 401
 
+    me = session["user"]
+
     conn = db()
 
+    # ================= MARK AS SEEN =================
+
+    conn.execute("""
+        UPDATE messages
+        SET
+            seen = 1,
+            seen_at = CURRENT_TIMESTAMP
+        WHERE sender = ?
+          AND receiver = ?
+          AND seen = 0
+    """, (
+        user2,
+        me
+    ))
+
+    conn.commit()
+
+    # ================= LOAD CHAT =================
+
     rows = conn.execute("""
-        SELECT sender, receiver, content, created_at
+        SELECT
+            id,
+            sender,
+            receiver,
+            content,
+            created_at,
+            seen,
+            sender_deleted,
+            receiver_deleted,
+            deleted_for_everyone
         FROM messages
-        WHERE (sender=? AND receiver=?)
-           OR (sender=? AND receiver=?)
+        WHERE
+        (
+            sender = ?
+            AND receiver = ?
+            AND sender_deleted = 0
+        )
+        OR
+        (
+            sender = ?
+            AND receiver = ?
+            AND receiver_deleted = 0
+        )
         ORDER BY id ASC
-    """, (session["user"], user2, user2, session["user"])).fetchall()
+    """, (
+        me,
+        user2,
+        user2,
+        me
+    )).fetchall()
+
+    messages = []
+
+    for row in rows:
+
+        msg = dict(row)
+
+        if msg["deleted_for_everyone"]:
+
+            msg["content"] = "This message was deleted"
+
+        messages.append(msg)
 
     conn.close()
 
     return {
-        "messages": [dict(r) for r in rows]
-    }
-   
+        "messages": messages
+    }  
 # ================= SEND MESSAGE =================
 @app.route("/api/send-message", methods=["POST"])
 def send_message():
@@ -2313,6 +2448,89 @@ def reject(req_id):
     conn.close()
 
     return redirect("/notifications")
+
+@app.route("/api/typing", methods=["POST"])
+def typing():
+
+    if "user" not in session:
+        return {"ok": False}, 401
+
+    data = request.json
+
+    conn = db()
+
+    conn.execute("""
+        INSERT OR REPLACE INTO typing_status
+        (
+            username,
+            typing_to,
+            is_typing,
+            updated_at
+        )
+        VALUES
+        (
+            ?, ?, 1,
+            CURRENT_TIMESTAMP
+        )
+    """, (
+        session["user"],
+        data["to"]
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return {"ok": True}
+
+
+@app.route("/api/stop-typing", methods=["POST"])
+def stop_typing():
+
+    if "user" not in session:
+        return {"ok": False}, 401
+
+    conn = db()
+
+    conn.execute("""
+        UPDATE typing_status
+        SET is_typing = 0
+        WHERE username = ?
+    """, (
+        session["user"],
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return {"ok": True}
+
+
+@app.route("/api/is-typing/<user2>")
+def is_typing(user2):
+
+    if "user" not in session:
+        return {"typing": False}
+
+    conn = db()
+
+    row = conn.execute("""
+        SELECT *
+        FROM typing_status
+        WHERE username = ?
+          AND typing_to = ?
+          AND is_typing = 1
+    """, (
+        user2,
+        session["user"]
+    )).fetchone()
+
+    conn.close()
+
+    return {
+        "typing": bool(row)
+    }
+    
+
 
 # ================== DELETE POST ==================
 @app.route("/delete-post/<int:post_id>")
