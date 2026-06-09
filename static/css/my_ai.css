@@ -673,3 +673,39 @@ body::before{
 
     margin-top:4px;
 }
+
+@media (max-width: 900px){
+
+    .sidebar{
+        position:fixed;
+        left:-320px;
+        top:0;
+        z-index:999;
+        height:100vh;
+        transition:.3s;
+    }
+
+    .sidebar.open{
+        left:0;
+    }
+
+    .main{
+        width:100%;
+    }
+
+    .messages{
+        padding:20px;
+    }
+
+    .msg{
+        max-width:90%;
+    }
+
+    .welcome h1{
+        font-size:52px;
+    }
+
+    .input-area{
+        padding:15px;
+    }
+}
