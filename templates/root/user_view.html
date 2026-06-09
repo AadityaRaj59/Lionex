@@ -83,6 +83,13 @@ User Investigation
     ">
 
         <a
+            href="/root/login-as/{{ user.username }}"
+            class="btn"
+        >
+            🚀 Login As User
+        </a>
+
+        <a
             href="/root/user/{{ user.username }}/verify"
             class="btn"
         >
@@ -218,7 +225,6 @@ User Investigation
                 </td>
             </tr>
 
-            {% if user.banned is defined %}
             <tr>
                 <th>Banned</th>
                 <td>
@@ -229,7 +235,17 @@ User Investigation
                     {% endif %}
                 </td>
             </tr>
-            {% endif %}
+
+            <tr>
+                <th>Deleted</th>
+                <td>
+                    {% if user.deleted %}
+                        🗑️ Deleted
+                    {% else %}
+                        ✅ Available
+                    {% endif %}
+                </td>
+            </tr>
 
         </tbody>
 

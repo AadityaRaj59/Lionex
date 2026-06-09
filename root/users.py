@@ -1,5 +1,7 @@
 from flask import (
-    render_template
+    render_template,
+    session,
+    redirect
 )
 
 from root.auth import require_root
@@ -274,3 +276,61 @@ def register_user_routes(root_bp):
             user=user,
             connections=connections
         )
+
+    # ================= LOGIN AS USER =================
+
+    @root_bp.route("/root/login-as/<username>")
+    @require_root
+    def root_login_as(username):
+
+        from run import db
+
+        conn = db()
+
+        user = conn.execute("""
+            SELECT *
+            FROM users
+            WHERE username=?
+        """, (
+            username,
+        )).fetchone()
+
+        conn.close()
+
+        if not user:
+            return "User not found", 404
+
+        if "root_user" not in session:
+
+            session["root_user"] = session["user"]
+
+        session["user"] = user["username"]
+
+        session["impersonation"] = True
+
+        return redirect(
+            f"/profile/{username}"
+        )
+
+    # ================= RETURN TO ROOT =================
+
+    @root_bp.route("/root/return")
+    def root_return():
+
+        if "root_user" not in session:
+
+            return redirect("/")
+
+        session["user"] = session["root_user"]
+
+        session.pop(
+            "root_user",
+            None
+        )
+
+        session.pop(
+            "impersonation",
+            None
+        )
+
+        return redirect("/root")

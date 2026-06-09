@@ -5,95 +5,129 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>LIONEX | Create Account</title>
+    <title>
+        LIONEX | Sign Up
+    </title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/auth.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/login.css') }}"
+    >
 
 </head>
 
 <body>
 
-    <div class="auth-card">
+    <div class="login-card">
 
         <div class="logo">
             LIONEX
         </div>
 
         <h1>
-            Create Account
+            Join Lionex
         </h1>
 
         <p class="subtitle">
-            Create your Lionex identity and join the network.
+            Create your account and enter the AI-native world.
         </p>
 
-        <form method="POST"
-              action="/signup">
+        <form
+            method="POST"
+            action="/signup"
+        >
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Full Name"
+                required
+            >
 
             <input
                 type="text"
                 name="username"
                 placeholder="Username"
-                required>
+                required
+            >
 
             <input
                 type="email"
                 name="email"
                 placeholder="Email Address"
-                required>
+                required
+            >
+
+            <input
+                type="date"
+                name="birthdate"
+                required
+            >
 
             <input
                 type="password"
                 name="password"
                 placeholder="Password"
-                required>
+                required
+            >
 
             <input
                 type="password"
                 name="confirm_password"
                 placeholder="Confirm Password"
-                required>
+                required
+            >
 
             <button
                 type="submit"
-                class="auth-btn">
-
+                class="login-btn"
+            >
                 Create Account
-
             </button>
 
         </form>
 
         <div class="divider">
 
-            <span>OR</span>
+            <span>
+                OR
+            </span>
 
         </div>
 
         <div class="social-login">
 
-            <a href="/auth/google"
-               class="social-btn">
-
+            <a
+                href="/auth/google"
+                class="social-btn"
+            >
                 Continue with Google
+            </a>
 
+            <a
+                href="/auth/apple"
+                class="social-btn"
+            >
+                Continue with Apple
             </a>
 
         </div>
 
-<div class="links">
+        <div class="signup">
 
-    <a href="/">
+            Already have an account?
 
-        Already have an account? Log In
+            <a href="/">
+                Log In
+            </a>
 
-    </a>
+        </div>
 
-</div>
     </div>
 
 </body>
