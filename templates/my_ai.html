@@ -11,7 +11,7 @@
 >
 
 <title>
-    LIONEX AI
+    MY AI
 </title>
 
 <link
@@ -51,7 +51,7 @@
             class="logo"
             onclick="goDashboard()"
         >
-            LIONEX AI
+            LIONEX
         </div>
 
         <button
@@ -89,34 +89,38 @@
 
                 <div class="ai-title">
 
-                    ✦ LIONEX AI
+                    ✦ SOLACE
 
                 </div>
 
             </div>
 
-            <div class="topbar-right">
+ <div class="topbar-right">
 
-                <button class="tab-btn active">
+    <select
+        id="modelSelect"
+        class="model-select"
+    >
 
-                    Chat
+        <option value="nova">
+            Nova
+        </option>
 
-                </button>
+        <option value="sage">
+            Sage
+        </option>
 
-                <button class="tab-btn">
+        <option value="atlas">
+            Atlas
+        </option>
 
-                    Images
+        <option value="novaria">
+            Novaria
+        </option>
 
-                </button>
+    </select>
 
-                <button class="tab-btn">
-
-                    Research
-
-                </button>
-
-            </div>
-
+</div>
         </div>
 
         <!-- WELCOME -->
@@ -465,9 +469,16 @@ async function send() {
                 },
 
                 body: JSON.stringify({
-                    message: text,
-                    chat_id: currentChat
-                })
+    message: text,
+    chat_id: currentChat,
+
+    model:
+    document
+    .getElementById(
+        "modelSelect"
+    )
+    .value
+})
             }
         );
 
