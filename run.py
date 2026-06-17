@@ -679,34 +679,73 @@ def login():
     )
 #================ Image Generation==================
 def generate_image(prompt):
+    IMAGE_API_URL = os.getenv(
+        "IMAGE_API_URL"
+    )
 
-    import os
-    import requests
-
-    api_key = os.getenv("FLUX_API_KEY")
+    IMAGE_API_KEY = os.getenv(
+        "IMAGE_API_KEY"
+    )
 
     response = requests.post(
-        "https://api.bfl.ai/v1/flux-pro-1.1",
+
+        IMAGE_API_URL,
+
         headers={
-            "x-key": api_key,
-            "Content-Type": "application/json"
+            "Authorization":
+            f"Bearer {IMAGE_API_KEY}",
+            "Content-Type":
+            "application/json"
         },
+
         json={
             "prompt": prompt
         },
+
         timeout=120
     )
 
-    print("FLUX STATUS:", response.status_code)
-    print("FLUX RESPONSE:", response.text)
-
     if response.status_code != 200:
+
+        print(
+            "IMAGE ERROR:",
+            response.text
+        )
+
         return None
 
-    data = response.json()
+    filename = (
+        f"ai_{int(time.time())}.jpg"
+    )
 
-    return data.get("image_url")
-        
+    save_dir = os.path.join(
+        "static",
+        "uploads",
+        "generated"
+    )
+
+    os.makedirs(
+        save_dir,
+        exist_ok=True
+    )
+
+    save_path = os.path.join(
+        save_dir,
+        filename
+    )
+
+    with open(
+        save_path,
+        "wb"
+    ) as f:
+
+        f.write(
+            response.content
+        )
+
+    return (
+        f"/static/uploads/generated/{filename}"
+    )        
 # ================= SIGNUP =================
 @app.route("/signup", methods=["GET","POST"])
 def signup():
@@ -916,10 +955,35 @@ def api_chat():
     conn.commit()
 
     # ====================================
-    # NOVA IMAGE GENERATION
+    # IMAGE GENERATION
     # ====================================
 
-    if model == "nova":
+    image_keywords = [
+        "image",
+        "generate image",
+        "create image",
+        "make image",
+        "draw",
+        "illustration",
+        "picture",
+        "photo",
+        "wallpaper",
+        "logo",
+        "poster"
+        "generate",
+        "create",
+        "make",
+        "design",
+        "art",
+        "render"
+    ]
+
+    is_image_request = any(
+        keyword in prompt.lower()
+        for keyword in image_keywords
+    )
+
+    if is_image_request:
 
         try:
 
@@ -956,7 +1020,7 @@ def api_chat():
                 "reply":
                 "⚠️ Image generation failed"
             }
-
+        
         except Exception as e:
 
             print(
@@ -1160,7 +1224,7 @@ User:
             )
 
             full = (
-                "⚠️ Solace AI error."
+                "⚠️ LIONEX AI error."
             )
 
             yield full
