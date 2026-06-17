@@ -1,4 +1,4 @@
-from .openai_api import ask_gpt
+from .openai_api import ask_myai
 from .news import get_news
 
 
@@ -6,7 +6,7 @@ def handle_ai(bot, prompt):
 
     if bot == "lionex_chat":
 
-        return ask_gpt(
+        return ask_myai(
             """
 You are Lionex AI.
 
@@ -25,7 +25,7 @@ User:
 
     elif bot == "lionex_code":
 
-        return ask_gpt(
+        return ask_myai(
             """
 You are Lionex Code AI.
 

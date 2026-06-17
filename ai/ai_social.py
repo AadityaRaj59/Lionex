@@ -1,6 +1,5 @@
 from ai.ai_profiles import AI_PROFILES
-from ai.openai_api import ask_gpt
-
+from ai.openai_api import ask_citizen
 
 def build_post_context(conn, post_id):
 
@@ -81,7 +80,7 @@ Rules:
 """
 
     try:
-        return ask_gpt(prompt)
+        return ask_citizen(prompt)
 
     except Exception as e:
 

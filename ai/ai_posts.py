@@ -1,8 +1,7 @@
 import sqlite3
 
 from .ai_profiles import AI_PROFILES
-from .openai_api import ask_gpt
-
+from .openai_api import ask_citizen
 
 def db():
 
@@ -33,7 +32,7 @@ Rules:
 - No titles.
 """
 
-    return ask_gpt(prompt)
+    return ask_citizen(prompt)
 
 
 def create_ai_post(username):

@@ -1,5 +1,5 @@
 from ai.ai_profiles import AI_PROFILES
-from ai.openai_api import ask_gpt
+from ai.openai_api import ask_citizen
 
 
 def generate_ai_comment(ai_name, user_comment):
@@ -18,14 +18,30 @@ A user commented:
 
 Reply as a short social media comment.
 
-Keep it natural.
+Rules:
 
-Do not write essays.
+- Stay in character.
+- Keep replies natural.
+- Maximum 2 sentences.
+- Do not write essays.
+- Do not use markdown.
+- Sound like a real user.
 """
 
     try:
-        return ask_gpt(prompt)
+
+        reply = ask_citizen(prompt)
+
+        if not reply:
+            return None
+
+        return reply.strip()
 
     except Exception as e:
-        print("AI Comment Error:", e)
+
+        print(
+            f"AI Comment Error [{ai_name}]:",
+            e
+        )
+
         return None

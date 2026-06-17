@@ -409,8 +409,6 @@ async function send() {
         "messages"
     );
 
-    /* USER MESSAGE */
-
     const userMsg =
     document.createElement(
         "div"
@@ -431,7 +429,24 @@ async function send() {
 
     input.value = "";
 
-    /* THINKING */
+    const imageKeywords = [
+        "image",
+        "generate",
+        "draw",
+        "logo",
+        "poster",
+        "art",
+        "illustration",
+        "picture",
+        "wallpaper",
+        "create image"
+    ];
+
+    const isImageRequest =
+    imageKeywords.some(
+        word =>
+        text.toLowerCase().includes(word)
+    );
 
     const aiMsg =
     document.createElement(
@@ -441,13 +456,34 @@ async function send() {
     aiMsg.className =
     "msg ai";
 
-    aiMsg.innerHTML = `
-        <div class="thinking">
-            <span></span>
-            <span></span>
-            <span></span>
+    if (isImageRequest) {
+
+        aiMsg.innerHTML = `
+        <div class="image-generating">
+
+            <div class="image-loader"></div>
+
+            <div class="image-status">
+
+                Generating image...
+
+            </div>
+
         </div>
-    `;
+        `;
+
+    } else {
+
+        aiMsg.innerHTML = `
+        <div class="thinking">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </div>
+        `;
+    }
 
     box.appendChild(
         aiMsg
@@ -482,21 +518,28 @@ async function send() {
             }
         );
 
-        const reply =
-        await res.text();
+        let reply = "";
 
-        console.log(
-            "AI REPLY:",
-            reply
-        );
+        try {
+
+            const data =
+            await res.json();
+
+            reply =
+            data.reply || "";
+
+        } catch {
+
+            reply =
+            await res.text();
+        }
 
         if (
             !reply ||
             reply.trim() === ""
         ) {
 
-            aiMsg.innerHTML =
-            `
+            aiMsg.innerHTML = `
             <div class="error-msg">
                 ⚠️ Empty response
             </div>
@@ -504,8 +547,6 @@ async function send() {
 
             return;
         }
-
-        /* IMAGE RESPONSE */
 
         if (
             reply.startsWith(
@@ -532,45 +573,34 @@ async function send() {
 
                 <div class="image-actions">
 
-                    <button
-                        onclick="
-                        window.open(
-                        '${url}'
-                        )"
+                    <a
+                        href="${url}"
+                        target="_blank"
                     >
-                        View
-                    </button>
+                        <button>
+                            View
+                        </button>
+                    </a>
 
-                    <button
-                        onclick="
-                        navigator
-                        .clipboard
-                        .writeText(
-                        '${url}'
-                        )"
+                    <a
+                        href="${url}"
+                        download
                     >
-                        Copy
-                    </button>
+                        <button>
+                            Download
+                        </button>
+                    </a>
 
                 </div>
 
             </div>
             `;
-        }
 
-        /* TEXT RESPONSE */
+        } else {
 
-        else {
-
-            aiMsg.innerHTML =
-            `
+            aiMsg.innerHTML = `
             <div class="ai-content">
-                ${
-                    reply.replace(
-                        /\n/g,
-                        "<br>"
-                    )
-                }
+                ${reply.replace(/\n/g,"<br>")}
             </div>
             `;
         }
@@ -582,8 +612,7 @@ async function send() {
             err
         );
 
-        aiMsg.innerHTML =
-        `
+        aiMsg.innerHTML = `
         <div class="error-msg">
             ⚠️ Failed to generate response
         </div>

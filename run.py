@@ -15,7 +15,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 import smtplib
 from ai.router import handle_ai
-from ai.openai_api import ask_model
+from ai.openai_api import ask_myai
+from ai.openai_api import ask_citizen
 from email.mime.text import MIMEText
 import re
 import threading
@@ -1176,40 +1177,12 @@ User:
 
         try:
 
-            if model == "alex":
+            reply = ask_myai(
+                full_prompt
+            )
 
-                reply = ask_model(
-                    full_prompt,
-                    "openai/gpt-5"
-                )
-
-            elif model == "albert":
-
-                reply = ask_model(
-                    full_prompt,
-                    "deepseek/deepseek-v3"
-                )
-
-            elif model == "sophia":
-
-                reply = ask_model(
-                    full_prompt,
-                    "deepseek/deepseek-v3"
-                )
-
-            elif model == "emma":
-
-                reply = ask_model(
-                    full_prompt,
-                    "deepseek/deepseek-v3"
-                )
-
-            else:
-
-                reply = ask_model(
-                    full_prompt,
-                    "openai/gpt-5"
-                )
+            if not reply:
+                reply = "⚠️ Empty response from AI."
 
             full = reply
 
@@ -1224,40 +1197,48 @@ User:
             )
 
             full = (
-                "⚠️ LIONEX AI error."
+                "⚠️ Lionex AI error."
             )
 
             yield full
 
-        try:
-
-            conn.execute("""
-                INSERT INTO chat_messages
-                (
-                    conversation_id,
-                    role,
-                    content
-                )
-                VALUES (?, ?, ?)
-            """, (
-                chat_id,
-                "assistant",
-                full
-            ))
-
-            conn.commit()
-
         finally:
 
-            conn.close()
+            try:
+
+                conn.execute("""
+                    INSERT INTO chat_messages
+                    (
+                        conversation_id,
+                        role,
+                        content
+                    )
+                    VALUES (?, ?, ?)
+                """, (
+                    chat_id,
+                    "assistant",
+                    full
+                ))
+
+                conn.commit()
+
+            except Exception as db_error:
+
+                print(
+                    "DB Error:",
+                    db_error
+                )
+
+            finally:
+
+                conn.close()
 
     return Response(
         stream_with_context(
             generate()
         ),
         content_type="text/plain"
-    )
-    
+    )    
 
 # ================= USER SEARCH =================
 @app.route("/search-user", methods=["POST"])
