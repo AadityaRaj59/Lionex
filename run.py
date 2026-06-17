@@ -15,7 +15,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 import smtplib
 from ai.router import handle_ai
-from ai.openai_api import ask_gpt
+from ai.openai_api import ask_model
 from email.mime.text import MIMEText
 import re
 import threading
@@ -679,19 +679,34 @@ def login():
     )
 #================ Image Generation==================
 def generate_image(prompt):
-    import random, urllib.parse
 
-    seed = random.randint(1, 999999)
+    import os
+    import requests
 
-    enhanced = f"high quality, realistic, {prompt}, detailed, 4k"
+    api_key = os.getenv("FLUX_API_KEY")
 
-    encoded = urllib.parse.quote(enhanced)
+    response = requests.post(
+        "https://api.bfl.ai/v1/flux-pro-1.1",
+        headers={
+            "x-key": api_key,
+            "Content-Type": "application/json"
+        },
+        json={
+            "prompt": prompt
+        },
+        timeout=120
+    )
 
-    url = f"https://image.pollinations.ai/prompt/{encoded}?seed={seed}&model=flux"
+    print("FLUX STATUS:", response.status_code)
+    print("FLUX RESPONSE:", response.text)
 
-    print("IMAGE URL:", url)
+    if response.status_code != 200:
+        return None
 
-    return url
+    data = response.json()
+
+    return data.get("image_url")
+        
 # ================= SIGNUP =================
 @app.route("/signup", methods=["GET","POST"])
 def signup():
@@ -874,6 +889,11 @@ def api_chat():
     prompt = data.get("message", "").strip()
     chat_id = data.get("chat_id")
 
+    model = data.get(
+        "model",
+        "alex"
+    )
+
     if not prompt or not chat_id:
         return {"error": "invalid"}, 400
 
@@ -895,45 +915,17 @@ def api_chat():
 
     conn.commit()
 
-    image_keywords = [
-        "image",
-        "photo",
-        "illustration",
-        "picture",
-        "draw"
-    ]
+    # ====================================
+    # NOVA IMAGE GENERATION
+    # ====================================
 
-    is_image = any(
-        word in prompt.lower()
-        for word in image_keywords
-    )
-
-    if is_image:
+    if model == "nova":
 
         try:
 
-            clean_prompt = prompt.lower()
-
-            for w in [
-                "generate",
-                "create",
-                "make",
-                "image",
-                "photo",
-                "illustration",
-                "picture",
-                "draw",
-                "of",
-                "for"
-            ]:
-                clean_prompt = clean_prompt.replace(w, "")
-
-            clean_prompt = clean_prompt.strip()
-
-            if not clean_prompt:
-                clean_prompt = "high quality creative image"
-
-            img_url = generate_image(clean_prompt)
+            img_url = generate_image(
+                prompt
+            )
 
             if img_url:
 
@@ -959,14 +951,25 @@ def api_chat():
                 return {"reply": reply}
 
             conn.close()
-            return {"reply": "⚠️ Image generation failed"}
+
+            return {
+                "reply":
+                "⚠️ Image generation failed"
+            }
 
         except Exception as e:
 
-            print("Image error:", e)
+            print(
+                "Nova Error:",
+                e
+            )
 
             conn.close()
-            return {"reply": "⚠️ Image error"}
+
+            return {
+                "reply":
+                "⚠️ Image generation failed"
+            }
 
     rows = conn.execute("""
         SELECT role, content
@@ -1000,7 +1003,68 @@ def api_chat():
 
         conn.commit()
 
+    personality = ""
+
+    if model == "alex":
+
+        personality = """
+You are Alex.
+
+Role:
+Everyday AI assistant.
+
+Traits:
+Helpful.
+Friendly.
+Fast.
+Balanced.
+"""
+
+    elif model == "albert":
+
+        personality = """
+You are Albert.
+
+Role:
+Deep thinker.
+
+Traits:
+Strategic.
+Logical.
+Analytical.
+"""
+
+    elif model == "sophia":
+
+        personality = """
+You are Sophia.
+
+Role:
+Research analyst.
+
+Traits:
+Accurate.
+Knowledgeable.
+Detailed.
+"""
+
+    elif model == "emma":
+
+        personality = """
+You are Emma.
+
+Role:
+Creative partner.
+
+Traits:
+Creative.
+Imaginative.
+Artistic.
+"""
+
     full_prompt = f"""
+{personality}
+
 You are LIONEX AI.
 
 You are the official AI-native intelligence system inside Lionex.
@@ -1048,7 +1112,40 @@ User:
 
         try:
 
-            reply = ask_gpt(full_prompt)
+            if model == "alex":
+
+                reply = ask_model(
+                    full_prompt,
+                    "openai/gpt-5"
+                )
+
+            elif model == "albert":
+
+                reply = ask_model(
+                    full_prompt,
+                    "deepseek/deepseek-v3"
+                )
+
+            elif model == "sophia":
+
+                reply = ask_model(
+                    full_prompt,
+                    "deepseek/deepseek-v3"
+                )
+
+            elif model == "emma":
+
+                reply = ask_model(
+                    full_prompt,
+                    "deepseek/deepseek-v3"
+                )
+
+            else:
+
+                reply = ask_model(
+                    full_prompt,
+                    "openai/gpt-5"
+                )
 
             full = reply
 
@@ -1057,9 +1154,14 @@ User:
 
         except Exception as e:
 
-            print("GPT Error:", e)
+            print(
+                "AI Error:",
+                e
+            )
 
-            full = "⚠️ Lionex AI error."
+            full = (
+                "⚠️ Solace AI error."
+            )
 
             yield full
 
@@ -1086,10 +1188,12 @@ User:
             conn.close()
 
     return Response(
-        stream_with_context(generate()),
+        stream_with_context(
+            generate()
+        ),
         content_type="text/plain"
     )
-
+    
 
 # ================= USER SEARCH =================
 @app.route("/search-user", methods=["POST"])

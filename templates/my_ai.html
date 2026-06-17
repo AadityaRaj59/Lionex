@@ -384,6 +384,7 @@ async function send() {
     );
 
     if (welcome) {
+
         welcome.style.display =
         "none";
     }
@@ -408,7 +409,7 @@ async function send() {
         "messages"
     );
 
-    // USER MESSAGE
+    /* USER MESSAGE */
 
     const userMsg =
     document.createElement(
@@ -430,7 +431,7 @@ async function send() {
 
     input.value = "";
 
-    // AI THINKING
+    /* THINKING */
 
     const aiMsg =
     document.createElement(
@@ -457,28 +458,27 @@ async function send() {
 
     try {
 
+        const selectedModel =
+        document.getElementById(
+            "modelSelect"
+        ).value;
+
         const res =
         await fetch(
             "/api/chat",
             {
-                method: "POST",
+                method:"POST",
 
-                headers: {
+                headers:{
                     "Content-Type":
                     "application/json"
                 },
 
-                body: JSON.stringify({
-    message: text,
-    chat_id: currentChat,
-
-    model:
-    document
-    .getElementById(
-        "modelSelect"
-    )
-    .value
-})
+                body:JSON.stringify({
+                    message:text,
+                    chat_id:currentChat,
+                    model:selectedModel
+                })
             }
         );
 
@@ -490,15 +490,22 @@ async function send() {
             reply
         );
 
-        if (!reply) {
+        if (
+            !reply ||
+            reply.trim() === ""
+        ) {
 
             aiMsg.innerHTML =
-            "⚠️ Empty response";
+            `
+            <div class="error-msg">
+                ⚠️ Empty response
+            </div>
+            `;
 
             return;
         }
 
-        // IMAGE RESPONSE
+        /* IMAGE RESPONSE */
 
         if (
             reply.startsWith(
@@ -515,50 +522,84 @@ async function send() {
             .trim();
 
             aiMsg.innerHTML = `
+            <div class="image-card">
+
                 <img
                     src="${url}"
                     class="generated-image"
+                    loading="lazy"
                 >
+
+                <div class="image-actions">
+
+                    <button
+                        onclick="
+                        window.open(
+                        '${url}'
+                        )"
+                    >
+                        View
+                    </button>
+
+                    <button
+                        onclick="
+                        navigator
+                        .clipboard
+                        .writeText(
+                        '${url}'
+                        )"
+                    >
+                        Copy
+                    </button>
+
+                </div>
+
+            </div>
             `;
         }
 
-        // TEXT RESPONSE
+        /* TEXT RESPONSE */
 
         else {
 
             aiMsg.innerHTML =
-            reply.replace(
-                /\n/g,
-                "<br>"
-            );
+            `
+            <div class="ai-content">
+                ${
+                    reply.replace(
+                        /\n/g,
+                        "<br>"
+                    )
+                }
+            </div>
+            `;
         }
 
-    } catch (err) {
+    } catch(err) {
 
         console.error(
             "CHAT ERROR:",
             err
         );
 
-        aiMsg.innerHTML = `
+        aiMsg.innerHTML =
+        `
+        <div class="error-msg">
             ⚠️ Failed to generate response
+        </div>
         `;
     }
 
     box.scrollTop =
     box.scrollHeight;
 
-    // Refresh sidebar titles
-
     try {
 
         await loadChats();
 
-    } catch (e) {
+    } catch(e) {
 
-        console.log(
-            e
-        );
+        console.log(e);
     }
 }
 

@@ -9,23 +9,23 @@ client = OpenAI(
     api_key=os.getenv("GITHUB_TOKEN")
 )
 
-def ask_gpt(prompt):
+def ask_model(prompt, model_name):
 
     response = client.chat.completions.create(
-        model="openai/gpt-4o",
+
+        model=model_name,
+
         messages=[
             {
                 "role": "system",
-                "content": (
-                    "You are Lionex AI, the official AI assistant "
-                    "inside the Lionex platform."
-                )
+                "content": "You are Lionex AI."
             },
             {
                 "role": "user",
                 "content": prompt
             }
         ],
+
         temperature=1,
         max_tokens=1000
     )
