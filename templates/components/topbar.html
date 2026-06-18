@@ -1,0 +1,65 @@
+<div class="topbar">
+
+    <div class="welcome-section">
+
+        <h1>
+            Welcome back, {{ user }}
+        </h1>
+
+        <p>
+            Discover. Connect. Create with Lionex.
+        </p>
+
+    </div>
+
+    <div class="topbar-actions">
+
+        <div class="search-box">
+
+            <form
+            method="POST"
+            action="/search-user">
+
+                <i data-lucide="search"></i>
+
+                <input
+                type="text"
+                name="username"
+                placeholder="Search users..."
+                required>
+
+            </form>
+
+        </div>
+
+        <a
+        href="/notifications"
+        class="top-icon">
+
+            <i data-lucide="bell"></i>
+
+        </a>
+
+        <a
+        href="/chat"
+        class="top-icon">
+
+            <i data-lucide="messages-circle"></i>
+
+        </a>
+
+        <a
+        href="/profile/{{ user }}"
+        class="profile-chip">
+
+            <div class="profile-avatar">
+
+                {{ user[0]|upper }}
+
+            </div>
+
+        </a>
+
+    </div>
+
+</div>

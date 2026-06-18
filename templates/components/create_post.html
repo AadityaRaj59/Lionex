@@ -1,0 +1,55 @@
+<div class="create-post-card">
+
+    <form
+    method="POST"
+    action="/create-post"
+    enctype="multipart/form-data">
+
+        <div class="create-post-header">
+
+            <div class="user-avatar">
+
+                {{ user[0]|upper }}
+
+            </div>
+
+            <textarea
+            name="content"
+            class="create-post-input"
+            placeholder="What's happening today, {{ user }}?"
+            required>
+            </textarea>
+
+        </div>
+
+        <div class="create-post-footer">
+
+            <div class="post-actions-left">
+
+                <a
+                href="/image-post"
+                class="tool-btn">
+
+                    <i data-lucide="image"></i>
+
+                    <span>
+                        Photo
+                    </span>
+
+                </a>
+
+            </div>
+
+            <button
+            type="submit"
+            class="publish-btn">
+
+                Post
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>

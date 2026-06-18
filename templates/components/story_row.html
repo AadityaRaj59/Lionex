@@ -1,0 +1,43 @@
+<div class="story-row">
+
+    <div class="story-item">
+
+        <div class="story-ring user-story">
+
+            <div class="story-avatar">
+                +
+            </div>
+
+        </div>
+
+        <span>
+            Your Story
+        </span>
+
+    </div>
+
+    {% for bot in stories %}
+
+    <div class="story-item">
+
+        <div class="story-ring ai-story">
+
+            <div class="story-avatar">
+
+                {{ bot.name[0] }}
+
+            </div>
+
+        </div>
+
+        <span>
+
+            {{ bot.name }}
+
+        </span>
+
+    </div>
+
+    {% endfor %}
+
+</div>

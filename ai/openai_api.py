@@ -1,9 +1,14 @@
 from openai import OpenAI
 from dotenv import load_dotenv
+from pathlib import Path
 import os
 import traceback
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(
+    BASE_DIR / ".env"
+)
 
 MYAI_CLIENT = OpenAI(
     base_url="https://models.github.ai/inference",
@@ -75,10 +80,17 @@ def ask_model(
 
     except Exception as e:
 
-        print("\n===== AI ERROR =====")
+        print(
+            "\n===== AI ERROR ====="
+        )
+
         print(e)
+
         traceback.print_exc()
-        print("====================\n")
+
+        print(
+            "====================\n"
+        )
 
         return (
             "⚠️ Lionex AI is temporarily unavailable."
@@ -87,8 +99,9 @@ def ask_model(
 
 def ask_myai(
     prompt,
-    model="gpt-4o"
+    model=DEFAULT_MODEL
 ):
+
     return ask_model(
         prompt=prompt,
         model_name=model,
@@ -98,8 +111,9 @@ def ask_myai(
 
 def ask_citizen(
     prompt,
-    model="gpt-4o"
+    model=DEFAULT_MODEL
 ):
+
     return ask_model(
         prompt=prompt,
         model_name=model,
