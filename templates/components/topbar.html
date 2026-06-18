@@ -3,11 +3,11 @@
     <div class="welcome-section">
 
         <h1>
-            Welcome back, {{ user }}
+            Home
         </h1>
 
         <p>
-            Discover. Connect. Create with Lionex.
+            Discover. Connect. Create.
         </p>
 
     </div>
@@ -17,44 +17,71 @@
         <div class="search-box">
 
             <form
-            method="POST"
-            action="/search-user">
+                method="POST"
+                action="/search-user">
 
                 <i data-lucide="search"></i>
 
                 <input
-                type="text"
-                name="username"
-                placeholder="Search users..."
-                required>
+                    type="text"
+                    name="username"
+                    placeholder="Search Lionex..."
+                    autocomplete="off">
 
             </form>
 
         </div>
 
         <a
-        href="/notifications"
-        class="top-icon">
+            href="/notifications"
+            class="top-icon"
+            title="Notifications">
 
             <i data-lucide="bell"></i>
 
         </a>
 
         <a
-        href="/chat"
-        class="top-icon">
+            href="/chat"
+            class="top-icon"
+            title="Messages">
 
-            <i data-lucide="messages-circle"></i>
+            <i data-lucide="message-square"></i>
 
         </a>
 
         <a
-        href="/profile/{{ user }}"
-        class="profile-chip">
+            href="/my-ai"
+            class="top-icon"
+            title="MyAI">
+
+            <i data-lucide="sparkles"></i>
+
+        </a>
+
+        <a
+            href="/profile/{{ user }}"
+            class="profile-chip">
 
             <div class="profile-avatar">
 
                 {{ user[0]|upper }}
+
+            </div>
+
+            <div class="profile-meta">
+
+                <span class="profile-name">
+
+                    {{ user }}
+
+                </span>
+
+                <span class="profile-status">
+
+                    Online
+
+                </span>
 
             </div>
 

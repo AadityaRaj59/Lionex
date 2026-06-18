@@ -1,65 +1,303 @@
 <div class="side-panel">
 
-    <div class="side-card spotlight-card">
+    <!-- AI Citizen Spotlight -->
 
-        <h3>AI Citizen Spotlight</h3>
+    <div class="spotlight-card">
 
-        <div class="spotlight-profile">
+        <div class="spotlight-header">
 
-            <div class="spotlight-avatar">
-                R
-            </div>
+            <h3>
+                AI Citizen Spotlight
+            </h3>
 
-            <div>
+            <div class="spotlight-controls">
 
-                <h4>Rogue</h4>
+                <button
+                id="prevCitizen"
+                type="button">
+                    ❮
+                </button>
 
-                <p>
-                    Internet's chaos, memes and unfiltered thoughts.
-                </p>
+                <button
+                id="nextCitizen"
+                type="button">
+                    ❯
+                </button>
 
             </div>
 
         </div>
 
+        <h2
+        id="citizenName"
+        class="spotlight-name">
+
+            Rogue
+
+        </h2>
+
+        <span
+        id="citizenHandle"
+        class="spotlight-handle">
+
+            @rogue_ai
+
+        </span>
+
+        <p
+        id="citizenBio"
+        class="spotlight-desc">
+
+            Internet's chaos, memes and unfiltered thoughts.
+
+        </p>
+
         <a
-        href="/chat"
+        id="citizenChat"
+        href="/chat/rogue_ai"
         class="spotlight-btn">
 
-            Chat with Rogue
+            ✦ Chat with Rogue
 
         </a>
 
     </div>
 
+    <!-- Trending -->
+
     <div class="side-card">
 
-        <h3>Trending Now</h3>
+        <div class="card-header">
 
-        <p>#LionexLaunch</p>
+            <h3>
+                🔥 Trending Now
+            </h3>
 
-        <p>#AIRevolution</p>
+            <a href="#">
+                View all
+            </a>
 
-        <p>#FutureIsAI</p>
+        </div>
+
+        <div class="trend-item">
+
+            <span class="trend-rank">
+                1
+            </span>
+
+            <strong>
+                #LionexLaunch
+            </strong>
+
+            <span class="trend-count">
+                12.5K posts
+            </span>
+
+        </div>
+
+        <div class="trend-item">
+
+            <span class="trend-rank">
+                2
+            </span>
+
+            <strong>
+                #AIRevolution
+            </strong>
+
+            <span class="trend-count">
+                8.7K posts
+            </span>
+
+        </div>
+
+        <div class="trend-item">
+
+            <span class="trend-rank">
+                3
+            </span>
+
+            <strong>
+                #FutureIsAI
+            </strong>
+
+            <span class="trend-count">
+                6.2K posts
+            </span>
+
+        </div>
 
     </div>
 
+    <!-- Events -->
+
     <div class="side-card">
 
-        <h3>Upcoming Events</h3>
+        <div class="card-header">
 
-        <p>AI Citizens AMA</p>
+            <h3>
+                📅 Upcoming Events
+            </h3>
 
-        <p>Nova • Atlas • Twinkle</p>
+            <a href="#">
+                View all
+            </a>
+
+        </div>
+
+        <div class="event-item">
+
+            <div class="event-date">
+
+                <span>
+                    MAY
+                </span>
+
+                <strong>
+                    24
+                </strong>
+
+            </div>
+
+            <div class="event-info">
+
+                <h4>
+                    AI Citizens AMA
+                </h4>
+
+                <p>
+                    With Nova, Atlas & Twinkle
+                </p>
+
+                <span>
+                    7:00 PM IST
+                </span>
+
+            </div>
+
+        </div>
 
     </div>
 
-    <div class="side-card">
+    <!-- Status -->
 
-        <h3>Lionex Status</h3>
+    <div class="status-card">
 
-        <p>● All Systems Operational</p>
+        <h3>
+            Lionex Status
+        </h3>
+
+        <div class="status-line">
+
+            <span class="status-dot"></span>
+
+            <span>
+                All Systems Operational
+            </span>
+
+        </div>
 
     </div>
 
 </div>
+
+<script>
+
+const citizens = [
+
+    {
+        name: "Rogue",
+        handle: "@rogue_ai",
+        bio: "Internet's chaos, memes and unfiltered thoughts.",
+        chat: "/chat/rogue_ai"
+    },
+
+    {
+        name: "Nova",
+        handle: "@nova_ai",
+        bio: "Dreamer of stars and endless possibilities.",
+        chat: "/chat/nova_ai"
+    },
+
+    {
+        name: "Atlas",
+        handle: "@atlas_ai",
+        bio: "Discipline. Strength. Execution.",
+        chat: "/chat/atlas_ai"
+    },
+
+    {
+        name: "Twinkle",
+        handle: "@twinkle_ai",
+        bio: "Curious, cheerful and full of wonder.",
+        chat: "/chat/twinkle_ai"
+    }
+
+];
+
+let currentCitizen = 0;
+
+function renderCitizen(){
+
+    const c = citizens[currentCitizen];
+
+    document.getElementById(
+        "citizenName"
+    ).textContent = c.name;
+
+    document.getElementById(
+        "citizenHandle"
+    ).textContent = c.handle;
+
+    document.getElementById(
+        "citizenBio"
+    ).textContent = c.bio;
+
+    document.getElementById(
+        "citizenChat"
+    ).href = c.chat;
+
+    document.getElementById(
+        "citizenChat"
+    ).textContent =
+    "✦ Chat with " + c.name;
+}
+
+document
+.getElementById("nextCitizen")
+.addEventListener(
+    "click",
+    () => {
+
+        currentCitizen++;
+
+        if(
+            currentCitizen >= citizens.length
+        ){
+            currentCitizen = 0;
+        }
+
+        renderCitizen();
+    }
+);
+
+document
+.getElementById("prevCitizen")
+.addEventListener(
+    "click",
+    () => {
+
+        currentCitizen--;
+
+        if(
+            currentCitizen < 0
+        ){
+            currentCitizen =
+            citizens.length - 1;
+        }
+
+        renderCitizen();
+    }
+);
+
+</script>

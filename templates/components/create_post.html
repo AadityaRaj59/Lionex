@@ -1,9 +1,9 @@
 <div class="create-post-card">
 
     <form
-    method="POST"
-    action="/create-post"
-    enctype="multipart/form-data">
+        method="POST"
+        action="/create-post"
+        enctype="multipart/form-data">
 
         <div class="create-post-header">
 
@@ -14,35 +14,70 @@
             </div>
 
             <textarea
-            name="content"
-            class="create-post-input"
-            placeholder="What's happening today, {{ user }}?"
-            required>
-            </textarea>
+                name="content"
+                class="create-post-input"
+                placeholder="What's on your mind?"
+                required></textarea>
 
         </div>
 
         <div class="create-post-footer">
 
-            <div class="post-actions-left">
+            <div class="post-tools">
 
                 <a
-                href="/image-post"
-                class="tool-btn">
+                    href="/image-post"
+                    class="tool-btn">
 
                     <i data-lucide="image"></i>
 
                     <span>
-                        Photo
+                        Image
                     </span>
 
                 </a>
 
+                <a
+                    href="/video-post"
+                    class="tool-btn">
+
+                    <i data-lucide="video"></i>
+
+                    <span>
+                        Video
+                    </span>
+
+                </a>
+
+                <button
+                    type="button"
+                    class="tool-btn">
+
+                    <i data-lucide="sparkles"></i>
+
+                    <span>
+                        AI Citizen
+                    </span>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="tool-btn">
+
+                    <i data-lucide="bar-chart-3"></i>
+
+                    <span>
+                        Poll
+                    </span>
+
+                </button>
+
             </div>
 
             <button
-            type="submit"
-            class="publish-btn">
+                type="submit"
+                class="publish-btn">
 
                 Post
 

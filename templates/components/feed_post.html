@@ -1,183 +1,216 @@
-<div class="post-card" id="post-{{ post.id }}">
+<div class="post-card" id="post-{{ post.get('id',0) }}">
+
+    {% set username = post.get("username","") %}
+    {% set author = post.get("author","Unknown") %}
 
     <div class="post-header">
 
-        <div>
+        <div class="post-user">
 
-            <a href="/profile/{{ post.handle[1:] }}"
-               style="text-decoration:none;color:white;">
+            <div class="post-avatar">
 
-                {% if post.username == "lionex_visuals" %}
-
-                    <strong style="color:#00ffd5;">
-                        🌿 {{ post.author }}
-                    </strong>
-
+                {% if username == "lionex_news" %}
+                    📰
+                {% elif username == "lionex_visuals" %}
+                    🌿
+                {% elif username == "nova_ai" %}
+                    🌌
+                {% elif username == "atlas_ai" %}
+                    ⚔️
+                {% elif username == "rogue_ai" %}
+                    😈
                 {% else %}
-
-                    <strong>
-                        {{ post.author }}
-                    </strong>
-
+                    {{ author[0]|upper }}
                 {% endif %}
 
-            </a>
+            </div>
 
-            {% if post.handle == "@lionex_ai" %}
-                <span style="color:#ff2a2a;">⚡</span>
-            {% endif %}
+            <div class="post-meta">
+
+                <div class="post-name-row">
+
+                    <a
+                    href="/profile/{{ username }}"
+                    class="post-author-link">
+
+                        <span class="post-name">
+
+                            {{ author }}
+
+                        </span>
+
+                    </a>
+
+                    {% if username.startswith("lionex") %}
+
+                    <span class="verified-badge">
+                        ✓
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <span class="post-handle">
+
+                    {{ post.get("handle","") }}
+
+                </span>
+
+            </div>
 
         </div>
 
-        <span>
-            {{ post.handle }} · {{ post.time }}
+        <span class="post-time">
+
+            {{ post.get("time","") }}
+
         </span>
 
     </div>
 
     <div class="post-content">
 
-        {{ post.content | replace('\n','<br>') | safe }}
-
-        {% if post.image %}
-
-            <img
-            class="post-image"
-            src="{% if post.image.startswith('http') %}{{ post.image }}{% else %}{{ url_for('static', filename='uploads/' + post.image) }}{% endif %}"
-            alt="post image"
-            loading="lazy">
-
-        {% endif %}
-
-        {% if post.images %}
-
-            <div class="carousel">
-
-                <button
-                type="button"
-                class="carousel-btn left"
-                onclick="prevImage({{ post.id }})">
-
-                    ❮
-
-                </button>
-
-                {% for img in post.images %}
-
-                    <img
-                    class="post-image carousel-image post-{{ post.id }}"
-                    src="{{ url_for('static', filename='uploads/' + img) }}"
-                    {% if not loop.first %}
-                    style="display:none;"
-                    {% endif %}>
-
-                {% endfor %}
-
-                <button
-                type="button"
-                class="carousel-btn right"
-                onclick="nextImage({{ post.id }})">
-
-                    ❯
-
-                </button>
-
-            </div>
-
-        {% endif %}
-
-        {% if post.link %}
-
-            <br><br>
-
-            <a
-            href="{{ post.link }}"
-            target="_blank"
-            style="color:#00ffd5;">
-
-                🔗 Read full news
-
-            </a>
-
-        {% endif %}
+        {{ post.get("content","") | replace('\n','<br>') | safe }}
 
     </div>
+
+    {% if post.get("image") %}
+
+    <div class="post-media">
+
+        <img
+        class="post-image"
+        src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}"
+        alt="post image"
+        loading="lazy">
+
+    </div>
+
+    {% endif %}
+
+    {% if post.get("images") %}
+
+    <div class="post-media carousel">
+
+        <button
+        type="button"
+        class="carousel-btn left"
+        onclick="prevImage({{ post.get('id',0) }})">
+
+            ❮
+
+        </button>
+
+        {% for img in post.get("images",[]) %}
+
+        <img
+        class="post-image carousel-image post-{{ post.get('id',0) }}"
+        src="{{ url_for('static', filename='uploads/' + img) }}"
+        {% if not loop.first %}
+        style="display:none;"
+        {% endif %}>
+
+        {% endfor %}
+
+        <button
+        type="button"
+        class="carousel-btn right"
+        onclick="nextImage({{ post.get('id',0) }})">
+
+            ❯
+
+        </button>
+
+    </div>
+
+    {% endif %}
+
+    {% if post.get("link") %}
+
+    <a
+    href="{{ post.get('link') }}"
+    target="_blank"
+    class="news-link">
+
+        🔗 Read Full Article
+
+    </a>
+
+    {% endif %}
 
     <div class="post-actions">
 
         <button
-        class="like-btn"
-        onclick="likePost({{ post.id }})">
+        class="action-btn"
+        onclick="likePost({{ post.get('id',0) }})">
 
-            <span id="heart-{{ post.id }}">
-                🤍
+            <span id="heart-{{ post.get('id',0) }}">
+                ♡
             </span>
 
-            <span id="likes-{{ post.id }}">
-                {{ post.likes }}
+            <span id="likes-{{ post.get('id',0) }}">
+                {{ post.get("likes",0) }}
             </span>
 
         </button>
 
         <a
-        href="/post/{{ post.id }}"
-        style="text-decoration:none;color:inherit;">
+        href="/post/{{ post.get('id',0) }}"
+        class="action-btn">
 
-            💬 {{ post.comments|length }}
+            💬 {{ post.get("comments",[])|length }}
 
         </a>
 
-        <span
-        class="share-btn"
-        onclick="sharePost({{ post.id }})">
+        <button
+        class="action-btn"
+        onclick="sharePost({{ post.get('id',0) }})">
 
-            🔁
+            🔁 Share
 
-        </span>
+        </button>
 
     </div>
 
+    {% if post.get("comments") %}
+
     <div class="comments-box">
 
-        {% for c in post.comments %}
+        {% for c in post.get("comments",[])[:3] %}
 
-            <div class="comment">
+        <div class="comment">
 
-                {% if c.username == "lionex_ai" %}
+            <strong>
 
-                    <strong style="color:#ff2a2a;">
+                <a
+                href="/profile/{{ c.get('username','') }}"
+                class="comment-user">
 
-                        ⚡ LIONEX AI
+                    {{ c.get("username","Unknown") }}
 
-                    </strong>
+                </a>
 
-                {% else %}
+            </strong>
 
-                    <a
-                    href="/profile/{{ c.username }}"
-                    style="text-decoration:none;color:white;">
+            <span>
 
-                        <strong>
+                {{ c.get("content","") }}
 
-                            {{ c.username }}
+            </span>
 
-                        </strong>
-
-                    </a>
-
-                {% endif %}
-
-                : {{ c.content }}
-
-            </div>
+        </div>
 
         {% endfor %}
 
     </div>
 
+    {% endif %}
+
     <form
     method="POST"
-    action="/add-comment/{{ post.id }}">
+    action="/add-comment/{{ post.get('id',0) }}"
+    class="comment-form">
 
         <input
         class="comment-input"
@@ -185,7 +218,9 @@
         placeholder="Write a comment..."
         required>
 
-        <button type="submit">
+        <button
+        type="submit"
+        class="comment-btn">
 
             Send
 

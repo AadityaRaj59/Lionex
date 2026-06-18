@@ -10,56 +10,80 @@ load_dotenv(
     BASE_DIR / ".env"
 )
 
+# ==================================
+# MYAI -> CHATANYWHERE
+# ==================================
+
 MYAI_CLIENT = OpenAI(
-    base_url="https://models.github.ai/inference",
-    api_key=os.getenv("MYAI_TOKEN")
+    base_url="https://api.chatanywhere.tech/v1",
+    api_key=os.getenv("CHATANYWHERE_TOKEN")
 )
+
+# ==================================
+# AI CITIZENS -> OPENROUTER
+# ==================================
 
 CITIZEN_CLIENT = OpenAI(
-    base_url="https://models.github.ai/inference",
-    api_key=os.getenv("CITIZEN_TOKEN")
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.getenv("OPENROUTER_API_KEY")
 )
 
-DEFAULT_MODEL = "gpt-4o"
+MYAI_MODEL = "gpt-4o"
+
+CITIZEN_MODEL = "openai/gpt-4o-mini"
 
 
 def ask_model(
     prompt,
-    model_name=DEFAULT_MODEL,
     source="myai",
     system_prompt="You are Lionex AI."
 ):
 
     try:
 
-        client = (
-            MYAI_CLIENT
-            if source == "myai"
-            else CITIZEN_CLIENT
-        )
+        if source == "myai":
+
+            client = MYAI_CLIENT
+
+            model = MYAI_MODEL
+
+            max_tokens = 300
+
+        else:
+
+            client = CITIZEN_CLIENT
+
+            model = CITIZEN_MODEL
+
+            max_tokens = 150
 
         response = client.chat.completions.create(
 
-            model=model_name,
+            model=model,
 
             messages=[
+
                 {
                     "role": "system",
                     "content": system_prompt
                 },
+
                 {
                     "role": "user",
                     "content": str(prompt)
                 }
+
             ],
 
-            max_tokens=1000
+            max_tokens=max_tokens
+
         )
 
         if (
             not response
             or not response.choices
         ):
+
             return (
                 "⚠️ No response received."
             )
@@ -71,12 +95,16 @@ def ask_model(
             .content
         )
 
-        if not message:
+        if (
+            not message
+            or not message.strip()
+        ):
+
             return (
                 "⚠️ Empty response."
             )
 
-        return message
+        return message.strip()
 
     except Exception as e:
 
@@ -84,7 +112,15 @@ def ask_model(
             "\n===== AI ERROR ====="
         )
 
-        print(e)
+        print(
+            "SOURCE:",
+            source
+        )
+
+        print(
+            "ERROR:",
+            e
+        )
 
         traceback.print_exc()
 
@@ -93,29 +129,48 @@ def ask_model(
         )
 
         return (
-            "⚠️ Lionex AI is temporarily unavailable."
+            "⚠️ AI temporarily unavailable."
         )
 
 
 def ask_myai(
-    prompt,
-    model=DEFAULT_MODEL
+    prompt
 ):
 
     return ask_model(
+
         prompt=prompt,
-        model_name=model,
-        source="myai"
+
+        source="myai",
+
+        system_prompt="""
+You are Lionex AI.
+
+You are the official AI assistant
+of Lionex.
+
+Be intelligent,
+helpful,
+friendly,
+accurate,
+and concise.
+
+Keep responses useful
+and avoid unnecessary length.
+"""
     )
 
 
 def ask_citizen(
     prompt,
-    model=DEFAULT_MODEL
+    personality="You are an AI Citizen."
 ):
 
     return ask_model(
+
         prompt=prompt,
-        model_name=model,
-        source="citizen"
+
+        source="citizen",
+
+        system_prompt=personality
     )

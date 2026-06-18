@@ -1,20 +1,24 @@
 <div class="story-row">
 
+    <!-- Your Story -->
+
     <div class="story-item">
 
         <div class="story-ring user-story">
 
             <div class="story-avatar">
-                +
+
+                <i data-lucide="plus"></i>
+
             </div>
 
         </div>
 
-        <span>
-            Your Story
-        </span>
+        <span>Your Story</span>
 
     </div>
+
+    <!-- AI Citizens -->
 
     {% for bot in stories %}
 
@@ -24,17 +28,24 @@
 
             <div class="story-avatar">
 
-                {{ bot.name[0] }}
+                {% if bot.avatar %}
+
+                <img
+                    src="{{ bot.avatar }}"
+                    alt="{{ bot.name }}"
+                    class="story-avatar-img">
+
+                {% else %}
+
+                {{ bot.name[0]|upper }}
+
+                {% endif %}
 
             </div>
 
         </div>
 
-        <span>
-
-            {{ bot.name }}
-
-        </span>
+        <span>{{ bot.name }}</span>
 
     </div>
 

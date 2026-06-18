@@ -379,59 +379,45 @@ async function loadChat(id) {
 async function send() {
 
     const welcome =
-    document.getElementById(
-        "welcome"
-    );
+    document.getElementById("welcome");
 
     if (welcome) {
-
-        welcome.style.display =
-        "none";
+        welcome.style.display = "none";
     }
 
     const input =
-    document.getElementById(
-        "input"
-    );
+    document.getElementById("input");
 
     const text =
     input.value.trim();
 
-    if (
-        !text ||
-        !currentChat
-    ) {
+    if (!text || !currentChat) {
         return;
     }
 
     const box =
-    document.getElementById(
-        "messages"
-    );
+    document.getElementById("messages");
+
+    /* USER MESSAGE */
 
     const userMsg =
-    document.createElement(
-        "div"
-    );
+    document.createElement("div");
 
     userMsg.className =
     "msg user";
 
     userMsg.innerHTML =
-    text.replace(
-        /\n/g,
-        "<br>"
-    );
+    text.replace(/\n/g,"<br>");
 
-    box.appendChild(
-        userMsg
-    );
+    box.appendChild(userMsg);
 
     input.value = "";
 
+    /* IMAGE DETECTION */
+
     const imageKeywords = [
         "image",
-        "generate",
+        "generate image",
         "draw",
         "logo",
         "poster",
@@ -448,10 +434,10 @@ async function send() {
         text.toLowerCase().includes(word)
     );
 
+    /* LOADING MESSAGE */
+
     const aiMsg =
-    document.createElement(
-        "div"
-    );
+    document.createElement("div");
 
     aiMsg.className =
     "msg ai";
@@ -460,15 +446,10 @@ async function send() {
 
         aiMsg.innerHTML = `
         <div class="image-generating">
-
             <div class="image-loader"></div>
-
             <div class="image-status">
-
                 Generating image...
-
             </div>
-
         </div>
         `;
 
@@ -476,18 +457,14 @@ async function send() {
 
         aiMsg.innerHTML = `
         <div class="thinking">
-
             <span></span>
             <span></span>
             <span></span>
-
         </div>
         `;
     }
 
-    box.appendChild(
-        aiMsg
-    );
+    box.appendChild(aiMsg);
 
     box.scrollTop =
     box.scrollHeight;
@@ -511,27 +488,42 @@ async function send() {
                 },
 
                 body:JSON.stringify({
+
                     message:text,
+
                     chat_id:currentChat,
+
                     model:selectedModel
+
                 })
             }
         );
 
-        let reply = "";
+        /* FIXED RESPONSE HANDLING */
+
+        const raw =
+        await res.text();
+
+        console.log(
+            "SERVER RESPONSE:",
+            raw
+        );
+
+        let reply = raw;
 
         try {
 
             const data =
-            await res.json();
+            JSON.parse(raw);
 
             reply =
             data.reply || "";
 
-        } catch {
+        } catch(e) {
 
-            reply =
-            await res.text();
+            console.log(
+                "Plain text response"
+            );
         }
 
         if (
@@ -547,6 +539,8 @@ async function send() {
 
             return;
         }
+
+        /* IMAGE RESPONSE */
 
         if (
             reply.startsWith(
@@ -575,20 +569,22 @@ async function send() {
 
                     <a
                         href="${url}"
-                        target="_blank"
-                    >
+                        target="_blank">
+
                         <button>
                             View
                         </button>
+
                     </a>
 
                     <a
                         href="${url}"
-                        download
-                    >
+                        download>
+
                         <button>
                             Download
                         </button>
+
                     </a>
 
                 </div>
@@ -629,9 +625,9 @@ async function send() {
     } catch(e) {
 
         console.log(e);
+
     }
 }
-
 async function deleteChat(id, e) {
     e.stopPropagation();
 

@@ -356,13 +356,7 @@ def lionex_ai_worker():
     import random
 
     while True:
-        time.sleep(
-            random.randint(
-                1800,
-                5400
-            )
-        )
-
+        time.sleep(120)
         conn = db()
 
         try:
