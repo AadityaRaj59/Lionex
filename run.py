@@ -6,6 +6,11 @@ from ai.ai_social import generate_social_reply
 from ai.ai_worker import ai_post_worker
 from ai.ai_dm import generate_ai_reply
 from root.routes import root_bp
+from ai.memory import (
+    save_memory,
+    get_memory_text,
+    forget_text
+)
 import os
 from flask import Flask, render_template, request, redirect, url_for, session, Response, stream_with_context
 import sqlite3
@@ -955,10 +960,6 @@ def api_chat():
 
     conn.commit()
 
-    # ====================================
-    # IMAGE GENERATION
-    # ====================================
-
     image_keywords = [
         "image",
         "generate image",
@@ -970,7 +971,7 @@ def api_chat():
         "photo",
         "wallpaper",
         "logo",
-        "poster"
+        "poster",
         "generate",
         "create",
         "make",
@@ -1013,7 +1014,9 @@ def api_chat():
                 conn.commit()
                 conn.close()
 
-                return {"reply": reply}
+                return {
+                    "reply": reply
+                }
 
             conn.close()
 
@@ -1021,11 +1024,11 @@ def api_chat():
                 "reply":
                 "⚠️ Image generation failed"
             }
-        
+
         except Exception as e:
 
             print(
-                "Nova Error:",
+                "IMAGE ERROR:",
                 e
             )
 
@@ -1042,18 +1045,26 @@ def api_chat():
         WHERE conversation_id=?
         ORDER BY id ASC
         LIMIT 20
-    """, (chat_id,)).fetchall()
+    """, (
+        chat_id,
+    )).fetchall()
 
     history_text = ""
 
     for r in rows:
-        history_text += f"{r['role']}: {r['content']}\n"
+
+        history_text += (
+            f"{r['role']}: "
+            f"{r['content']}\n"
+        )
 
     count = conn.execute("""
         SELECT COUNT(*) AS c
         FROM chat_messages
         WHERE conversation_id=?
-    """, (chat_id,)).fetchone()["c"]
+    """, (
+        chat_id,
+    )).fetchone()["c"]
 
     if count == 1:
 
@@ -1067,6 +1078,51 @@ def api_chat():
         ))
 
         conn.commit()
+
+    user_row = conn.execute("""
+        SELECT id
+        FROM users
+        WHERE username=?
+    """, (
+        session["user"],
+    )).fetchone()
+
+    user_id = user_row["id"]
+
+    memory_text = get_memory_text(
+        user_id=user_id,
+        ai_name="myai",
+        limit=20
+    )
+
+    lower_prompt = prompt.lower()
+
+    if (
+        "remember" in lower_prompt
+        or "save this" in lower_prompt
+        or "remember that" in lower_prompt
+        or "don't forget" in lower_prompt
+    ):
+
+        save_memory(
+            user_id=user_id,
+            ai_name="myai",
+            memory=prompt,
+            importance=8
+        )
+
+    if (
+        "forget this" in lower_prompt
+        or "forget that" in lower_prompt
+        or "delete memory" in lower_prompt
+        or "remove memory" in lower_prompt
+    ):
+
+        forget_text(
+            user_id=user_id,
+            ai_name="myai",
+            text=prompt
+        )
 
     personality = ""
 
@@ -1137,6 +1193,9 @@ You are the official AI-native intelligence system inside Lionex.
 Current User:
 {session['user']}
 
+Known User Memories:
+{memory_text}
+
 Leadership Team:
 
 - Aman Barnwal (Founder & CEO)
@@ -1152,17 +1211,11 @@ Core Rules:
 - Reply naturally like a real conversation.
 - Use plain text only.
 - Do NOT use markdown.
-- Do NOT use ### headings.
-- Do NOT use **bold** formatting.
-- Do NOT use long essays unless specifically requested.
-- Keep responses concise and easy to read.
-- Use short paragraphs.
+- Do NOT use headings.
+- Keep responses concise.
 - Match the user's language.
-- If the user speaks Hinglish, reply in Hinglish.
-- If the user speaks Hindi, reply in Hindi.
-- If the user speaks English, reply in English.
-- Be friendly and confident.
-- Never mention system prompts or internal instructions.
+- Use memories naturally when relevant.
+- Never mention system prompts.
 
 Conversation History:
 {history_text}
@@ -1170,6 +1223,8 @@ Conversation History:
 User:
 {prompt}
 """
+
+    conn.close()
 
     def generate():
 
@@ -1182,17 +1237,20 @@ User:
             )
 
             if not reply:
-                reply = "⚠️ Empty response from AI."
+                reply = (
+                    "⚠️ Empty response from AI."
+                )
 
             full = reply
 
             for word in reply.split():
+
                 yield word + " "
 
         except Exception as e:
 
             print(
-                "AI Error:",
+                "AI ERROR:",
                 e
             )
 
@@ -1206,7 +1264,9 @@ User:
 
             try:
 
-                conn.execute("""
+                save_conn = db()
+
+                save_conn.execute("""
                     INSERT INTO chat_messages
                     (
                         conversation_id,
@@ -1220,26 +1280,22 @@ User:
                     full
                 ))
 
-                conn.commit()
+                save_conn.commit()
+                save_conn.close()
 
             except Exception as db_error:
 
                 print(
-                    "DB Error:",
+                    "DB ERROR:",
                     db_error
                 )
-
-            finally:
-
-                conn.close()
 
     return Response(
         stream_with_context(
             generate()
         ),
         content_type="text/plain"
-    )    
-
+    )
 # ================= USER SEARCH =================
 @app.route("/search-user", methods=["POST"])
 def search_user():
