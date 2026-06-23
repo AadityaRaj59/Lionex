@@ -9,11 +9,28 @@
 name="viewport"
 content="width=device-width, initial-scale=1.0">
 
-<title>Lionex</title>
+<title>LIONEX</title>
+
+<link
+rel="icon"
+type="image/png"
+href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
+
+<meta
+name="theme-color"
+content="#000000">
+
+<link
+rel="apple-touch-icon"
+href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
 
 <link
 rel="stylesheet"
 href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -26,6 +43,39 @@ href="{{ url_for('static', filename='css/dashboard.css') }}">
     {% include "components/sidebar.html" %}
 
     <div class="center-column">
+
+        <!-- MOBILE HEADER -->
+
+        <div class="mobile-header">
+
+            <img
+            src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+            class="mobile-logo"
+            alt="Lionex">
+
+            <div class="mobile-header-right">
+
+                <button class="mobile-header-btn">
+                    🔔
+                </button>
+
+                <button class="mobile-header-btn">
+                    ✉️
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- MOBILE HERO -->
+
+        <div class="mobile-hero">
+
+            <img
+            src="{{ url_for('static', filename='images/mobile-dash.png') }}"
+            alt="Lionex">
+
+        </div>
 
         {% include "components/topbar.html" %}
 
@@ -44,7 +94,9 @@ href="{{ url_for('static', filename='css/dashboard.css') }}">
                     <div class="user-card">
 
                         <div class="user-avatar">
+
                             {{ u.username[0]|upper }}
+
                         </div>
 
                         <div class="user-info">
@@ -68,7 +120,9 @@ href="{{ url_for('static', filename='css/dashboard.css') }}">
             {% else %}
 
                 <div class="user-card">
+
                     User not found
+
                 </div>
 
             {% endif %}
@@ -127,10 +181,17 @@ function likePost(postId){
             "likes-" + postId
         ).innerText = data.likes;
 
+        const heart =
         document.getElementById(
             "heart-" + postId
-        ).innerText =
-        data.liked ? "❤️" : "🤍";
+        );
+
+        if(heart){
+
+            heart.innerText =
+            data.liked ? "❤️" : "🤍";
+
+        }
 
     });
 
@@ -143,20 +204,15 @@ function sharePost(postId){
     "/post/" +
     postId;
 
-    if(navigator.clipboard){
+    navigator.clipboard
+    .writeText(url)
+    .then(()=>{
 
-        navigator.clipboard
-        .writeText(url)
+        showToast(
+            "🔗 Link copied!"
+        );
 
-        .then(()=>{
-
-            showToast(
-                "🔗 Link copied!"
-            );
-
-        });
-
-    }
+    });
 
 }
 
@@ -210,24 +266,6 @@ function sendRequest(username){
 
             alert(
                 "Request sent 🚀"
-            );
-
-        }
-
-        else if(
-            data.status==="already sent"
-        ){
-
-            alert(
-                "Already sent ⚠️"
-            );
-
-        }
-
-        else{
-
-            alert(
-                "Error ❌"
             );
 
         }
@@ -296,10 +334,61 @@ function prevImage(postId){
 
 }
 
-lucide.createIcons();
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        lucide.createIcons();
+
+    }
+);
 
 </script>
+
 {% include "components/mobile_nav.html" %}
+
+<script>
+
+let lastScrollTop = 0;
+
+const mobileNav =
+document.querySelector(
+    ".mobile-nav"
+);
+
+window.addEventListener(
+    "scroll",
+    () => {
+
+        const scrollTop =
+        window.pageYOffset ||
+        document.documentElement.scrollTop;
+
+        if(
+            scrollTop > lastScrollTop &&
+            scrollTop > 100
+        ){
+
+            mobileNav?.classList.add(
+                "mobile-nav-hidden"
+            );
+
+        }else{
+
+            mobileNav?.classList.remove(
+                "mobile-nav-hidden"
+            );
+
+        }
+
+        lastScrollTop =
+        scrollTop <= 0 ? 0 : scrollTop;
+
+    }
+);
+
+</script>
+
 </body>
 
 </html>

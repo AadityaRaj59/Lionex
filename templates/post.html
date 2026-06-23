@@ -1,158 +1,387 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
-<title>Post View</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Post • Lionex</title>
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/mobile.css') }}">
+
 </head>
 
 <body>
 
 <div class="main">
 
-<!-- LEFT -->
-<div class="sidebar">
-<h2>LIONEX</h2>
-<ul>
-<li>
-<a href="/dashboard" style="color:inherit;text-decoration:none;">⬅ Back</a>
-</li>
-</ul>
-</div>
+    <!-- SIDEBAR -->
 
-<!-- CENTER -->
-<div class="center-column">
+    <div class="sidebar">
 
-<div class="post-card">
+        <div class="logo-section">
 
-    <!-- HEADER -->
-    <div class="post-header">
-        <strong>{{ post.author }}</strong>
-        <span>@{{ post.username }}</span>
-    </div>
+            <img
+            src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+            class="sidebar-logo"
+            alt="Lionex">
 
-    <!-- CONTENT -->
-    <div class="post-content">
-        {{ post.content | replace('\n','<br>') | safe }}
-
-        {% if post.image %}
-        <br>
-        <img src="{{ url_for('static',
-filename='uploads/' + post.image) }}"
-class="post-image">
-        {% endif %}
-
-        {% if post.link %}
-        <br><br>
-        <a href="{{ post.link }}" target="_blank" style="color:#ff2a2a;">
-            🔗 Read full news
-        </a>
-        {% endif %}
-    </div>
-
-    <!-- ACTIONS -->
-    <div class="post-actions">
-
-        <button class="like-btn" onclick="likePost({{ post.id }})">
-            <span id="heart-{{ post.id }}"></span>
-            <span id="likes-{{ post.id }}">{{ likes }}</span>
-        </button>
-
-        <span>{{ comments|length }}</span>
-
-        <span class="share-btn" onclick="sharePost({{ post.id }})">🔁</span>
-
-    </div>
-
-    <hr style="border:1px solid rgba(255,42,42,0.2);margin:15px 0;">
-
-    <!-- COMMENTS -->
-    <h3>Comments</h3>
-
-    <div class="comments-box">
-        {% for c in comments %}
-        <div class="comment">
-            <strong>{{ c.username }}</strong>: {{ c.content }}
         </div>
-        {% endfor %}
+
+        <nav>
+
+            <ul>
+
+                <li>
+
+                    <a href="/dashboard">
+
+                        ← Back
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
     </div>
 
-    <!-- ADD COMMENT -->
-    <form method="POST" action="/add-comment/{{ post.id }}">
-        <input
-            class="comment-input"
-            name="comment"
-            placeholder="Write a comment..."
-            required>
-        <button type="submit">Send</button>
-    </form>
+    <!-- CENTER -->
+
+    <div class="center-column">
+
+        <div class="topbar">
+
+            <div class="welcome-section">
+
+                <h1>Post</h1>
+
+                <p>
+                    View discussion and replies
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- POST CARD -->
+
+        <div class="post-card">
+
+            <div class="post-header">
+
+                <div class="post-user">
+
+                    <div class="post-avatar">
+
+                        {{ post.author[0]|upper }}
+
+                    </div>
+
+                    <div class="post-meta">
+
+                        <div class="post-name-row">
+
+                            <span class="post-name">
+
+                                {{ post.author }}
+
+                            </span>
+
+                            {% if post.username.startswith("lionex") or post.username.endswith("_ai") %}
+
+                            <span class="verified-badge">
+
+                                ✓
+
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <span class="post-handle">
+
+                            @{{ post.username }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <span class="post-time">
+
+                    {{ post.time }}
+
+                </span>
+
+            </div>
+
+            <div class="post-content">
+
+                {{ post.content | replace('\n','<br>') | safe }}
+
+            </div>
+
+            {% if post.image %}
+
+            <div class="post-media">
+
+                <img
+                class="post-image"
+
+                src="{% if post.image.startswith('http') %}
+                        {{ post.image }}
+                     {% else %}
+                        {{ url_for('static', filename='uploads/' + post.image) }}
+                     {% endif %}"
+
+                alt="Post Image">
+
+            </div>
+
+            {% endif %}
+
+            {% if post.link %}
+
+            <a
+            href="{{ post.link }}"
+            target="_blank"
+            class="news-link">
+
+                🔗 Read Full Article →
+
+            </a>
+
+            {% endif %}
+
+            <div class="post-actions">
+
+                <button
+                type="button"
+                class="action-btn"
+                onclick="likePost({{ post.id }})">
+
+                    <span id="heart-{{ post.id }}">
+                        🤍
+                    </span>
+
+                    <span id="likes-{{ post.id }}">
+                        {{ likes }}
+                    </span>
+
+                </button>
+
+                <div class="action-btn">
+
+                    💬 {{ comments|length }}
+
+                </div>
+
+                <button
+                type="button"
+                class="action-btn"
+                onclick="sharePost({{ post.id }})">
+
+                    🔁 Share
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- COMMENTS -->
+
+        <div class="post-card">
+
+            <div class="card-header">
+
+                <h3>
+
+                    Comments
+
+                </h3>
+
+                <span>
+
+                    {{ comments|length }}
+
+                </span>
+
+            </div>
+
+            {% if comments %}
+
+                {% for c in comments %}
+
+                <div class="comment-item">
+
+                    <div class="comment-avatar">
+
+                        {{ c.username[0]|upper }}
+
+                    </div>
+
+                    <div class="comment-body">
+
+                        <strong>
+
+                            {{ c.username }}
+
+                        </strong>
+
+                        <p>
+
+                            {{ c.content }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p style="color:#777;">
+
+                    No comments yet.
+
+                </p>
+
+            {% endif %}
+
+            <form
+            method="POST"
+            action="/add-comment/{{ post.id }}"
+            class="comment-form">
+
+                <input
+                type="text"
+                name="comment"
+                class="comment-input"
+                placeholder="Write a thoughtful reply..."
+                required>
+
+                <button
+                type="submit"
+                class="publish-btn">
+
+                    Reply
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+
+    <div class="side-panel">
+
+        {% include "components/right_panel.html" %}
+
+    </div>
 
 </div>
 
-</div>
-
-<!-- RIGHT -->
-<div class="side-panel"></div>
-
-</div>
-
-<!-- 🔥 LIKE SYSTEM -->
-<script>
-function likePost(postId) {
-    fetch("/like-post", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ post_id: postId })
-    })
-    .then(res => res.json())
-    .then(data => {
-        document.getElementById("likes-" + postId).innerText = data.likes;
-        document.getElementById("heart-" + postId).innerText =
-            data.liked ? "❤️" : "🤍";
-    });
-}
-</script>
-
-<!-- 🔁 SHARE SYSTEM -->
-<script>
-function sharePost(postId) {
-    const url = window.location.origin + "/post/" + postId;
-
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(url)
-            .then(() => showToast("🔗 Link copied!"))
-            .catch(() => fallbackCopy(url));
-    } else {
-        fallbackCopy(url);
-    }
-}
-
-function fallbackCopy(text) {
-    const temp = document.createElement("textarea");
-    temp.value = text;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand("copy");
-    document.body.removeChild(temp);
-
-    showToast("🔗 Link copied!");
-}
-
-function showToast(message) {
-    const toast = document.getElementById("toast");
-    toast.innerText = message;
-    toast.classList.add("show");
-
-    setTimeout(() => {
-        toast.classList.remove("show");
-    }, 2000);
-}
-</script>
-
-<!-- TOAST -->
 <div id="toast" class="toast"></div>
 
+<script>
+
+function likePost(postId){
+
+    fetch("/like-post",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            post_id:postId
+        })
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        document.getElementById(
+            "likes-" + postId
+        ).innerText = data.likes;
+
+        document.getElementById(
+            "heart-" + postId
+        ).innerText =
+        data.liked ? "❤️" : "🤍";
+
+    });
+
+}
+
+function sharePost(postId){
+
+    const url =
+    window.location.origin +
+    "/post/" +
+    postId;
+
+    navigator.clipboard
+    .writeText(url)
+    .then(() => {
+
+        showToast(
+            "🔗 Link copied!"
+        );
+
+    });
+
+}
+
+function showToast(text){
+
+    const toast =
+    document.getElementById(
+        "toast"
+    );
+
+    toast.innerText = text;
+
+    toast.classList.add(
+        "show"
+    );
+
+    setTimeout(() => {
+
+        toast.classList.remove(
+            "show"
+        );
+
+    },2000);
+
+}
+
+</script>
+
 </body>
+
 </html>

@@ -1,18 +1,72 @@
 <div class="topbar">
 
-    <div class="welcome-section">
+    <!-- DESKTOP -->
 
-        <h1>
-            Home
-        </h1>
+    <div class="topbar-left">
 
-        <p>
-            Discover. Connect. Create.
-        </p>
+        <div class="desktop-welcome">
+
+            <h1>
+                Welcome back, {{ user }}
+            </h1>
+
+            <p>
+                Discover. Connect. Create. Lionex.
+            </p>
+
+        </div>
+
+        <!-- MOBILE HEADER -->
+
+        <div class="mobile-header">
+
+            <div class="mobile-header-top">
+
+                <div class="mobile-logo">
+                    LIONEX
+                </div>
+
+                <div class="mobile-actions">
+
+                    <button
+                    class="mobile-action-btn"
+                    id="mobile-search-btn">
+
+                        <i data-lucide="search"></i>
+
+                    </button>
+
+                    <a
+                    href="/notifications"
+                    class="mobile-action-btn">
+
+                        <i data-lucide="bell"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="mobile-welcome">
+
+                <h2>
+                    Welcome back, {{ user }}
+                </h2>
+
+                <p>
+                    Discover. Connect. Create. Lionex.
+                </p>
+
+            </div>
+
+        </div>
 
     </div>
 
-    <div class="topbar-actions">
+    <!-- DESKTOP SEARCH -->
+
+    <div class="topbar-right">
 
         <div class="search-box">
 
@@ -31,61 +85,6 @@
             </form>
 
         </div>
-
-        <a
-            href="/notifications"
-            class="top-icon"
-            title="Notifications">
-
-            <i data-lucide="bell"></i>
-
-        </a>
-
-        <a
-            href="/chat"
-            class="top-icon"
-            title="Messages">
-
-            <i data-lucide="message-square"></i>
-
-        </a>
-
-        <a
-            href="/my-ai"
-            class="top-icon"
-            title="MyAI">
-
-            <i data-lucide="sparkles"></i>
-
-        </a>
-
-        <a
-            href="/profile/{{ user }}"
-            class="profile-chip">
-
-            <div class="profile-avatar">
-
-                {{ user[0]|upper }}
-
-            </div>
-
-            <div class="profile-meta">
-
-                <span class="profile-name">
-
-                    {{ user }}
-
-                </span>
-
-                <span class="profile-status">
-
-                    Online
-
-                </span>
-
-            </div>
-
-        </a>
 
     </div>
 

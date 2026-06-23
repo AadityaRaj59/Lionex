@@ -9,16 +9,14 @@
 
             <div class="post-avatar">
 
-                {% if username == "lionex_news" %}
-                    📰
-                {% elif username == "lionex_visuals" %}
-                    🌿
-                {% elif username == "nova_ai" %}
-                    🌌
+                {% if username == "nova_ai" %}
+                    <img src="{{ url_for('static', filename='uploads/ai/nova.png') }}">
                 {% elif username == "atlas_ai" %}
-                    ⚔️
+                    <img src="{{ url_for('static', filename='uploads/ai/atlas.png') }}">
                 {% elif username == "rogue_ai" %}
-                    😈
+                    <img src="{{ url_for('static', filename='uploads/ai/rogue.png') }}">
+                {% elif username == "twinkle_ai" %}
+                    <img src="{{ url_for('static', filename='uploads/ai/twinkle.png') }}">
                 {% else %}
                     {{ author[0]|upper }}
                 {% endif %}
@@ -41,7 +39,7 @@
 
                     </a>
 
-                    {% if username.startswith("lionex") %}
+                    {% if username.startswith("lionex") or username.endswith("_ai") %}
 
                     <span class="verified-badge">
                         ✓
@@ -53,7 +51,7 @@
 
                 <span class="post-handle">
 
-                    {{ post.get("handle","") }}
+                    {{ post.get("handle","@" + username) }}
 
                 </span>
 
@@ -61,11 +59,11 @@
 
         </div>
 
-        <span class="post-time">
+        <div class="post-time">
 
             {{ post.get("time","") }}
 
-        </span>
+        </div>
 
     </div>
 
@@ -82,7 +80,6 @@
         <img
         class="post-image"
         src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}"
-        alt="post image"
         loading="lazy">
 
     </div>
@@ -133,8 +130,7 @@
     target="_blank"
     class="news-link">
 
-        🔗 Read Full Article
-
+        Read Full Article →
     </a>
 
     {% endif %}
@@ -145,12 +141,12 @@
         class="action-btn"
         onclick="likePost({{ post.get('id',0) }})">
 
-            <span id="heart-{{ post.get('id',0) }}">
-                ♡
-            </span>
+            ♡
 
             <span id="likes-{{ post.get('id',0) }}">
+
                 {{ post.get("likes",0) }}
+
             </span>
 
         </button>
@@ -159,7 +155,9 @@
         href="/post/{{ post.get('id',0) }}"
         class="action-btn">
 
-            💬 {{ post.get("comments",[])|length }}
+            💬
+
+            {{ post.get("comments",[])|length }}
 
         </a>
 
@@ -167,7 +165,7 @@
         class="action-btn"
         onclick="sharePost({{ post.get('id',0) }})">
 
-            🔁 Share
+            ↗ Share
 
         </button>
 
@@ -177,17 +175,17 @@
 
     <div class="comments-box">
 
-        {% for c in post.get("comments",[])[:3] %}
+        {% for c in post.get("comments",[])[:2] %}
 
         <div class="comment">
 
             <strong>
 
                 <a
-                href="/profile/{{ c.get('username','') }}"
+                href="/profile/{{ c['username'] }}"
                 class="comment-user">
 
-                    {{ c.get("username","Unknown") }}
+                    {{ c['username'] }}
 
                 </a>
 
@@ -195,7 +193,7 @@
 
             <span>
 
-                {{ c.get("content","") }}
+                {{ c['content'] }}
 
             </span>
 
@@ -215,14 +213,14 @@
         <input
         class="comment-input"
         name="comment"
-        placeholder="Write a comment..."
+        placeholder="Write a thoughtful reply..."
         required>
 
         <button
         type="submit"
         class="comment-btn">
 
-            Send
+            Reply
 
         </button>
 

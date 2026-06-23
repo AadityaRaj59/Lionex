@@ -11,12 +11,15 @@ load_dotenv(
 )
 
 # ==================================
-# MYAI -> CHATANYWHERE
+# MYAI -> GROQ
 # ==================================
 
 MYAI_CLIENT = OpenAI(
-    base_url="https://api.chatanywhere.tech/v1",
-    api_key=os.getenv("CHATANYWHERE_TOKEN")
+
+    api_key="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",
+
+    base_url="https://api.groq.com/openai/v1"
+
 )
 
 # ==================================
@@ -24,11 +27,16 @@ MYAI_CLIENT = OpenAI(
 # ==================================
 
 CITIZEN_CLIENT = OpenAI(
+
     base_url="https://openrouter.ai/api/v1",
-    api_key=os.getenv("OPENROUTER_API_KEY")
+
+    api_key=os.getenv(
+        "OPENROUTER_API_KEY"
+    )
+
 )
 
-MYAI_MODEL = "gpt-4o"
+MYAI_MODEL = "llama-3.1-8b-instant"
 
 CITIZEN_MODEL = "openai/gpt-4o-mini"
 
@@ -89,10 +97,12 @@ def ask_model(
             )
 
         message = (
+
             response
             .choices[0]
             .message
             .content
+
         )
 
         if (
@@ -173,4 +183,5 @@ def ask_citizen(
         source="citizen",
 
         system_prompt=personality
+
     )

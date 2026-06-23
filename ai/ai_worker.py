@@ -7,6 +7,11 @@ from ai.ai_posts import create_ai_post
 
 def ai_post_worker():
 
+    print("AI Citizens worker started")
+
+    # First post after 10 minutes
+    time.sleep(600)
+
     while True:
 
         try:
@@ -28,10 +33,5 @@ def ai_post_worker():
                 e
             )
 
-        # PRODUCTION MODE
-        time.sleep(
-            random.randint(
-                1800,  # 30 minutes
-                7200   # 2 hours
-            )
-        )
+        # Next posts every 45 minutes
+        time.sleep(2700)

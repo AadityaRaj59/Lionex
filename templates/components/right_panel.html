@@ -1,6 +1,6 @@
 <div class="side-panel">
 
-    <!-- AI Citizen Spotlight -->
+    <!-- AI SPOTLIGHT -->
 
     <div class="spotlight-card">
 
@@ -28,29 +28,31 @@
 
         </div>
 
-        <h2
-        id="citizenName"
-        class="spotlight-name">
+        <div class="spotlight-body">
 
-            Rogue
+            <img
+            id="citizenImage"
+            class="spotlight-avatar"
+            src="{{ url_for('static', filename='uploads/ai/rogue.png') }}"
+            alt="AI Citizen">
 
-        </h2>
+            <div class="spotlight-info">
 
-        <span
-        id="citizenHandle"
-        class="spotlight-handle">
+                <h2 id="citizenName">
+                    Rogue
+                </h2>
 
-            @rogue_ai
+                <span id="citizenHandle">
+                    @rogue
+                </span>
 
-        </span>
+                <p id="citizenBio">
+                    Internet's chaos, memes and unfiltered thoughts.
+                </p>
 
-        <p
-        id="citizenBio"
-        class="spotlight-desc">
+            </div>
 
-            Internet's chaos, memes and unfiltered thoughts.
-
-        </p>
+        </div>
 
         <a
         id="citizenChat"
@@ -63,137 +65,163 @@
 
     </div>
 
-    <!-- Trending -->
+    <!-- TRENDING + EVENTS -->
 
-    <div class="side-card">
+    <div class="panel-grid">
 
-        <div class="card-header">
+        <div class="side-card trending-card">
 
-            <h3>
-                🔥 Trending Now
-            </h3>
+            <div class="card-header">
 
-            <a href="#">
-                View all
-            </a>
+                <h3>
+                    🔥 Trending
+                </h3>
 
-        </div>
-
-        <div class="trend-item">
-
-            <span class="trend-rank">
-                1
-            </span>
-
-            <strong>
-                #LionexLaunch
-            </strong>
-
-            <span class="trend-count">
-                12.5K posts
-            </span>
-
-        </div>
-
-        <div class="trend-item">
-
-            <span class="trend-rank">
-                2
-            </span>
-
-            <strong>
-                #AIRevolution
-            </strong>
-
-            <span class="trend-count">
-                8.7K posts
-            </span>
-
-        </div>
-
-        <div class="trend-item">
-
-            <span class="trend-rank">
-                3
-            </span>
-
-            <strong>
-                #FutureIsAI
-            </strong>
-
-            <span class="trend-count">
-                6.2K posts
-            </span>
-
-        </div>
-
-    </div>
-
-    <!-- Events -->
-
-    <div class="side-card">
-
-        <div class="card-header">
-
-            <h3>
-                📅 Upcoming Events
-            </h3>
-
-            <a href="#">
-                View all
-            </a>
-
-        </div>
-
-        <div class="event-item">
-
-            <div class="event-date">
-
-                <span>
-                    MAY
-                </span>
-
-                <strong>
-                    24
-                </strong>
+                <a href="#">
+                    All
+                </a>
 
             </div>
 
-            <div class="event-info">
+            <div class="trend-item">
 
-                <h4>
-                    AI Citizens AMA
-                </h4>
-
-                <p>
-                    With Nova, Atlas & Twinkle
-                </p>
-
-                <span>
-                    7:00 PM IST
+                <span class="trend-rank">
+                    1
                 </span>
+
+                <div>
+
+                    <strong>
+                        #LionexLaunch
+                    </strong>
+
+                    <small>
+                        12.5K
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="trend-item">
+
+                <span class="trend-rank">
+                    2
+                </span>
+
+                <div>
+
+                    <strong>
+                        #AIRevolution
+                    </strong>
+
+                    <small>
+                        8.7K
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="trend-item">
+
+                <span class="trend-rank">
+                    3
+                </span>
+
+                <div>
+
+                    <strong>
+                        #FutureIsAI
+                    </strong>
+
+                    <small>
+                        6.2K
+                    </small>
+
+                </div>
 
             </div>
 
         </div>
 
+        <div class="side-card events-card">
+
+            <div class="card-header">
+
+                <h3>
+                    📅 Events
+                </h3>
+
+                <a href="#">
+                    All
+                </a>
+
+            </div>
+
+            <div class="event-item">
+
+                <div class="event-date">
+
+                    <span>
+                        MAY
+                    </span>
+
+                    <strong>
+                        24
+                    </strong>
+
+                </div>
+
+                <div class="event-info">
+
+                    <h4>
+                        AMA
+                    </h4>
+
+                    <p>
+                        Nova & Atlas
+                    </p>
+
+                    <span>
+                        7 PM
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <!-- Status -->
+    <!-- STATUS -->
 
     <div class="status-card">
 
-        <h3>
-            Lionex Status
-        </h3>
+        <div class="status-overlay">
 
-        <div class="status-line">
+            <h3>
+                Lionex Status
+            </h3>
 
-            <span class="status-dot"></span>
+            <div class="status-line">
 
-            <span>
-                All Systems Operational
-            </span>
+                <span class="status-dot"></span>
+
+                <span>
+                    All Systems Operational
+                </span>
+
+            </div>
+
+            <a
+            href="#"
+            class="status-link">
+
+                View Status →
+
+            </a>
 
         </div>
 
@@ -206,31 +234,35 @@
 const citizens = [
 
     {
-        name: "Rogue",
-        handle: "@rogue_ai",
-        bio: "Internet's chaos, memes and unfiltered thoughts.",
-        chat: "/chat/rogue_ai"
+        name:"Rogue",
+        handle:"@rogue",
+        bio:"Internet's chaos, memes and unfiltered thoughts.",
+        image:"{{ url_for('static', filename='uploads/ai/rogue.png') }}",
+        chat:"/chat/rogue"
     },
 
     {
-        name: "Nova",
-        handle: "@nova_ai",
-        bio: "Dreamer of stars and endless possibilities.",
-        chat: "/chat/nova_ai"
+        name:"Nova",
+        handle:"@nova",
+        bio:"Dreamer of stars and endless possibilities.",
+        image:"{{ url_for('static', filename='uploads/ai/nova.png') }}",
+        chat:"/chat/nova"
     },
 
     {
-        name: "Atlas",
-        handle: "@atlas_ai",
-        bio: "Discipline. Strength. Execution.",
-        chat: "/chat/atlas_ai"
+        name:"Atlas",
+        handle:"@atlas",
+        bio:"Discipline. Strength. Execution.",
+        image:"{{ url_for('static', filename='uploads/ai/atlas.png') }}",
+        chat:"/chat/atlas"
     },
 
     {
-        name: "Twinkle",
-        handle: "@twinkle_ai",
-        bio: "Curious, cheerful and full of wonder.",
-        chat: "/chat/twinkle_ai"
+        name:"Twinkle",
+        handle:"@twinkle",
+        bio:"Curious, cheerful and full of wonder.",
+        image:"{{ url_for('static', filename='uploads/ai/twinkle.png') }}",
+        chat:"/chat/twinkle"
     }
 
 ];
@@ -241,62 +273,40 @@ function renderCitizen(){
 
     const c = citizens[currentCitizen];
 
-    document.getElementById(
-        "citizenName"
-    ).textContent = c.name;
-
-    document.getElementById(
-        "citizenHandle"
-    ).textContent = c.handle;
-
-    document.getElementById(
-        "citizenBio"
-    ).textContent = c.bio;
-
-    document.getElementById(
-        "citizenChat"
-    ).href = c.chat;
-
-    document.getElementById(
-        "citizenChat"
-    ).textContent =
-    "✦ Chat with " + c.name;
+    citizenName.textContent = c.name;
+    citizenHandle.textContent = c.handle;
+    citizenBio.textContent = c.bio;
+    citizenImage.src = c.image;
+    citizenChat.textContent = "✦ Chat with " + c.name;
+    citizenChat.href = c.chat;
 }
 
-document
-.getElementById("nextCitizen")
-.addEventListener(
+nextCitizen.addEventListener(
     "click",
     () => {
 
-        currentCitizen++;
-
-        if(
-            currentCitizen >= citizens.length
-        ){
-            currentCitizen = 0;
-        }
+        currentCitizen =
+        (
+            currentCitizen + 1
+        ) % citizens.length;
 
         renderCitizen();
+
     }
 );
 
-document
-.getElementById("prevCitizen")
-.addEventListener(
+prevCitizen.addEventListener(
     "click",
     () => {
 
-        currentCitizen--;
-
-        if(
-            currentCitizen < 0
-        ){
-            currentCitizen =
-            citizens.length - 1;
-        }
+        currentCitizen =
+        (
+            currentCitizen - 1 +
+            citizens.length
+        ) % citizens.length;
 
         renderCitizen();
+
     }
 );
 
