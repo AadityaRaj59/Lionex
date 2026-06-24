@@ -38,44 +38,13 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <body>
 
+<body>
+
 <div class="main">
 
     {% include "components/sidebar.html" %}
 
     <div class="center-column">
-
-        <!-- MOBILE HEADER -->
-
-        <div class="mobile-header">
-
-            <img
-            src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
-            class="mobile-logo"
-            alt="Lionex">
-
-            <div class="mobile-header-right">
-
-                <button class="mobile-header-btn">
-                    🔔
-                </button>
-
-                <button class="mobile-header-btn">
-                    ✉️
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- MOBILE HERO -->
-
-        <div class="mobile-hero">
-
-            <img
-            src="{{ url_for('static', filename='images/mobile-dash.png') }}"
-            alt="Lionex">
-
-        </div>
 
         {% include "components/topbar.html" %}
 
@@ -89,14 +58,12 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
                 <a
                 href="/profile/{{ u.username }}"
-                style="text-decoration:none;color:inherit;">
+                class="search-user-link">
 
                     <div class="user-card">
 
                         <div class="user-avatar">
-
                             {{ u.username[0]|upper }}
-
                         </div>
 
                         <div class="user-info">
@@ -155,6 +122,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <div id="toast" class="toast"></div>
 
+{% include "components/mobile_nav.html" %}
 <script>
 
 function likePost(postId){

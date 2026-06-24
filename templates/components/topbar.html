@@ -1,6 +1,6 @@
 <div class="topbar">
 
-    <!-- DESKTOP -->
+    <!-- DESKTOP VERSION -->
 
     <div class="topbar-left">
 
@@ -16,21 +16,21 @@
 
         </div>
 
-        <!-- MOBILE HEADER -->
+        <!-- MOBILE VERSION -->
 
         <div class="mobile-header">
 
             <div class="mobile-header-top">
 
-                <div class="mobile-logo">
-                    LIONEX
-                </div>
+                <img
+                src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+                class="mobile-logo"
+                alt="Lionex">
 
                 <div class="mobile-actions">
 
                     <button
-                    class="mobile-action-btn"
-                    id="mobile-search-btn">
+                    class="mobile-action-btn">
 
                         <i data-lucide="search"></i>
 
@@ -71,16 +71,16 @@
         <div class="search-box">
 
             <form
-                method="POST"
-                action="/search-user">
+            method="POST"
+            action="/search-user">
 
                 <i data-lucide="search"></i>
 
                 <input
-                    type="text"
-                    name="username"
-                    placeholder="Search Lionex..."
-                    autocomplete="off">
+                type="text"
+                name="username"
+                placeholder="Search Lionex..."
+                autocomplete="off">
 
             </form>
 
