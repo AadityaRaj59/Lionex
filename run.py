@@ -794,18 +794,34 @@ def generate_image(prompt):
         f"/static/uploads/generated/{filename}"
     )        
 # ================= SIGNUP =================
-@app.route("/signup", methods=["GET","POST"])
+@app.route("/signup", methods=["GET", "POST"])
 def signup():
+
+    google_signup = session.get("google_signup")
 
     if request.method == "POST":
 
-        name = request.form["name"]
+        if google_signup:
+
+            name = google_signup["name"]
+            email = google_signup["email"]
+            google_id = google_signup["google_id"]
+
+        else:
+
+            name = request.form["name"]
+            email = request.form["email"]
+            google_id = None
+
         username = request.form["username"]
-        email = request.form["email"]
         birthdate = request.form["birthdate"]
         password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
 
-        if not re.match(r"[^@]+@[^@]+\.[^@]+",email):
+        if password != confirm_password:
+            return "Passwords do not match"
+
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
             return "Invalid email format"
 
         hashed_password = generate_password_hash(password)
@@ -816,23 +832,46 @@ def signup():
             cur = conn.cursor()
 
             cur.execute("""
-                INSERT INTO users (name,username,email,birthdate,password)
-                VALUES (?,?,?,?,?)
-            """,(name,username,email,birthdate,hashed_password))
+                INSERT INTO users
+                (
+                    name,
+                    username,
+                    email,
+                    birthdate,
+                    password,
+                    google_id,
+                    auth_provider
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (
+                name,
+                username,
+                email,
+                birthdate,
+                hashed_password,
+                google_id,
+                "google" if google_signup else "local"
+            ))
 
             conn.commit()
             conn.close()
 
-            return redirect(url_for("login"))
+            if google_signup:
+                session.pop("google_signup", None)
+
+            session["user"] = username
+
+            return redirect(url_for("dashboard"))
 
         except sqlite3.IntegrityError:
 
             return "Username or email already exists"
 
-    return render_template("signup.html")
-
-
-
+    return render_template(
+        "signup.html",
+        google_signup=google_signup
+    )
+    
 # ================= DASHBOARD =================
 @app.route("/dashboard")
 def dashboard():
