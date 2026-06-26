@@ -1,12 +1,13 @@
+import os
 import sqlite3
-from flask import current_app, has_app_context
+
+DB_PATH = os.getenv("DB_PATH", "users.db")
 
 def db():
-    print("HAS APP CONTEXT:", has_app_context())
-
-    conn = sqlite3.connect(
-        current_app.config["DB_PATH"]
-    )
-
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+def close_db(conn):
+    if conn:
+        conn.close()

@@ -9,11 +9,13 @@ google_bp = Blueprint(
 
 @google_bp.route("/google")
 def google_login():
-    redirect_uri = url_for(
-        "google.google_callback",
-        _external=True
+
+    redirect_uri = (
+        "https://nitty-microchemical-teodora.ngrok-free.dev/auth/callback"
     )
+
     print("Redirect URI:", redirect_uri)
+
     return oauth.google.authorize_redirect(redirect_uri)
 
 @google_bp.route("/callback")
