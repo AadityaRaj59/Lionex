@@ -4,7 +4,10 @@ import base64
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
 from ai.ai_worker import ai_post_worker
+from utils.database import db
+from config.settings import Config
 from ai.ai_dm import generate_ai_reply
+from auth.oauth import init_oauth
 from root.routes import root_bp
 from ai.memory import (
     save_memory,
@@ -27,29 +30,46 @@ import re
 import threading
 import time
 import requests
-GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")  
 
 # ================= APP CONFIG =================
 app = Flask(__name__)
-import os
+app.config.from_object(Config)
+app.secret_key = app.config["SECRET_KEY"]
 
-UPLOAD_FOLDER = "static/uploads"
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.secret_key = os.getenv("SECRET_KEY")
-DB = "users.db"
+init_oauth(app)
 
-MAIL_SERVER = "smtp.gmail.com"
-MAIL_PORT = 587
-MAIL_USERNAME = "lalionare@gmail.com"
-MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+# ================= PATHS =================
+
+os.makedirs(
+    app.config["UPLOAD_FOLDER"],
+    exist_ok=True
+)
+
+# ================= MAIL =================
+
+MAIL_SERVER = app.config["MAIL_SERVER"]
+MAIL_PORT = app.config["MAIL_PORT"]
+MAIL_USERNAME = app.config["MAIL_USERNAME"]
+MAIL_PASSWORD = app.config["MAIL_PASSWORD"]
+
+# ================= AI =================
+
+GNEWS_API_KEY = app.config["GNEWS_API_KEY"]
+
+IMAGE_API_URL = app.config["IMAGE_API_URL"]
+IMAGE_API_KEY = app.config["IMAGE_API_KEY"]
+
+OPENAI_API_KEY = app.config["OPENAI_API_KEY"]
+OPENAI_BASE_URL = app.config["OPENAI_BASE_URL"]
+
+GROQ_API_KEY = app.config["GROQ_API_KEY"]
+
+# ================= GOOGLE OAUTH =================
+
+GOOGLE_CLIENT_ID = app.config["GOOGLE_CLIENT_ID"]
+GOOGLE_CLIENT_SECRET = app.config["GOOGLE_CLIENT_SECRET"]
 
 # ================= DATABASE =================
-def db():
-    conn = sqlite3.connect(DB)
-    conn.row_factory = sqlite3.Row
-    return conn
-
 
 def init_db():
     conn = db()
@@ -90,26 +110,30 @@ def init_db():
         )
     """)
     # ================= USER PROFILE UPGRADES =================
-    upgrades = [ 
-       "ALTER TABLE users ADD COLUMN banner_pic TEXT",
-       "ALTER TABLE users ADD COLUMN website TEXT",
-       "ALTER TABLE users ADD COLUMN location TEXT",
-       "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0" 
+    user_upgrades = [
+        "ALTER TABLE users ADD COLUMN banner_pic TEXT",
+        "ALTER TABLE users ADD COLUMN website TEXT",
+        "ALTER TABLE users ADD COLUMN location TEXT",
+        "ALTER TABLE users ADD COLUMN education TEXT",
+        "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0",
+
+        "ALTER TABLE users ADD COLUMN deleted INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN banned INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN hidden INTEGER DEFAULT 0",
+
+        "ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'",
+        "ALTER TABLE users ADD COLUMN last_seen TEXT",
+
+        "ALTER TABLE users ADD COLUMN google_id TEXT UNIQUE",
+        "ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local'"
     ]
-    for query in upgrades:
+
+    for query in user_upgrades:
         try:
             cur.execute(query)
-        except:
+        except sqlite3.OperationalError:
             pass
     # ================= POST UPGRADES =================
-    try:
-        cur.execute(
-            "ALTER TABLE posts ADD COLUMN pinned INTEGER DEFAULT 0"
-            
-        )
-    except:
-        pass
-
     try:
         cur.execute(
             "ALTER TABLE users ADD COLUMN education TEXT"
@@ -198,6 +222,29 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS typing_status (
+            username TEXT PRIMARY KEY,
+            typing_to TEXT,
+            is_typing INTEGER DEFAULT 0,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    
+    message_upgrades = [
+        "ALTER TABLE messages ADD COLUMN seen INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN seen_at TEXT",
+        "ALTER TABLE messages ADD COLUMN sender_deleted INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN receiver_deleted INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN deleted_for_everyone INTEGER DEFAULT 0"
+    ]
+
+    for query in message_upgrades:
+        try:
+            cur.execute(query)
+        except sqlite3.OperationalError:
+            pass
 
     # ================= DEMO USERS =================
     users = [
@@ -2961,13 +3008,14 @@ def notifications():
 
     return render_template("notifications.html", requests=requests)
     
-
 # ================= MAIN =================
+
 if __name__ == "__main__":
 
-    init_db()
+    app.register_blueprint(root_bp)
 
-    ##reset_feed()
+    with app.app_context():
+        init_db()
 
     threading.Thread(
         target=lionex_ai_worker,
@@ -2978,8 +3026,10 @@ if __name__ == "__main__":
         target=ai_post_worker,
         daemon=True
     ).start()
-    app.register_blueprint(root_bp)
+
     app.run(
+        host="0.0.0.0",
+        port=5000,
         debug=False,
         use_reloader=False
     )
