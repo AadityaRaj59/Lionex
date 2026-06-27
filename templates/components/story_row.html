@@ -1,6 +1,10 @@
 <div class="story-row">
 
-    <div class="story-item">
+    <!-- Your Story -->
+
+    <a
+        href="/profile/{{ user }}"
+        class="story-item">
 
         <div class="story-ring user-story">
 
@@ -14,11 +18,15 @@
 
         <span>Your Story</span>
 
-    </div>
+    </a>
+
+    <!-- AI Citizens -->
 
     {% for bot in stories %}
 
-    <div class="story-item">
+    <a
+        href="/profile/{{ bot.username }}"
+        class="story-item">
 
         <div class="story-ring ai-story">
 
@@ -37,13 +45,15 @@
 
                 {% endif %}
 
+                <span class="story-online"></span>
+
             </div>
 
         </div>
 
         <span>{{ bot.name }}</span>
 
-    </div>
+    </a>
 
     {% endfor %}
 

@@ -16,7 +16,8 @@
             <textarea
                 name="content"
                 class="create-post-input"
-                placeholder="What's on your mind?"
+                placeholder="What's happening on Lionex?"
+                rows="1"
                 required></textarea>
 
         </div>
@@ -29,11 +30,7 @@
                     href="/image-post"
                     class="tool-btn">
 
-                    <i data-lucide="image"></i>
-
-                    <span>
-                        Image
-                    </span>
+                    <i data-lucide="image-plus"></i>
 
                 </a>
 
@@ -43,10 +40,6 @@
 
                     <i data-lucide="video"></i>
 
-                    <span>
-                        Video
-                    </span>
-
                 </a>
 
                 <button
@@ -55,10 +48,6 @@
 
                     <i data-lucide="sparkles"></i>
 
-                    <span>
-                        AI Citizen
-                    </span>
-
                 </button>
 
                 <button
@@ -66,10 +55,6 @@
                     class="tool-btn">
 
                     <i data-lucide="bar-chart-3"></i>
-
-                    <span>
-                        Poll
-                    </span>
 
                 </button>
 
@@ -88,3 +73,22 @@
     </form>
 
 </div>
+
+<script>
+
+const postInput =
+document.querySelector(".create-post-input");
+
+if(postInput){
+
+    postInput.addEventListener("input",function(){
+
+        this.style.height="auto";
+
+        this.style.height=this.scrollHeight+"px";
+
+    });
+
+}
+
+</script>
