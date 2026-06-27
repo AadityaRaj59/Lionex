@@ -38,8 +38,6 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <body>
 
-<body>
-
 <div class="main">
 
     {% include "components/sidebar.html" %}
@@ -68,13 +66,9 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
                         <div class="user-info">
 
-                            <strong>
-                                {{ u.name }}
-                            </strong>
+                            <strong>{{ u.name }}</strong>
 
-                            <span>
-                                @{{ u.username }}
-                            </span>
+                            <span>@{{ u.username }}</span>
 
                         </div>
 
@@ -87,9 +81,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
             {% else %}
 
                 <div class="user-card">
-
                     User not found
-
                 </div>
 
             {% endif %}
@@ -99,17 +91,13 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
         {% endif %}
 
         {% include "components/create_post.html" %}
-
         {% include "components/story_row.html" %}
-
         {% include "components/feed_tabs.html" %}
 
         <div class="feed">
 
             {% for post in feed %}
-
                 {% include "components/feed_post.html" %}
-
             {% endfor %}
 
         </div>
@@ -123,240 +111,45 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 <div id="toast" class="toast"></div>
 
 {% include "components/mobile_nav.html" %}
-<script>
-
-function likePost(postId){
-
-    fetch("/like-post",{
-
-        method:"POST",
-
-        headers:{
-            "Content-Type":"application/json"
-        },
-
-        body:JSON.stringify({
-            post_id:postId
-        })
-
-    })
-
-    .then(res=>res.json())
-
-    .then(data=>{
-
-        document.getElementById(
-            "likes-" + postId
-        ).innerText = data.likes;
-
-        const heart =
-        document.getElementById(
-            "heart-" + postId
-        );
-
-        if(heart){
-
-            heart.innerText =
-            data.liked ? "❤️" : "🤍";
-
-        }
-
-    });
-
-}
-
-function sharePost(postId){
-
-    const url =
-    window.location.origin +
-    "/post/" +
-    postId;
-
-    navigator.clipboard
-    .writeText(url)
-    .then(()=>{
-
-        showToast(
-            "🔗 Link copied!"
-        );
-
-    });
-
-}
-
-function showToast(message){
-
-    const toast =
-    document.getElementById(
-        "toast"
-    );
-
-    if(!toast) return;
-
-    toast.innerText =
-    message;
-
-    toast.classList.add(
-        "show"
-    );
-
-    setTimeout(()=>{
-
-        toast.classList.remove(
-            "show"
-        );
-
-    },2000);
-
-}
-
-function sendRequest(username){
-
-    fetch("/send-request",{
-
-        method:"POST",
-
-        headers:{
-            "Content-Type":"application/json"
-        },
-
-        body:JSON.stringify({
-            to:username
-        })
-
-    })
-
-    .then(res=>res.json())
-
-    .then(data=>{
-
-        if(data.status==="sent"){
-
-            alert(
-                "Request sent 🚀"
-            );
-
-        }
-
-    });
-
-}
-
-const currentImage = {};
-
-function nextImage(postId){
-
-    const images =
-    document.querySelectorAll(
-        ".post-" + postId
-    );
-
-    if(images.length <= 1)
-        return;
-
-    if(currentImage[postId] === undefined)
-        currentImage[postId] = 0;
-
-    images[
-        currentImage[postId]
-    ].style.display = "none";
-
-    currentImage[postId] =
-    (
-        currentImage[postId] + 1
-    ) % images.length;
-
-    images[
-        currentImage[postId]
-    ].style.display = "block";
-
-}
-
-function prevImage(postId){
-
-    const images =
-    document.querySelectorAll(
-        ".post-" + postId
-    );
-
-    if(images.length <= 1)
-        return;
-
-    if(currentImage[postId] === undefined)
-        currentImage[postId] = 0;
-
-    images[
-        currentImage[postId]
-    ].style.display = "none";
-
-    currentImage[postId] =
-    (
-        currentImage[postId]
-        - 1
-        + images.length
-    ) % images.length;
-
-    images[
-        currentImage[postId]
-    ].style.display = "block";
-
-}
-
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-        lucide.createIcons();
-
-    }
-);
-
-</script>
-
-{% include "components/mobile_nav.html" %}
 
 <script>
 
-let lastScrollTop = 0;
+// Keep your existing helper functions:
+// likePost()
+// sharePost()
+// showToast()
+// sendRequest()
+// nextImage()
+// prevImage()
 
-const mobileNav =
-document.querySelector(
-    ".mobile-nav"
-);
+document.addEventListener("DOMContentLoaded", () => {
 
-window.addEventListener(
-    "scroll",
-    () => {
+    lucide.createIcons();
 
-        const scrollTop =
-        window.pageYOffset ||
-        document.documentElement.scrollTop;
+    const mobileNav = document.querySelector(".mobile-nav");
+    const scrollContainer = document.querySelector(".center-column");
 
-        if(
-            scrollTop > lastScrollTop &&
-            scrollTop > 100
-        ){
+    if (!mobileNav || !scrollContainer) return;
 
-            mobileNav?.classList.add(
-                "mobile-nav-hidden"
-            );
+    let lastScroll = 0;
 
-        }else{
+    scrollContainer.addEventListener("scroll", () => {
 
-            mobileNav?.classList.remove(
-                "mobile-nav-hidden"
-            );
+        const current = scrollContainer.scrollTop;
 
+        if (current > lastScroll && current > 80) {
+            mobileNav.classList.add("mobile-nav-hidden");
+        } else {
+            mobileNav.classList.remove("mobile-nav-hidden");
         }
 
-        lastScrollTop =
-        scrollTop <= 0 ? 0 : scrollTop;
+        lastScroll = current;
 
-    }
-);
+    });
+
+});
 
 </script>
 
 </body>
-
 </html>

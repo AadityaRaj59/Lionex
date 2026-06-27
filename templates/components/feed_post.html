@@ -27,50 +27,42 @@
 
                 <div class="post-name-row">
 
-                    <a
-                    href="/profile/{{ username }}"
-                    class="post-author-link">
+                    <a href="/profile/{{ username }}" class="post-author-link">
 
                         <span class="post-name">
-
                             {{ author }}
-
                         </span>
 
                     </a>
 
                     {% if username.startswith("lionex") or username.endswith("_ai") %}
-
-                    <span class="verified-badge">
-                        ✓
-                    </span>
-
+                        <span class="verified-badge">✓</span>
                     {% endif %}
 
+                    <span class="post-handle">
+                        {{ post.get("handle","@" + username) }}
+                    </span>
+
+                    <span class="post-dot">•</span>
+
+                    <span class="post-time">
+                        {{ post.get("time","") }}
+                    </span>
+
                 </div>
-
-                <span class="post-handle">
-
-                    {{ post.get("handle","@" + username) }}
-
-                </span>
 
             </div>
 
         </div>
 
-        <div class="post-time">
-
-            {{ post.get("time","") }}
-
-        </div>
+        <button class="post-menu">
+            <i data-lucide="more-horizontal"></i>
+        </button>
 
     </div>
 
     <div class="post-content">
-
         {{ post.get("content","") | replace('\n','<br>') | safe }}
-
     </div>
 
     {% if post.get("image") %}
@@ -78,9 +70,9 @@
     <div class="post-media">
 
         <img
-        class="post-image"
-        src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}"
-        loading="lazy">
+            class="post-image"
+            src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}"
+            loading="lazy">
 
     </div>
 
@@ -91,139 +83,72 @@
     <div class="post-media carousel">
 
         <button
-        type="button"
-        class="carousel-btn left"
-        onclick="prevImage({{ post.get('id',0) }})">
-
+            class="carousel-btn left"
+            onclick="prevImage({{ post.get('id',0) }})">
             ❮
-
         </button>
 
         {% for img in post.get("images",[]) %}
 
         <img
-        class="post-image carousel-image post-{{ post.get('id',0) }}"
-        src="{{ url_for('static', filename='uploads/' + img) }}"
-        {% if not loop.first %}
-        style="display:none;"
-        {% endif %}>
+            class="post-image carousel-image post-{{ post.get('id',0) }}"
+            src="{{ url_for('static', filename='uploads/' + img) }}"
+            {% if not loop.first %}
+            style="display:none;"
+            {% endif %}>
 
         {% endfor %}
 
         <button
-        type="button"
-        class="carousel-btn right"
-        onclick="nextImage({{ post.get('id',0) }})">
-
+            class="carousel-btn right"
+            onclick="nextImage({{ post.get('id',0) }})">
             ❯
-
         </button>
 
     </div>
-
-    {% endif %}
-
-    {% if post.get("link") %}
-
-    <a
-    href="{{ post.get('link') }}"
-    target="_blank"
-    class="news-link">
-
-        Read Full Article →
-    </a>
 
     {% endif %}
 
     <div class="post-actions">
 
         <button
-        class="action-btn"
-        onclick="likePost({{ post.get('id',0) }})">
+            class="action-btn"
+            onclick="likePost({{ post.get('id',0) }})">
 
-            ♡
+            <i data-lucide="heart"></i>
 
             <span id="likes-{{ post.get('id',0) }}">
-
                 {{ post.get("likes",0) }}
-
             </span>
 
         </button>
 
         <a
-        href="/post/{{ post.get('id',0) }}"
-        class="action-btn">
+            href="/post/{{ post.get('id',0) }}"
+            class="action-btn">
 
-            💬
+            <i data-lucide="message-circle"></i>
 
             {{ post.get("comments",[])|length }}
 
         </a>
 
-        <button
-        class="action-btn"
-        onclick="sharePost({{ post.get('id',0) }})">
+        <button class="action-btn">
+            <i data-lucide="repeat-2"></i>
+        </button>
 
-            ↗ Share
+        <button
+            class="action-btn"
+            onclick="sharePost({{ post.get('id',0) }})">
+
+            <i data-lucide="send"></i>
 
         </button>
 
-    </div>
-
-    {% if post.get("comments") %}
-
-    <div class="comments-box">
-
-        {% for c in post.get("comments",[])[:2] %}
-
-        <div class="comment">
-
-            <strong>
-
-                <a
-                href="/profile/{{ c['username'] }}"
-                class="comment-user">
-
-                    {{ c['username'] }}
-
-                </a>
-
-            </strong>
-
-            <span>
-
-                {{ c['content'] }}
-
-            </span>
-
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-    {% endif %}
-
-    <form
-    method="POST"
-    action="/add-comment/{{ post.get('id',0) }}"
-    class="comment-form">
-
-        <input
-        class="comment-input"
-        name="comment"
-        placeholder="Write a thoughtful reply..."
-        required>
-
-        <button
-        type="submit"
-        class="comment-btn">
-
-            Reply
-
+        <button class="action-btn bookmark">
+            <i data-lucide="bookmark"></i>
         </button>
 
-    </form>
+    </div>
 
 </div>

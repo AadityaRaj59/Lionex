@@ -1,62 +1,36 @@
 <div class="topbar">
 
-    <!-- DESKTOP VERSION -->
+    <!-- Desktop -->
 
-    <div class="topbar-left">
+    <div class="desktop-topbar">
 
-        <div class="desktop-welcome">
+        <div class="topbar-left">
 
-            <h1>
-                Welcome back, {{ user }}
-            </h1>
+            <div class="desktop-welcome">
 
-            <p>
-                Discover. Connect. Create. Lionex.
-            </p>
+                <h1>Welcome back, {{ user }}</h1>
 
-        </div>
-
-        <!-- MOBILE VERSION -->
-
-        <div class="mobile-header">
-
-            <div class="mobile-header-top">
-
-                <img
-                src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
-                class="mobile-logo"
-                alt="Lionex">
-
-                <div class="mobile-actions">
-
-                    <button
-                    class="mobile-action-btn">
-
-                        <i data-lucide="search"></i>
-
-                    </button>
-
-                    <a
-                    href="/notifications"
-                    class="mobile-action-btn">
-
-                        <i data-lucide="bell"></i>
-
-                    </a>
-
-                </div>
+                <p>Discover. Connect. Create. Lionex.</p>
 
             </div>
 
-            <div class="mobile-welcome">
+        </div>
 
-                <h2>
-                    Welcome back, {{ user }}
-                </h2>
+        <div class="topbar-right">
 
-                <p>
-                    Discover. Connect. Create. Lionex.
-                </p>
+            <div class="search-box">
+
+                <form method="POST" action="/search-user">
+
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Search Lionex..."
+                        autocomplete="off">
+
+                </form>
 
             </div>
 
@@ -64,25 +38,54 @@
 
     </div>
 
-    <!-- DESKTOP SEARCH -->
+    <!-- Mobile -->
 
-    <div class="topbar-right">
+    <div class="mobile-top-section">
 
-        <div class="search-box">
+        <div class="mobile-header-top">
 
-            <form
-            method="POST"
-            action="/search-user">
+            <img
+                src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+                class="mobile-logo"
+                alt="Lionex">
 
-                <i data-lucide="search"></i>
+            <div class="mobile-actions">
 
-                <input
-                type="text"
-                name="username"
-                placeholder="Search Lionex..."
-                autocomplete="off">
+                <button class="mobile-action-btn">
 
-            </form>
+                    <i data-lucide="search"></i>
+
+                </button>
+
+                <a
+                    href="/notifications"
+                    class="mobile-action-btn">
+
+                    <i data-lucide="bell"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="mobile-hero-content">
+
+            <div class="mobile-welcome">
+
+                <h2>Welcome back, {{ user }}</h2>
+
+                <p>Discover. Connect. Create. Lionex.</p>
+
+            </div>
+
+            <a href="#create-post" class="mobile-create-pill">
+
+                <i data-lucide="plus"></i>
+
+                <span>Create Post</span>
+
+            </a>
 
         </div>
 

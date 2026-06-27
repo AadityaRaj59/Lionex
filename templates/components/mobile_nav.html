@@ -1,53 +1,68 @@
 <nav class="mobile-nav">
 
-    <a
-    href="/dashboard"
-    class="mobile-nav-item active">
-
+    <a href="/dashboard" class="mobile-nav-item active">
         <i data-lucide="house"></i>
-
         <span>Home</span>
-
     </a>
 
-    <a
-    href="/my-ai"
-    class="mobile-nav-item">
-
+    <a href="/my-ai" class="mobile-nav-item">
         <i data-lucide="sparkles"></i>
-
         <span>MyAI</span>
-
     </a>
 
-    <a
-    href="/chat"
-    class="mobile-nav-item">
+    <button
+        type="button"
+        class="mobile-create-btn"
+        onclick="scrollToComposer()">
 
+        <i data-lucide="plus"></i>
+
+    </button>
+
+    <a href="/chat" class="mobile-nav-item">
         <i data-lucide="message-circle"></i>
-
         <span>Messages</span>
-
     </a>
 
-    <a
-    href="/notifications"
-    class="mobile-nav-item">
-
-        <i data-lucide="bell"></i>
-
-        <span>Notifications</span>
-
-    </a>
-
-    <a
-    href="/profile/{{ user }}"
-    class="mobile-nav-item">
-
+    <a href="/profile/{{ user }}" class="mobile-nav-item">
         <i data-lucide="user"></i>
-
         <span>Profile</span>
-
     </a>
 
 </nav>
+
+<script>
+
+function scrollToComposer(){
+
+    const composer =
+    document.querySelector(".create-post-card");
+
+    if(composer){
+
+        composer.scrollIntoView({
+
+            behavior:"smooth",
+
+            block:"center"
+
+        });
+
+        const textarea =
+        composer.querySelector("textarea");
+
+        if(textarea){
+
+            setTimeout(()=>{
+
+                textarea.focus();
+
+            },400);
+
+        }
+
+    }
+
+}
+
+</script>
