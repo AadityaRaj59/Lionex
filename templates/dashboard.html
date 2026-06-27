@@ -114,40 +114,225 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <script>
 
-// Keep your existing helper functions:
-// likePost()
-// sharePost()
-// showToast()
-// sendRequest()
-// nextImage()
-// prevImage()
+function likePost(postId){
 
-document.addEventListener("DOMContentLoaded", () => {
+    fetch("/like-post",{
 
-    lucide.createIcons();
+        method:"POST",
 
-    const mobileNav = document.querySelector(".mobile-nav");
-    const scrollContainer = document.querySelector(".center-column");
+        headers:{
+            "Content-Type":"application/json"
+        },
 
-    if (!mobileNav || !scrollContainer) return;
+        body:JSON.stringify({
+            post_id:postId
+        })
 
-    let lastScroll = 0;
+    })
 
-    scrollContainer.addEventListener("scroll", () => {
+    .then(res=>res.json())
 
-        const current = scrollContainer.scrollTop;
+    .then(data=>{
 
-        if (current > lastScroll && current > 80) {
-            mobileNav.classList.add("mobile-nav-hidden");
-        } else {
-            mobileNav.classList.remove("mobile-nav-hidden");
+        const likes=document.getElementById(
+            "likes-"+postId
+        );
+
+        if(likes){
+
+            likes.innerText=data.likes;
+
         }
-
-        lastScroll = current;
 
     });
 
-});
+}
+
+function sharePost(postId){
+
+    const url=
+        window.location.origin+
+        "/post/"+postId;
+
+    navigator.clipboard
+    .writeText(url)
+    .then(()=>{
+
+        showToast("🔗 Link copied!");
+
+    });
+
+}
+
+function showToast(message){
+
+    const toast=
+    document.getElementById("toast");
+
+    if(!toast) return;
+
+    toast.innerText=message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+
+        toast.classList.remove("show");
+
+    },2000);
+
+}
+
+function sendRequest(username){
+
+    fetch("/send-request",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            to:username
+
+        })
+
+    })
+
+    .then(res=>res.json())
+
+    .then(data=>{
+
+        if(data.status==="sent"){
+
+            showToast("Request Sent");
+
+        }
+
+    });
+
+}
+
+const currentImage={};
+
+function nextImage(postId){
+
+    const images=
+    document.querySelectorAll(
+        ".post-"+postId
+    );
+
+    if(images.length<=1)
+        return;
+
+    if(currentImage[postId]===undefined){
+
+        currentImage[postId]=0;
+
+    }
+
+    images[
+        currentImage[postId]
+    ].style.display="none";
+
+    currentImage[postId]=
+    (
+        currentImage[postId]+1
+    )%images.length;
+
+    images[
+        currentImage[postId]
+    ].style.display="block";
+
+}
+
+function prevImage(postId){
+
+    const images=
+    document.querySelectorAll(
+        ".post-"+postId
+    );
+
+    if(images.length<=1)
+        return;
+
+    if(currentImage[postId]===undefined){
+
+        currentImage[postId]=0;
+
+    }
+
+    images[
+        currentImage[postId]
+    ].style.display="none";
+
+    currentImage[postId]=
+    (
+        currentImage[postId]-1+
+        images.length
+    )%images.length;
+
+    images[
+        currentImage[postId]
+    ].style.display="block";
+
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    ()=>{
+
+        lucide.createIcons();
+
+        const mobileNav=
+        document.querySelector(
+            ".mobile-nav"
+        );
+
+        const scrollContainer=
+        document.querySelector(
+            ".center-column"
+        );
+
+        if(scrollContainer && mobileNav){
+
+            let lastScroll=0;
+
+            scrollContainer.addEventListener(
+                "scroll",
+                ()=>{
+
+                    const current=
+                    scrollContainer.scrollTop;
+
+                    if(
+                        current>lastScroll &&
+                        current>80
+                    ){
+
+                        mobileNav.classList.add(
+                            "mobile-nav-hidden"
+                        );
+
+                    }else{
+
+                        mobileNav.classList.remove(
+                            "mobile-nav-hidden"
+                        );
+
+                    }
+
+                    lastScroll=current;
+
+                }
+            );
+
+        }
+
+    }
+);
 
 </script>
 

@@ -1,9 +1,12 @@
+.mobile-top-section{
+    display:none;
+}
+
+.desktop-topbar{
+    display:flex;
+}
+
 /* ================= MOBILE ================= */
-
-
-
-
-
 
 @media(max-width:1200px){
 
@@ -155,250 +158,32 @@
 
 
 /* ================= MOBILE POST PAGE ================= */
-
-
-
-@media (max-width: 900px){
-
-
+@media (max-width:900px){
 
     body{
-
-        overflow-x:hidden;
-
+        background:#000;
     }
-
-
 
     .main{
-
-        flex-direction:column;
-
+        background:#000;
     }
-
-
-
-    .sidebar{
-
-        display:none;
-
-    }
-
-
 
     .center-column{
-
-
-
-        width:100%;
-
-
-
-        max-width:100%;
-
-
-
-        padding:16px;
-
-
-
-        border-right:none;
-
+        background:#000;
+        padding:0 16px 120px;
     }
 
-
-
-    .post-card{
-
-
-
-        width:100%;
-
-
-
-        max-width:100%;
-
-
-
-        padding:18px;
-
-
-
-        border-radius:24px;
-
+    .desktop-topbar{
+        display:none;
     }
 
-
-
-    .post-header{
-
-
-
-        flex-direction:column;
-
-
-
-        align-items:flex-start;
-
-
-
-        gap:12px;
-
-    }
-
-
-
-    .post-user{
-
-
-
-        width:100%;
-
-    }
-
-
-
-    .post-avatar{
-
-
-
-        width:48px;
-
-        height:48px;
-
-    }
-
-
-
-    .post-content{
-
-
-
-        font-size:15px;
-
-
-
-        line-height:1.8;
-
-    }
-
-
-
-    .post-image{
-
-
-
-        width:100%;
-
-
-
-        max-height:420px;
-
-
-
-        object-fit:cover;
-
-
-
-        border-radius:18px;
-
-    }
-
-
-
-    .post-actions{
-
-
-
-        justify-content:space-between;
-
-
-
-        gap:10px;
-
-
-
-        flex-wrap:wrap;
-
-    }
-
-
-
-    .action-btn{
-
-
-
-        font-size:14px;
-
-    }
-
-
-
-    .comments-box{
-
-
-
-        padding:12px;
-
-    }
-
-
-
-    .comment-form{
-
-
-
-        flex-direction:column;
-
-
-
-        gap:10px;
-
-    }
-
-
-
-    .comment-input{
-
-
-
-        width:100%;
-
-
-
-        height:48px;
-
-    }
-
-
-
-    .comment-btn{
-
-
-
-        width:100%;
-
-
-
-        height:48px;
-
-    }
-
-
-
-    .back-btn{
-
-
-
-        width:100%;
-
-
-
-        justify-content:center;
-
+    .mobile-top-section{
+        display:block;
     }
 
 }
+
+
 
 
 @media (max-width:900px){
@@ -682,8 +467,6 @@
 }
 
 }
-
-/* ================= MOBILE HEADER ================= */
 
 /* ================= MOBILE HEADER ================= */
 
@@ -1302,6 +1085,14 @@
 
 @media (max-width:900px){
 
+.comments-box,
+.comment-form,
+.news-link{
+
+    display:none;
+
+}
+
 .feed{
 
     display:flex;
@@ -1532,10 +1323,4 @@
 
 }
 
-.comments-box,
-.comment-form,
-.news-link{
 
-    display:none;
-
-}
