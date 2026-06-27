@@ -141,60 +141,63 @@
 
     {% endif %}
 
-    <div class="post-footer">
+<div class="post-footer">
 
-        <div class="post-actions">
+    <div class="post-actions-left">
 
-            <button
-                class="action-btn"
-                onclick="likePost({{ post.get('id',0) }})">
+        <button
+            class="action-btn like-btn {% if post.get('liked') %}liked{% endif %}"
+            onclick="likePost({{ post.get('id',0) }})">
 
-                <i data-lucide="heart"></i>
+            <i
+                id="heart-{{ post.get('id',0) }}"
+                data-lucide="heart"></i>
 
-                <span id="likes-{{ post.get('id',0) }}">
-                    {{ post.get("likes",0) }}
-                </span>
+            <span id="likes-{{ post.get('id',0) }}">
+                {{ post.get("likes",0) }}
+            </span>
 
-            </button>
+        </button>
 
-            <a
-                href="/post/{{ post.get('id',0) }}"
-                class="action-btn">
+        <a
+            href="/post/{{ post.get('id',0) }}"
+            class="action-btn">
 
-                <i data-lucide="message-circle"></i>
+            <i data-lucide="message-circle"></i>
 
-                <span>
-                    {{ post.get("comments",[])|length }}
-                </span>
+            <span>
+                {{ post.get("comments",[])|length }}
+            </span>
 
-            </a>
+        </a>
 
-            <button
-                class="action-btn"
-                type="button">
+        <button
+            class="action-btn"
+            type="button">
 
-                <i data-lucide="repeat-2"></i>
+            <i data-lucide="repeat-2"></i>
 
-            </button>
+        </button>
 
-            <button
-                class="action-btn"
-                onclick="sharePost({{ post.get('id',0) }})">
+        <button
+            class="action-btn"
+            onclick="sharePost({{ post.get('id',0) }})">
 
-                <i data-lucide="send"></i>
+            <i data-lucide="send"></i>
 
-            </button>
-
-            <button
-                class="action-btn bookmark"
-                type="button">
-
-                <i data-lucide="bookmark"></i>
-
-            </button>
-
-        </div>
+        </button>
 
     </div>
 
+    <button
+        class="action-btn bookmark"
+        type="button">
+
+        <i data-lucide="bookmark"></i>
+
+    </button>
+
+
 </div>
+</div>
+

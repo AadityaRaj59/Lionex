@@ -302,9 +302,9 @@ a{
 
     flex:1;
 
-    height:100vh;
+    min-height:100vh;
 
-    overflow-y:auto;
+    overflow:visible;
 
     background:#f8f9fb;
 
@@ -853,27 +853,29 @@ a{
 
 .post-media-wrapper{
 
-    overflow:hidden;
+    width:100%;
 
-    border-radius:24px;
+    overflow:hidden;
 
     margin-top:18px;
 
-    background:#f4f4f4;
+    border-radius:24px;
+
+    background:transparent;
 
 }
 
 .post-image{
 
+    display:block;
+
     width:100%;
 
-    max-height:700px;
+    height:auto;
 
     object-fit:cover;
 
     border-radius:24px;
-
-    display:block;
 
 }
 
@@ -1636,5 +1638,74 @@ a{
     visibility:visible;
 }
 
+.post-footer{
 
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-top:16px;
+
+}
+
+.post-actions-left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:24px;
+
+}
+
+.action-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    border:none;
+
+    background:none;
+
+    cursor:pointer;
+
+    color:#666;
+
+    transition:.2s;
+
+}
+
+.action-btn svg{
+
+    width:21px;
+
+    height:21px;
+
+}
+
+
+.like-btn.liked{
+
+    color:#ff3040;
+
+}
+
+.like-btn.liked svg{
+
+    stroke:#ff3040;
+
+    fill:#ff3040;
+
+}
+
+.bookmark{
+
+    margin-left:auto;
+
+}
 

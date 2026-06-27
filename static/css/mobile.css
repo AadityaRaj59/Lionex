@@ -649,7 +649,8 @@
 
     left:18px;
     right:18px;
-    bottom:16px;
+
+    bottom:max(16px, env(safe-area-inset-bottom));
 
     height:74px;
 
@@ -679,13 +680,17 @@
 
     z-index:9999;
 
+    will-change:transform;
+
 }
 
 .mobile-nav-hidden{
 
-    transform:translateY(100px);
+    transform:translateY(calc(140px + env(safe-area-inset-bottom)));
 
-    opacity:.95;
+    opacity:0;
+
+    pointer-events:none;
 
 }
 
@@ -709,11 +714,14 @@
 
     transition:.25s;
 
+    -webkit-tap-highlight-color:transparent;
+
 }
 
 .mobile-nav-item svg{
 
     width:23px;
+
     height:23px;
 
 }
@@ -762,13 +770,15 @@
 
     cursor:pointer;
 
+    flex-shrink:0;
+
     box-shadow:
         0 10px 35px rgba(255,255,255,.12),
         0 16px 45px rgba(0,0,0,.45);
 
-    transition:.2s;
+    transition:transform .2s;
 
-    flex-shrink:0;
+    -webkit-tap-highlight-color:transparent;
 
 }
 
@@ -787,6 +797,7 @@
 }
 
 }
+
 /* Bottom Sheet */
 
 .create-sheet{
@@ -916,34 +927,6 @@
 
 }
 
-@media (max-width:900px){
-
-    html,
-    body{
-
-        height:auto;
-
-        overflow-y:auto;
-
-    }
-
-    .main{
-
-        overflow:visible;
-
-        min-height:auto;
-
-    }
-
-    .center-column{
-
-        height:auto;
-
-        overflow:visible;
-
-    }
-
-}
 
 /* ================= MOBILE DASHBOARD FIX ================= */
 
@@ -1088,149 +1071,113 @@
 .comments-box,
 .comment-form,
 .news-link{
-
     display:none;
-
 }
 
 .feed{
-
     display:flex;
-
     flex-direction:column;
-
     gap:0;
-
+    width:100%;
+    overflow-x:hidden;
 }
 
 .post-card{
-
     background:transparent !important;
-
     border:none !important;
-
     box-shadow:none !important;
-
     border-radius:0 !important;
-
     padding:18px 16px 22px !important;
-
     margin:0 !important;
-
     border-bottom:1px solid rgba(255,255,255,.08);
-
+    width:100%;
+    overflow:hidden;
 }
 
-
 .post-header{
-
     display:flex;
-
     align-items:flex-start;
-
     justify-content:space-between;
-
+    gap:12px;
     margin-bottom:10px;
-
 }
 
 .post-user{
-
     display:flex;
-
-    align-items:center;
-
+    align-items:flex-start;
     gap:12px;
-
     flex:1;
-
+    min-width:0;
 }
 
 .post-avatar{
-
     width:46px;
-
     height:46px;
-
     border-radius:50%;
-
     overflow:hidden;
-
     flex-shrink:0;
-
 }
 
 .post-avatar img{
-
     width:100%;
-
     height:100%;
-
     object-fit:cover;
-
+    display:block;
 }
 
 .post-meta{
-
     display:flex;
-
     flex-direction:column;
-
     justify-content:center;
-
     flex:1;
-
+    min-width:0;
 }
 
 .post-name-row{
-
     display:flex;
-
     align-items:center;
-
     gap:5px;
-
     flex-wrap:wrap;
-
 }
 
 .post-name{
-
     color:#fff;
-
     font-weight:700;
-
 }
 
 .post-handle,
-
 .post-time,
-
 .post-dot{
-
     color:#8d8d8d;
-
     font-size:13px;
-
 }
 
 .post-content{
-
     color:#fff;
-
     margin:10px 0 14px;
-
     font-size:16px;
-
     line-height:1.55;
+    word-break:break-word;
+}
 
+.post-media-wrapper{
+    width:100%;
+    overflow:hidden;
 }
 
 .post-media{
 
-    margin-top:14px;
+    width:100%;
 
-    margin-bottom:8px;
+    margin:14px 0 8px;
+
+    overflow:hidden;
+
+    border-radius:22px;
+
+    background:transparent;
+
+    position:relative;
 
 }
 
@@ -1238,89 +1185,211 @@
 
     width:100%;
 
+    max-width:100%;
+
     max-height:560px;
-
-    object-fit:cover;
-
-    border-radius:18px;
 
     display:block;
 
+    object-fit:cover;
+
+    border-radius:22px;
+
+    background:transparent;
+
 }
 
+.post-footer{
+    width:100%;
+}
 
 .post-actions{
-
+    background:transparent !important;
+    border:none;
+    outline:none;
+    box-shadow:none;
+    -webkit-tap-highlight-color:transparent;
     display:flex;
-
-    justify-content:space-between;
-
     align-items:center;
-
+    justify-content:space-between;
+    width:100%;
     margin-top:12px;
-
-    padding:8px 2px 0;
-
+    padding-top:8px;
 }
 
 .action-btn{
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    gap:6px;
-
     flex:1;
-
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
     background:none;
-
     border:none;
-
     color:#bdbdbd;
-
     padding:8px 0;
-
 }
 
 .action-btn svg{
-
     width:20px;
-
     height:20px;
-
 }
 
-.post-menu{
+.action-btn:focus-visible{
 
-    background:none;
+    background:transparent !important;
 
-    border:none;
-
-    color:#8d8d8d;
-
-    padding:0;
-
-}
-
-.post-menu svg{
-
-    width:20px;
-
-    height:20px;
-
-}
-
-}
-
-.post-card:hover{
-
-    transform:none !important;
+    outline:none !important;
 
     box-shadow:none !important;
 
 }
 
+.post-menu{
+    flex-shrink:0;
+    background:none;
+    border:none;
+    color:#8d8d8d;
+    padding:0;
+}
 
+.post-menu svg{
+    width:20px;
+    height:20px;
+}
+
+.post-card:hover{
+    transform:none !important;
+    box-shadow:none !important;
+}
+
+}
+
+html,
+body{
+    overflow-x:hidden;
+    max-width:100%;
+}
+
+.main,
+.center-column,
+.feed{
+    width:100%;
+    overflow-x:hidden;
+}
+
+.post-card{
+    width:100%;
+    max-width:100%;
+    overflow:hidden;
+}
+
+.post-media-wrapper{
+    width:100%;
+    overflow:hidden;
+}
+
+.post-image{
+    width:100%;
+    max-width:100%;
+    display:block;
+}
+
+/* Remove tap highlight */
+
+.action-btn,
+.post-menu,
+.carousel-btn,
+.mobile-nav a,
+.mobile-nav button{
+
+    -webkit-tap-highlight-color: transparent;
+
+    outline: none;
+
+    user-select: none;
+
+}
+
+.action-btn:focus,
+.action-btn:active,
+.action-btn:focus-visible,
+
+.post-menu:focus,
+.post-menu:active,
+.post-menu:focus-visible,
+
+.carousel-btn:focus,
+.carousel-btn:active,
+.carousel-btn:focus-visible{
+
+    outline: none;
+
+    box-shadow: none;
+
+    background: transparent;
+
+}
+
+button{
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    background:none;
+
+    border:none;
+
+    outline:none;
+
+    -webkit-tap-highlight-color:transparent;
+
+}
+
+@media (max-width:900px){
+
+.post-actions .action-btn{
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    outline:none !important;
+
+    color:#bdbdbd;
+
+    -webkit-tap-highlight-color:transparent;
+
+}
+
+.post-actions .action-btn:hover,
+.post-actions .action-btn:active,
+.post-actions .action-btn:focus,
+.post-actions .action-btn:focus-visible{
+
+    background:transparent !important;
+    box-shadow:none !important;
+    outline:none !important;
+
+}
+
+.post-actions .action-btn svg{
+
+    pointer-events:none;
+
+}
+
+}
+
+@media (hover:none){
+
+    .action-btn:hover{
+
+        background:transparent !important;
+        color:inherit !important;
+
+    }
+
+}

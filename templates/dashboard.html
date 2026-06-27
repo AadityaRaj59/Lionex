@@ -130,24 +130,60 @@ function likePost(postId){
 
     })
 
-    .then(res=>res.json())
+    .then(res => res.json())
 
-    .then(data=>{
+    .then(data => {
 
-        const likes=document.getElementById(
-            "likes-"+postId
+        const likes =
+        document.getElementById(
+            "likes-" + postId
         );
 
         if(likes){
 
-            likes.innerText=data.likes;
+            likes.innerText =
+            data.likes;
 
         }
+
+        const heart =
+        document.getElementById(
+            "heart-" + postId
+        );
+
+        const likeBtn =
+        heart?.closest(".like-btn");
+
+        if(heart && likeBtn){
+
+            if(data.liked){
+
+                likeBtn.classList.add(
+                    "liked"
+                );
+
+            }else{
+
+                likeBtn.classList.remove(
+                    "liked"
+                );
+
+            }
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error(
+            "Like Error:",
+            error
+        );
 
     });
 
 }
-
 function sharePost(postId){
 
     const url=
@@ -280,60 +316,42 @@ function prevImage(postId){
 
 }
 
-document.addEventListener(
-    "DOMContentLoaded",
-    ()=>{
+document.addEventListener("DOMContentLoaded", () => {
 
-        lucide.createIcons();
+    lucide.createIcons();
 
-        const mobileNav=
-        document.querySelector(
-            ".mobile-nav"
-        );
+    const mobileNav = document.querySelector(".mobile-nav");
+    const scrollContainer = document.querySelector(".center-column");
 
-        const scrollContainer=
-        document.querySelector(
-            ".center-column"
-        );
+    if (!mobileNav || !scrollContainer) return;
 
-        if(scrollContainer && mobileNav){
+    let lastScroll = 0;
 
-            let lastScroll=0;
+    const handleScroll = () => {
 
-            scrollContainer.addEventListener(
-                "scroll",
-                ()=>{
+        const current = scrollContainer.scrollTop;
 
-                    const current=
-                    scrollContainer.scrollTop;
+        if (current > lastScroll && current > 50) {
 
-                    if(
-                        current>lastScroll &&
-                        current>80
-                    ){
+            mobileNav.classList.add("mobile-nav-hidden");
 
-                        mobileNav.classList.add(
-                            "mobile-nav-hidden"
-                        );
+        } else {
 
-                    }else{
-
-                        mobileNav.classList.remove(
-                            "mobile-nav-hidden"
-                        );
-
-                    }
-
-                    lastScroll=current;
-
-                }
-            );
+            mobileNav.classList.remove("mobile-nav-hidden");
 
         }
 
-    }
-);
+        lastScroll = current;
 
+    };
+
+    scrollContainer.addEventListener("scroll", handleScroll, {
+        passive: true
+    });
+
+    handleScroll();
+
+});
 </script>
 
 </body>
