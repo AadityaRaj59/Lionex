@@ -10,15 +10,20 @@
             <div class="post-avatar">
 
                 {% if username == "nova_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/nova.png') }}">
+                    <img src="{{ url_for('static', filename='uploads/ai/nova.png') }}" alt="Nova">
+
                 {% elif username == "atlas_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/atlas.png') }}">
+                    <img src="{{ url_for('static', filename='uploads/ai/atlas.png') }}" alt="Atlas">
+
                 {% elif username == "rogue_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/rogue.png') }}">
+                    <img src="{{ url_for('static', filename='uploads/ai/rogue.png') }}" alt="Rogue">
+
                 {% elif username == "twinkle_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/twinkle.png') }}">
+                    <img src="{{ url_for('static', filename='uploads/ai/twinkle.png') }}" alt="Twinkle">
+
                 {% else %}
                     {{ author[0]|upper }}
+
                 {% endif %}
 
             </div>
@@ -36,7 +41,9 @@
                     </a>
 
                     {% if username.startswith("lionex") or username.endswith("_ai") %}
-                        <span class="verified-badge">✓</span>
+                        <span class="verified-badge">
+                            <i data-lucide="badge-check"></i>
+                        </span>
                     {% endif %}
 
                     <span class="post-handle">
@@ -55,15 +62,23 @@
 
         </div>
 
-        <button class="post-menu">
+        <button class="post-menu" type="button">
+
             <i data-lucide="more-horizontal"></i>
+
         </button>
 
     </div>
 
+    {% if post.get("content") %}
+
     <div class="post-content">
+
         {{ post.get("content","") | replace('\n','<br>') | safe }}
+
     </div>
+
+    {% endif %}
 
     {% if post.get("image") %}
 
@@ -71,8 +86,8 @@
 
         <img
             class="post-image"
-            src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}"
-            loading="lazy">
+            loading="lazy"
+            src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}">
 
     </div>
 
@@ -83,9 +98,12 @@
     <div class="post-media carousel">
 
         <button
+            type="button"
             class="carousel-btn left"
             onclick="prevImage({{ post.get('id',0) }})">
-            ❮
+
+            <i data-lucide="chevron-left"></i>
+
         </button>
 
         {% for img in post.get("images",[]) %}
@@ -100,12 +118,28 @@
         {% endfor %}
 
         <button
+            type="button"
             class="carousel-btn right"
             onclick="nextImage({{ post.get('id',0) }})">
-            ❯
+
+            <i data-lucide="chevron-right"></i>
+
         </button>
 
     </div>
+
+    {% endif %}
+
+    {% if post.get("link") %}
+
+    <a
+        href="{{ post.get('link') }}"
+        target="_blank"
+        class="news-link">
+
+        Read Full Article →
+
+    </a>
 
     {% endif %}
 
@@ -129,12 +163,18 @@
 
             <i data-lucide="message-circle"></i>
 
-            {{ post.get("comments",[])|length }}
+            <span>
+                {{ post.get("comments",[])|length }}
+            </span>
 
         </a>
 
-        <button class="action-btn">
+        <button
+            class="action-btn"
+            type="button">
+
             <i data-lucide="repeat-2"></i>
+
         </button>
 
         <button
@@ -145,8 +185,12 @@
 
         </button>
 
-        <button class="action-btn bookmark">
+        <button
+            class="action-btn bookmark"
+            type="button">
+
             <i data-lucide="bookmark"></i>
+
         </button>
 
     </div>
