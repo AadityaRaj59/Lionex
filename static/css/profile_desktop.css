@@ -1,44 +1,44 @@
 /*==================================================
                 LIONEX PROFILE
+                DESKTOP
                 PHASE 1
         FOUNDATION + LAYOUT
 ==================================================*/
 
 
 /*==========================
-        VARIABLES
+        ROOT VARIABLES
 ==========================*/
 
 :root{
 
-    --bg:#050506;
+    --bg:#050505;
 
-    --surface:#0b0b0d;
+    --surface:#0c0c0e;
 
     --surface-2:#121214;
 
-    --surface-3:#18181b;
+    --surface-hover:#18181b;
 
-    --border:rgba(255,255,255,.08);
-
-    --primary:#8B5CF6;
-
-    --primary-light:#A78BFA;
+    --border:rgba(255,255,255,.07);
 
     --text:#ffffff;
 
-    --text-2:#d1d5db;
+    --text-secondary:#b8b8be;
 
-    --text-3:#8d93a5;
+    --text-muted:#787882;
 
-    --radius:24px;
+    --radius-xl:26px;
 
-    --radius-small:16px;
+    --radius-lg:20px;
+
+    --radius-md:16px;
+
+    --radius-sm:12px;
+
+    --shadow:0 20px 60px rgba(0,0,0,.45);
 
     --transition:.25s ease;
-
-    --shadow:
-    0 20px 60px rgba(0,0,0,.45);
 
 }
 
@@ -75,11 +75,11 @@ body{
 
 }
 
-a{
+img{
 
-    text-decoration:none;
+    display:block;
 
-    color:inherit;
+    max-width:100%;
 
 }
 
@@ -87,21 +87,19 @@ button{
 
     border:none;
 
-    outline:none;
-
-    cursor:pointer;
-
     background:none;
 
     font-family:inherit;
 
+    cursor:pointer;
+
 }
 
-img{
+a{
 
-    display:block;
+    text-decoration:none;
 
-    width:100%;
+    color:inherit;
 
 }
 
@@ -112,66 +110,69 @@ ul{
 }
 
 
+
 /*==========================
         SCROLLBAR
 ==========================*/
 
 ::-webkit-scrollbar{
 
-    width:10px;
+    width:8px;
 
 }
 
 ::-webkit-scrollbar-track{
 
-    background:#070707;
+    background:#0d0d10;
 
 }
 
 ::-webkit-scrollbar-thumb{
 
-    background:#252525;
+    background:#2b2f39;
 
-    border-radius:30px;
+    border-radius:999px;
 
 }
 
 ::-webkit-scrollbar-thumb:hover{
 
-    background:#333;
+    background:#444b5a;
 
 }
 
 
+
 /*==========================
-        PAGE
+        PAGE LAYOUT
 ==========================*/
 
 .profile-layout{
 
     width:100%;
 
-    max-width:1850px;
+    max-width:1680px;
 
-    margin:auto;
+    margin:0 auto;
 
-    padding:26px;
+    padding:22px;
 
     display:grid;
 
     grid-template-columns:
 
-    250px
+    240px
 
     minmax(0,1fr)
 
-    340px;
+    330px;
 
-    gap:30px;
+    gap:22px;
 
     align-items:start;
 
 }
+
 
 
 /*==========================
@@ -182,21 +183,17 @@ ul{
 
     position:sticky;
 
-    top:24px;
+    top:22px;
 
-    height:calc(100vh - 48px);
+    height:calc(100vh - 44px);
 
-    background:var(--surface);
+    background:#090909;
 
     border:1px solid var(--border);
 
-    border-radius:28px;
+    border-radius:26px;
 
-    padding:30px;
-
-    display:flex;
-
-    flex-direction:column;
+    padding:26px;
 
 }
 
@@ -212,7 +209,7 @@ ul{
 
     font-weight:800;
 
-    letter-spacing:5px;
+    letter-spacing:4px;
 
 }
 
@@ -224,25 +221,25 @@ ul{
 
     gap:10px;
 
+    flex:1;
+
 }
 
 .sidebar-menu a{
-
-    height:56px;
 
     display:flex;
 
     align-items:center;
 
-    padding:0 20px;
+    height:58px;
 
-    border-radius:16px;
+    padding:0 22px;
 
-    font-size:15px;
+    border-radius:18px;
+
+    color:var(--text-secondary);
 
     font-weight:600;
-
-    color:var(--text-2);
 
     transition:var(--transition);
 
@@ -250,9 +247,9 @@ ul{
 
 .sidebar-menu a:hover{
 
-    background:var(--surface-2);
+    background:var(--surface-hover);
 
-    color:white;
+    color:#fff;
 
 }
 
@@ -272,15 +269,10 @@ ul{
 
 }
 
-.sidebar-menu a:last-child{
-
-    margin-top:auto;
-
-}
 
 
 /*==========================
-        MAIN
+        CENTER
 ==========================*/
 
 .profile-main{
@@ -289,15 +281,16 @@ ul{
 
     flex-direction:column;
 
-    gap:26px;
+    gap:28px;
 
     min-width:0;
 
 }
 
 
+
 /*==========================
-        RIGHT PANEL
+        RIGHT SIDEBAR
 ==========================*/
 
 .profile-right-sidebar{
@@ -310,13 +303,14 @@ ul{
 
     flex-direction:column;
 
-    gap:24px;
+    gap:22px;
 
 }
 
 
+
 /*==========================
-        CARDS
+        GLOBAL CARDS
 ==========================*/
 
 .profile-hero,
@@ -333,128 +327,93 @@ ul{
 
     border:1px solid var(--border);
 
-    border-radius:26px;
+    border-radius:30px;
 
     box-shadow:var(--shadow);
 
 }
 
 
+
 /*==========================
-        SECTION SPACING
+        DEFAULT SPACING
 ==========================*/
 
 .profile-collections{
 
-    padding:22px;
+    padding:26px;
 
 }
 
 .profile-tabs{
 
-    padding:12px 18px;
+    padding:14px 20px;
 
 }
 
-.profile-feed{
-
-    padding:20px;
-
-}
-
-.sidebar-card{
+.profile-posts{
 
     padding:22px;
 
 }
 
+.sidebar-card{
 
-/*==========================
-        UTILITIES
-==========================*/
-
-.section-header{
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:space-between;
-
-    margin-bottom:22px;
+    padding:24px;
 
 }
 
-.section-header h2{
-
-    font-size:20px;
-
-    font-weight:700;
-
-}
-
-.section-action{
-
-    color:var(--primary-light);
-
-    font-size:14px;
-
-    font-weight:600;
-
-}
-
-.section-action:hover{
-
-    color:white;
-
-}
 
 
 /*==========================
-        RESPONSIVE BASE
+        RESPONSIVE
 ==========================*/
 
-@media(max-width:1500px){
+@media(max-width:1550px){
 
-    .profile-layout{
+.profile-layout{
 
-        grid-template-columns:
+grid-template-columns:
 
-        220px
+240px
 
-        minmax(0,1fr)
+minmax(0,1fr)
 
-        300px;
+310px;
 
-    }
+}
 
 }
 
 @media(max-width:1280px){
 
-    .profile-layout{
+.profile-layout{
 
-        grid-template-columns:
+grid-template-columns:
 
-        220px
+240px
 
-        minmax(0,1fr);
+minmax(0,1fr);
 
-    }
+}
 
-    .profile-right-sidebar{
+.profile-right-sidebar{
 
-        display:none;
+display:none;
 
-    }
+}
 
 }
 
 /*==================================================
                 PHASE 2
-            HERO SECTION
+                HERO
 ==================================================*/
 
+
+/*==========================
+        HERO CARD
+==========================*/
 
 .profile-hero{
 
@@ -462,7 +421,10 @@ ul{
 
     padding:0;
 
+    position:relative;
+
 }
+
 
 
 /*==========================
@@ -475,13 +437,11 @@ ul{
 
     width:100%;
 
-    height:290px;
+    height:250px;
 
     overflow:hidden;
 
     border-radius:26px 26px 0 0;
-
-    background:#111;
 
 }
 
@@ -493,6 +453,14 @@ ul{
 
     object-fit:cover;
 
+    transition:.5s ease;
+
+}
+
+.profile-hero:hover .profile-cover img{
+
+    transform:scale(1.04);
+
 }
 
 .cover-placeholder{
@@ -502,10 +470,15 @@ ul{
     height:100%;
 
     background:
+
     linear-gradient(
+
         135deg,
-        #141414,
-        #090909
+
+        #181818,
+
+        #0d0d0d
+
     );
 
 }
@@ -524,16 +497,15 @@ ul{
 
         rgba(0,0,0,.05),
 
-        rgba(0,0,0,.15),
+        rgba(0,0,0,.12),
 
-        rgba(0,0,0,.65),
+        rgba(0,0,0,.45),
 
-        rgba(0,0,0,.9)
+        rgba(0,0,0,.92)
 
     );
 
 }
-
 
 /*==========================
         HERO CONTENT
@@ -541,17 +513,21 @@ ul{
 
 .profile-hero-content{
 
+    display:grid;
+
+    grid-template-columns:170px 1fr;
+
+    gap:34px;
+
+    align-items:end;
+
+    margin-top:-72px;
+
+    padding:0 36px 36px;
+
     position:relative;
 
-    display:flex;
-
-    gap:28px;
-
-    padding:0 35px 35px;
-
-    margin-top:-78px;
-
-    z-index:5;
+    z-index:2;
 
 }
 
@@ -570,21 +546,17 @@ ul{
 
 .profile-avatar{
 
-    width:170px;
+    width:145px;
 
-    height:170px;
+    height:145px;
 
     border-radius:50%;
 
+    border:4px solid #fff;
+
     object-fit:cover;
 
-    border:5px solid var(--surface);
-
     background:#111;
-
-    box-shadow:
-
-    0 12px 35px rgba(0,0,0,.45);
 
 }
 
@@ -596,9 +568,9 @@ ul{
 
     justify-content:center;
 
-    font-size:56px;
+    font-size:64px;
 
-    font-weight:700;
+    font-weight:800;
 
 }
 
@@ -606,25 +578,27 @@ ul{
 
     position:absolute;
 
-    bottom:10px;
+    right:8px;
 
-    right:10px;
+    bottom:8px;
 
-    width:42px;
+    width:46px;
 
-    height:42px;
+    height:46px;
 
     border-radius:50%;
-
-    background:rgba(15,15,15,.95);
-
-    border:1px solid var(--border);
 
     display:flex;
 
     align-items:center;
 
     justify-content:center;
+
+    background:#fff;
+
+    color:#111;
+
+    font-size:18px;
 
     transition:.25s;
 
@@ -634,13 +608,12 @@ ul{
 
     transform:scale(1.08);
 
-    background:var(--primary);
-
 }
 
 
+
 /*==========================
-        PROFILE CONTENT
+        PROFILE INFO
 ==========================*/
 
 .profile-content{
@@ -653,14 +626,9 @@ ul{
 
     gap:18px;
 
-    padding-top:85px;
+    padding-bottom:6px;
 
 }
-
-
-/*==========================
-        HEADER
-==========================*/
 
 .profile-header{
 
@@ -670,53 +638,48 @@ ul{
 
     align-items:flex-start;
 
-    gap:20px;
+    gap:30px;
+
+}
+
+.profile-heading{
+
+    display:flex;
+
+    flex-direction:column;
 
 }
 
 .profile-heading h1{
 
-    font-size:48px;
+    font-size:58px;
 
     font-weight:800;
 
-    display:flex;
-
-    align-items:center;
-
-    gap:12px;
-
     line-height:1;
+
+    letter-spacing:-2px;
 
 }
 
 .profile-username{
 
-    margin-top:10px;
+    margin-top:12px;
 
-    color:var(--text-3);
+    color:var(--text-muted);
 
-    font-size:17px;
-
-}
-
-.verified-badge{
-
-    padding:7px 14px;
-
-    border-radius:999px;
-
-    background:rgba(139,92,246,.15);
-
-    border:1px solid rgba(139,92,246,.35);
-
-    color:var(--primary-light);
-
-    font-size:13px;
-
-    font-weight:700;
+    font-size:18px;
 
 }
+
+
+
+/*==========================
+        VERIFIED
+==========================*/
+
+
+
 
 
 /*==========================
@@ -727,13 +690,14 @@ ul{
 
     max-width:760px;
 
-    color:var(--text-2);
-
-    line-height:1.8;
+    color:var(--text-secondary);
 
     font-size:16px;
 
+    line-height:1.8;
+
 }
+
 
 
 /*==========================
@@ -744,13 +708,11 @@ ul{
 
     display:flex;
 
-    align-items:center;
-
     flex-wrap:wrap;
 
-    gap:22px;
+    gap:24px;
 
-    color:var(--text-3);
+    color:var(--text-muted);
 
     font-size:14px;
 
@@ -758,7 +720,7 @@ ul{
 
 .profile-meta a{
 
-    color:var(--primary-light);
+    color:#ffffff;
 
 }
 
@@ -767,6 +729,7 @@ ul{
     color:white;
 
 }
+
 
 
 /*==========================
@@ -783,15 +746,17 @@ ul{
 
 .primary-button{
 
-    height:48px;
+    height:50px;
 
-    padding:0 26px;
+    padding:0 28px;
 
-    border-radius:14px;
+    border-radius:16px;
 
     background:white;
 
     color:#111;
+
+    font-size:15px;
 
     font-weight:700;
 
@@ -807,11 +772,11 @@ ul{
 
 .secondary-button{
 
-    height:48px;
+    height:50px;
 
-    padding:0 24px;
+    padding:0 28px;
 
-    border-radius:14px;
+    border-radius:16px;
 
     border:1px solid var(--border);
 
@@ -819,13 +784,189 @@ ul{
 
     color:white;
 
+    font-size:15px;
+
+    font-weight:700;
+
     transition:.25s;
 
 }
 
 .secondary-button:hover{
 
-    background:var(--surface-2);
+    background:var(--surface-hover);
+
+}
+
+
+
+/*==========================
+        HERO RESPONSIVE
+==========================*/
+
+@media(max-width:1500px){
+
+.profile-cover{
+
+height:300px;
+
+}
+
+.profile-avatar{
+
+width:160px;
+
+height:160px;
+
+}
+
+.profile-heading h1{
+
+font-size:42px;
+
+}
+
+}
+
+@media(max-width:1280px){
+
+.profile-hero-body{
+
+    display:flex;
+
+    align-items:flex-end;
+
+    gap:32px;
+
+    margin-top:-78px;
+
+    padding:0 36px 28px;
+
+    position:relative;
+
+    z-index:5;
+
+}
+
+.profile-header{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+}
+
+.profile-content{
+
+width:100%;
+
+}
+
+}
+
+/*==================================================
+                PHASE 3
+            PROFILE STATS
+==================================================*/
+
+
+.profile-stats{
+
+    margin-top:20px;
+
+    display:grid;
+
+    grid-template-columns:repeat(5,1fr);
+
+    gap:0;
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    background:#090909;
+
+}
+
+
+
+/*==========================
+        STAT CARD
+==========================*/
+
+.stat-box{
+
+    background:transparent;
+
+    padding:28px 10px;
+
+    text-align:center;
+
+    border-right:1px solid var(--border);
+
+    transition:.2s;
+
+}
+
+.stat-box:last-child{
+
+    border-right:none;
+
+}
+
+.stat-box:hover{
+
+    background:#111;
+
+    transform:none;
+
+}
+
+/*==========================
+        NUMBER
+==========================*/
+
+.stat-box h2{
+
+    font-size:36px;
+
+    font-weight:800;
+
+    letter-spacing:-1px;
+
+    margin-bottom:10px;
+
+    color:white;
+
+    transition:.25s;
+
+}
+
+.stat-box:hover h2{
+
+    transform:scale(1.05);
+
+}
+
+
+
+/*==========================
+        LABEL
+==========================*/
+
+.stat-box p{
+
+    color:var(--text-muted);
+
+    font-size:13px;
+
+    font-weight:600;
+
+    letter-spacing:1px;
+
+    text-transform:uppercase;
 
 }
 
@@ -836,176 +977,92 @@ ul{
 
 @media(max-width:1500px){
 
-    .profile-cover{
+.profile-stats{
 
-        height:260px;
+grid-template-columns:
 
-    }
-
-    .profile-avatar{
-
-        width:150px;
-
-        height:150px;
-
-    }
-
-    .profile-heading h1{
-
-        font-size:40px;
-
-    }
+repeat(2,1fr);
 
 }
 
-@media(max-width:1280px){
-
-    .profile-hero-content{
-
-        flex-direction:column;
-
-        margin-top:-65px;
-
-    }
-
-    .profile-content{
-
-        padding-top:0;
-
-    }
-
-    .profile-header{
-
-        flex-direction:column;
-
-        align-items:flex-start;
-
-    }
-
 }
 
-/*==================================================
-                PHASE 3
-            PROFILE STATS
-==================================================*/
+@media(max-width:900px){
 
 .profile-stats{
 
-    margin-top:12px;
-
-    display:grid;
-
-    grid-template-columns:repeat(4,1fr);
-
-    gap:18px;
-
-    width:100%;
+grid-template-columns:1fr;
 
 }
 
 .stat-box{
 
-    position:relative;
-
-    background:var(--surface-2);
-
-    border:1px solid var(--border);
-
-    border-radius:22px;
-
-    padding:26px 18px;
-
-    overflow:hidden;
-
-    transition:var(--transition);
-
-}
-
-.stat-box::before{
-
-    content:"";
-
-    position:absolute;
-
-    left:0;
-
-    top:0;
-
-    width:100%;
-
-    height:3px;
-
-    background:linear-gradient(
-
-        90deg,
-
-        var(--primary),
-
-        var(--primary-light)
-
-    );
-
-    opacity:0;
-
-    transition:var(--transition);
-
-}
-
-.stat-box:hover{
-
-    transform:translateY(-6px);
-
-    border-color:rgba(139,92,246,.30);
-
-    background:#16191f;
-
-}
-
-.stat-box:hover::before{
-
-    opacity:1;
+padding:24px;
 
 }
 
 .stat-box h2{
 
+font-size:32px;
+
+}
+
+}
 
 /*==================================================
                 PHASE 4
         COLLECTIONS SECTION
 ==================================================*/
 
+
 .profile-collections{
 
-    display:flex;
-
-    flex-direction:column;
-
-    gap:24px;
+    padding:28px;
 
 }
+
+
+/*==========================
+        HEADER
+==========================*/
 
 .section-header{
 
     display:flex;
 
+    justify-content:space-between;
+
     align-items:center;
 
-    justify-content:space-between;
+    margin-bottom:26px;
 
 }
 
 .section-header h2{
 
-    font-size:24px;
+    font-size:28px;
 
     font-weight:800;
 
-    color:var(--text);
+    letter-spacing:-1px;
+
+}
+
+.section-subtitle{
+
+    margin-top:6px;
+
+    color:var(--text-muted);
+
+    font-size:14px;
 
 }
 
 .section-action{
+
+    height:46px;
+
+    padding:0 22px;
 
     display:flex;
 
@@ -1013,40 +1070,31 @@ ul{
 
     justify-content:center;
 
-    padding:10px 18px;
+    border-radius:14px;
 
-    border-radius:12px;
+    background:#fff;
 
-    background:var(--surface-2);
+    color:#000;
 
-    border:1px solid var(--border);
+    font-weight:700;
 
-    color:var(--text-2);
-
-    font-size:14px;
-
-    font-weight:600;
-
-    transition:var(--transition);
+    transition:.25s;
 
 }
 
 .section-action:hover{
 
-    background:var(--primary);
-
-    color:white;
-
-    border-color:transparent;
+    transform:translateY(-2px);
 
 }
 
 
+
 /*==========================
-        ROW
+        COLLECTION ROW
 ==========================*/
 
-.collections-row{
+.collections-slider{
 
     display:flex;
 
@@ -1056,26 +1104,37 @@ ul{
 
     padding-bottom:10px;
 
-    scrollbar-width:none;
+    scroll-behavior:smooth;
 
 }
 
-.collections-row::-webkit-scrollbar{
+.collections-slider::-webkit-scrollbar{
 
-    display:none;
+    height:6px;
 
 }
+
+.collections-slider::-webkit-scrollbar-thumb{
+
+    background:#2d2d2d;
+
+    border-radius:20px;
+
+}
+
 
 
 /*==========================
-      COLLECTION CARD
+        CARD
 ==========================*/
 
 .collection-card{
 
-    min-width:240px;
+    min-width:250px;
 
-    background:var(--surface-2);
+    max-width:250px;
+
+    background:#111;
 
     border:1px solid var(--border);
 
@@ -1083,9 +1142,7 @@ ul{
 
     overflow:hidden;
 
-    transition:var(--transition);
-
-    cursor:pointer;
+    transition:.25s;
 
     flex-shrink:0;
 
@@ -1095,73 +1152,55 @@ ul{
 
     transform:translateY(-8px);
 
-    border-color:rgba(139,92,246,.35);
-
-    box-shadow:
-
-    0 20px 45px rgba(0,0,0,.35);
+    border-color:rgba(255,255,255,.14);
 
 }
 
 
+
 /*==========================
-      COVER
+        COVER
 ==========================*/
 
 .collection-cover{
 
     width:100%;
 
-    height:160px;
-
-    background:
-
-    linear-gradient(
-
-        135deg,
-
-        #24262d,
-
-        #121317
-
-    );
-
-    position:relative;
+    height:170px;
 
     overflow:hidden;
 
-}
-
-.collection-cover::before{
-
-    content:"";
-
-    position:absolute;
-
-    inset:0;
-
-    background:
-
-    radial-gradient(
-
-        circle at top right,
-
-        rgba(255,255,255,.08),
-
-        transparent 60%
-
-    );
+    background:#191919;
 
 }
+
+.collection-cover img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+    transition:.35s;
+
+}
+
+.collection-card:hover .collection-cover img{
+
+    transform:scale(1.08);
+
+}
+
 
 
 /*==========================
-      INFO
+        INFO
 ==========================*/
 
 .collection-info{
 
-    padding:20px;
+    padding:18px;
 
 }
 
@@ -1171,21 +1210,22 @@ ul{
 
     font-weight:700;
 
-    margin-bottom:8px;
+    margin-bottom:6px;
 
 }
 
 .collection-info span{
 
-    color:var(--text-3);
+    color:var(--text-muted);
 
-    font-size:14px;
+    font-size:13px;
 
 }
 
 
+
 /*==========================
-      ADD COLLECTION
+        CREATE CARD
 ==========================*/
 
 .add-collection{
@@ -1200,29 +1240,31 @@ ul{
 
     text-align:center;
 
-    min-height:245px;
+    padding:24px;
 
-    border:2px dashed var(--border);
+    background:
 
-    background:transparent;
+    linear-gradient(
 
-}
+        180deg,
 
-.add-collection:hover{
+        #121212,
 
-    background:rgba(139,92,246,.06);
+        #0c0c0c
+
+    );
 
 }
 
 .collection-icon{
 
-    width:72px;
+    width:74px;
 
-    height:72px;
+    height:74px;
 
     border-radius:50%;
 
-    background:var(--surface-3);
+    border:2px dashed rgba(255,255,255,.18);
 
     display:flex;
 
@@ -1232,21 +1274,7 @@ ul{
 
     font-size:34px;
 
-    font-weight:300;
-
     margin-bottom:18px;
-
-    transition:var(--transition);
-
-}
-
-.add-collection:hover .collection-icon{
-
-    background:var(--primary);
-
-    color:white;
-
-    transform:rotate(90deg);
 
 }
 
@@ -1254,195 +1282,460 @@ ul{
 
     font-size:18px;
 
-    margin-bottom:10px;
+    margin-bottom:8px;
 
 }
 
 .add-collection p{
 
-    color:var(--text-3);
-
-    font-size:14px;
+    color:var(--text-muted);
 
     line-height:1.6;
 
-    width:80%;
+    font-size:14px;
 
 }
+
 
 
 /*==========================
-      IMAGE HOVER
+        RESPONSIVE
 ==========================*/
 
-.collection-card:hover .collection-cover{
+@media(max-width:1280px){
 
-    transform:scale(1.03);
+.collection-card{
 
-    transition:.4s ease;
+min-width:220px;
+
+max-width:220px;
+
+}
+
+.collection-cover{
+
+height:150px;
 
 }
 
-.collection-card:hover .collection-info h3{
-
-    color:var(--primary-light);
-
 }
+
+/*==================================================
+                PHASE 5
+        TABS + POSTS GRID
+==================================================*/
 
 
 /*==========================
-      RESPONSIVE
+        PROFILE TABS
 ==========================*/
 
-@media(max-width:1200px){
+.profile-tabs{
 
-    .collection-card{
+    display:flex;
 
-        min-width:220px;
+    align-items:center;
 
-    }
+    gap:10px;
 
-}
+    padding:10px;
 
-@media(max-width:768px){
+    background:#0d0d0f;
 
-    .collection-card{
+    border:1px solid var(--border);
 
-        min-width:190px;
+    border-radius:20px;
 
-    }
+    margin-top:6px;
 
-    .collection-cover{
-
-        height:130px;
-
-    }
-
-}
-    font-size:34px;
-
-    font-weight:800;
-
-    color:white;
-
-    margin-bottom:10px;
-
-    letter-spacing:-1px;
+    overflow-x:auto;
 
 }
 
-.stat-box p{
+.profile-tabs::-webkit-scrollbar{
+
+    display:none;
+
+}
+
+.tab{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    min-width:120px;
+
+    height:48px;
+
+    padding:0 24px;
+
+    border-radius:14px;
+
+    color:var(--text-muted);
+
+    font-size:15px;
+
+    font-weight:600;
+
+    transition:.25s;
+
+    white-space:nowrap;
+
+}
+
+.tab:hover{
+
+    background:#17171a;
+
+    color:#fff;
+
+}
+
+.tab.active{
+
+    background:#fff;
+
+    color:#000;
+
+}
+
+
+
+/*==========================
+        POSTS SECTION
+==========================*/
+
+.profile-posts{
+
+    background:#0d0d0f;
+
+    border:1px solid var(--border);
+
+    border-radius:26px;
+
+    padding:28px;
+
+}
+
+
+
+/*==========================
+        GRID
+==========================*/
+
+.posts-grid{
+
+    display:grid;
+
+    grid-template-columns:
+
+    repeat(auto-fill,minmax(290px,1fr));
+
+    gap:22px;
+
+}
+
+
+
+/*==========================
+        POST CARD
+==========================*/
+
+.grid-post{
+
+    background:#111;
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    overflow:hidden;
+
+    transition:.28s;
+
+    cursor:pointer;
+
+}
+
+.grid-post:hover{
+
+    transform:translateY(-8px);
+
+    border-color:rgba(255,255,255,.16);
+
+}
+
+
+
+/*==========================
+        IMAGE
+==========================*/
+
+.grid-image{
+
+    position:relative;
+
+    width:100%;
+
+    aspect-ratio:1/1;
+
+    overflow:hidden;
+
+    background:#181818;
+
+}
+
+.grid-image img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+    transition:.35s;
+
+}
+
+.grid-post:hover img{
+
+    transform:scale(1.08);
+
+}
+
+
+
+/*==========================
+        IMAGE BADGE
+==========================*/
+
+.post-badge{
+
+    position:absolute;
+
+    top:14px;
+
+    right:14px;
+
+    min-width:36px;
+
+    height:36px;
+
+    padding:0 10px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:30px;
+
+    background:rgba(0,0,0,.65);
+
+    color:#fff;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    backdrop-filter:blur(12px);
+
+}
+
+
+
+/*==========================
+        CONTENT
+==========================*/
+
+.grid-content{
+
+    padding:18px 18px 12px;
+
+}
+
+.grid-content p{
+
+    color:var(--text-secondary);
+
+    font-size:15px;
+
+    line-height:1.7;
+
+}
+
+
+
+/*==========================
+        FOOTER
+==========================*/
+
+.grid-footer{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 18px 18px;
+
+    color:var(--text-muted);
+
+    font-size:14px;
+
+}
+
+
+
+/*==========================
+        OWNER ACTIONS
+==========================*/
+
+.grid-actions{
+
+    display:flex;
+
+    gap:14px;
+
+    padding:0 18px 18px;
+
+}
+
+.grid-actions a{
+
+    color:#fff;
 
     font-size:14px;
 
     font-weight:600;
 
-    color:var(--text-3);
-
-    text-transform:uppercase;
-
-    letter-spacing:.8px;
+    transition:.2s;
 
 }
 
-.stat-box:nth-child(1) h2{
+.grid-actions a:hover{
 
-    color:#ffffff;
-
-}
-
-.stat-box:nth-child(2) h2{
-
-    color:#ff7a7a;
+    opacity:.65;
 
 }
 
-.stat-box:nth-child(3) h2{
 
-    color:#60a5fa;
-
-}
-
-.stat-box:nth-child(4) h2{
-
-    color:#8b5cf6;
-
-}
 
 /*==========================
-      OPTIONAL ICON
+        EMPTY STATE
 ==========================*/
 
-.stat-box::after{
+.empty-state{
 
-    content:"";
+    display:flex;
 
-    position:absolute;
+    flex-direction:column;
 
-    right:-25px;
+    align-items:center;
 
-    bottom:-25px;
+    justify-content:center;
 
-    width:90px;
+    padding:90px 40px;
 
-    height:90px;
+    text-align:center;
+
+}
+
+.empty-icon{
+
+    width:110px;
+
+    height:110px;
 
     border-radius:50%;
 
-    background:rgba(255,255,255,.02);
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:#151515;
+
+    font-size:48px;
+
+    margin-bottom:24px;
 
 }
+
+.empty-state h2{
+
+    font-size:32px;
+
+    margin-bottom:12px;
+
+}
+
+.empty-state p{
+
+    color:var(--text-muted);
+
+    max-width:420px;
+
+    line-height:1.7;
+
+    margin-bottom:28px;
+
+}
+
+
 
 /*==========================
-        HOVER
-==========================*/
-
-.stat-box:hover h2{
-
-    transform:scale(1.03);
-
-    transition:.25s;
-
-}
-
-.stat-box:hover p{
-
-    color:var(--text-2);
-
-}
-
-/*==========================
-      RESPONSIVE
+        RESPONSIVE
 ==========================*/
 
 @media(max-width:1500px){
 
-    .profile-stats{
+.posts-grid{
 
-        grid-template-columns:repeat(2,1fr);
+grid-template-columns:
 
-    }
+repeat(auto-fill,minmax(260px,1fr));
+
+}
+
+}
+
+@media(max-width:1280px){
+
+.profile-posts{
+
+padding:22px;
+
+}
+
+.posts-grid{
+
+grid-template-columns:
+
+repeat(auto-fill,minmax(240px,1fr));
+
+}
 
 }
 
 @media(max-width:900px){
 
-    .profile-stats{
+.posts-grid{
 
-        grid-template-columns:1fr;
+grid-template-columns:1fr;
 
-    }
+}
 
-    .stat-box{
+.tab{
 
-        padding:22px;
+min-width:100px;
 
-    }
-
-    .stat-box h2{
-
-        font-size:30px;
-
-    }
+}
 
 }

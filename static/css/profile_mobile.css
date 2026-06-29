@@ -1,0 +1,842 @@
+/*==================================================
+                LIONEX PROFILE
+                MOBILE
+                PHASE 1
+        FOUNDATION + HERO
+==================================================*/
+
+@media (max-width:900px){
+
+/*==========================
+        LAYOUT
+==========================*/
+
+.profile-layout{
+
+    display:block;
+
+    width:100%;
+
+    padding:0;
+
+}
+
+.profile-sidebar,
+.profile-right-sidebar{
+
+    display:none;
+
+}
+
+.profile-main{
+
+    width:100%;
+
+    padding:0;
+
+    gap:18px;
+
+}
+
+
+
+/*==========================
+        HERO
+==========================*/
+
+.profile-hero{
+
+    border:none;
+
+    border-radius:0;
+
+    background:#050505;
+
+    box-shadow:none;
+
+}
+
+
+
+/*==========================
+        COVER
+==========================*/
+
+.profile-cover{
+
+    height:180px;
+
+    border-radius:0;
+
+}
+
+.profile-cover img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+}
+
+
+
+/*==========================
+        HERO BODY
+==========================*/
+
+.profile-hero-content{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    text-align:center;
+
+    margin-top:-55px;
+
+    padding:0 20px 20px;
+
+}
+
+
+
+/*==========================
+        AVATAR
+==========================*/
+
+.profile-avatar-wrapper{
+
+    margin-bottom:14px;
+
+}
+
+.profile-avatar{
+
+    width:110px;
+
+    height:110px;
+
+    border-radius:50%;
+
+    border:4px solid #050505;
+
+}
+
+.avatar-edit{
+
+    width:38px;
+
+    height:38px;
+
+    right:4px;
+
+    bottom:4px;
+
+}
+
+
+
+/*==========================
+        PROFILE
+==========================*/
+
+.profile-content{
+
+    width:100%;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+.profile-header{
+
+    width:100%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    gap:18px;
+
+}
+
+.profile-heading{
+
+    align-items:center;
+
+}
+
+.profile-heading h1{
+
+    font-size:30px;
+
+    line-height:1.1;
+
+    text-align:center;
+
+}
+
+.profile-username{
+
+    margin-top:6px;
+
+    font-size:15px;
+
+}
+
+.profile-bio{
+
+    font-size:14px;
+
+    line-height:1.7;
+
+    max-width:100%;
+
+    text-align:center;
+
+}
+
+.profile-meta{
+
+    justify-content:center;
+
+    gap:12px;
+
+    font-size:13px;
+
+    text-align:center;
+
+}
+
+
+
+/*==========================
+        BUTTONS
+==========================*/
+
+.profile-actions{
+
+    width:100%;
+
+}
+
+.profile-buttons{
+
+    width:100%;
+
+    display:flex;
+
+    gap:10px;
+
+}
+
+.primary-button,
+.secondary-button{
+
+    flex:1;
+
+    height:46px;
+
+    border-radius:14px;
+
+    font-size:14px;
+
+    font-weight:700;
+
+}
+
+.profile-more{
+
+    display:none;
+
+}
+
+
+
+/*==========================
+        STATS
+==========================*/
+
+.profile-stats{
+
+    margin:20px;
+
+    grid-template-columns:repeat(4,1fr);
+
+    border-radius:18px;
+
+}
+
+.stat-box{
+
+    padding:16px 6px;
+
+}
+
+.stat-box h2{
+
+    font-size:20px;
+
+}
+
+.stat-box p{
+
+    font-size:11px;
+
+    letter-spacing:.5px;
+
+}
+
+}
+
+/*==================================================
+                LIONEX PROFILE
+                MOBILE
+                PHASE 2
+        COLLECTIONS + TABS
+==================================================*/
+
+@media (max-width:900px){
+
+/*==========================
+        COLLECTIONS
+==========================*/
+
+.profile-collections{
+
+    margin:0 16px;
+
+    padding:18px;
+
+    border-radius:22px;
+
+}
+
+.section-header{
+
+    margin-bottom:18px;
+
+    align-items:flex-start;
+
+}
+
+.section-header h2{
+
+    font-size:22px;
+
+}
+
+.section-subtitle{
+
+    margin-top:4px;
+
+    font-size:13px;
+
+    line-height:1.5;
+
+}
+
+.section-action{
+
+    height:40px;
+
+    padding:0 16px;
+
+    border-radius:12px;
+
+    font-size:13px;
+
+}
+
+
+
+/*==========================
+    COLLECTION SLIDER
+==========================*/
+
+.collections-slider{
+
+    display:flex;
+
+    gap:14px;
+
+    overflow-x:auto;
+
+    scroll-snap-type:x mandatory;
+
+    -webkit-overflow-scrolling:touch;
+
+    padding-bottom:8px;
+
+}
+
+.collections-slider::-webkit-scrollbar{
+
+    display:none;
+
+}
+
+
+
+/*==========================
+        CARD
+==========================*/
+
+.collection-card{
+
+    min-width:180px;
+
+    max-width:180px;
+
+    border-radius:18px;
+
+    scroll-snap-align:start;
+
+}
+
+.collection-cover{
+
+    height:120px;
+
+}
+
+.collection-info{
+
+    padding:14px;
+
+}
+
+.collection-info h3{
+
+    font-size:16px;
+
+}
+
+.collection-info span{
+
+    font-size:12px;
+
+}
+
+
+
+/*==========================
+        CREATE CARD
+==========================*/
+
+.add-collection{
+
+    min-width:180px;
+
+    max-width:180px;
+
+    padding:18px;
+
+}
+
+.collection-icon{
+
+    width:60px;
+
+    height:60px;
+
+    font-size:28px;
+
+    margin-bottom:14px;
+
+}
+
+.add-collection h3{
+
+    font-size:16px;
+
+}
+
+.add-collection p{
+
+    font-size:12px;
+
+}
+
+
+
+/*==========================
+        PROFILE TABS
+==========================*/
+
+.profile-tabs{
+
+    margin:0 16px;
+
+    padding:8px;
+
+    border-radius:18px;
+
+    gap:8px;
+
+    overflow-x:auto;
+
+    -webkit-overflow-scrolling:touch;
+
+}
+
+.profile-tabs::-webkit-scrollbar{
+
+    display:none;
+
+}
+
+.tab{
+
+    min-width:92px;
+
+    height:42px;
+
+    padding:0 18px;
+
+    font-size:14px;
+
+    border-radius:12px;
+
+    flex-shrink:0;
+
+}
+
+
+
+/*==========================
+        POSTS
+==========================*/
+
+.profile-posts{
+
+    margin:0 16px;
+
+    padding:16px;
+
+    border-radius:22px;
+
+}
+
+
+
+/*==========================
+    FLOATING NAV SPACE
+==========================*/
+
+body{
+
+    padding-bottom:110px;
+
+}
+
+}
+
+/*==================================================
+                LIONEX PROFILE
+                MOBILE
+                PHASE 3
+            POSTS GALLERY
+==================================================*/
+
+@media (max-width:900px){
+
+/*==========================
+        POSTS GRID
+==========================*/
+
+.posts-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:3px;
+
+    margin-top:16px;
+
+}
+
+
+
+/*==========================
+        POST CARD
+==========================*/
+
+.grid-post{
+
+    position:relative;
+
+    border:none;
+
+    border-radius:16px;
+
+    overflow:hidden;
+
+    background:#111;
+
+    aspect-ratio:1/1;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.grid-post:active{
+
+    transform:scale(.96);
+
+}
+
+
+
+/*==========================
+        IMAGE
+==========================*/
+
+.grid-image{
+
+    width:100%;
+
+    height:100%;
+
+    overflow:hidden;
+
+    position:relative;
+
+}
+
+.grid-image img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+    transition:.35s;
+
+}
+
+.grid-post:hover .grid-image img{
+
+    transform:scale(1.05);
+
+}
+
+
+
+/*==========================
+        MULTIPLE IMAGE
+==========================*/
+
+.post-badge{
+
+    position:absolute;
+
+    top:8px;
+
+    right:8px;
+
+    width:28px;
+
+    height:28px;
+
+    border-radius:50%;
+
+    background:rgba(0,0,0,.65);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    color:#fff;
+
+    font-size:11px;
+
+    font-weight:700;
+
+    backdrop-filter:blur(10px);
+
+}
+
+
+
+/*==========================
+        HOVER OVERLAY
+==========================*/
+
+.grid-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:18px;
+
+    background:rgba(0,0,0,.45);
+
+    opacity:0;
+
+    transition:.25s;
+
+}
+
+.grid-post:hover .grid-overlay{
+
+    opacity:1;
+
+}
+
+.grid-stat{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    color:#fff;
+
+    font-size:13px;
+
+    font-weight:700;
+
+}
+
+
+
+/*==========================
+        REMOVE DESKTOP
+==========================*/
+
+.grid-content,
+
+.grid-footer,
+
+.grid-actions{
+
+    display:none;
+
+}
+
+
+
+/*==========================
+        EMPTY STATE
+==========================*/
+
+.empty-state{
+
+    padding:70px 20px;
+
+    text-align:center;
+
+}
+
+.empty-icon{
+
+    width:80px;
+
+    height:80px;
+
+    margin:0 auto 20px;
+
+    border-radius:50%;
+
+    background:#151515;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:34px;
+
+}
+
+.empty-state h2{
+
+    font-size:24px;
+
+    margin-bottom:10px;
+
+}
+
+.empty-state p{
+
+    font-size:14px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+
+}
+
+
+
+/*==========================
+        SAFE AREA
+==========================*/
+
+.profile-posts{
+
+    padding-bottom:110px;
+
+}
+
+
+
+/*==========================
+        SMALL DEVICES
+==========================*/
+
+@media (max-width:380px){
+
+.posts-grid{
+
+gap:2px;
+
+}
+
+.profile-posts{
+
+margin:0 10px;
+
+padding:10px 10px 110px;
+
+}
+
+.profile-tabs{
+
+margin:0 10px;
+
+}
+
+.profile-collections{
+
+margin:0 10px;
+
+}
+
+}
+
+}
