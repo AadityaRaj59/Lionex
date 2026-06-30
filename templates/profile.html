@@ -25,6 +25,10 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/profile_mobile.css') }}">
+          
+    
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/mobile.css') }}">
 
 </head>
 
@@ -890,6 +894,15 @@
     </aside>
 
 </div>
+
+<!-- MOBILE NAVIGATION -->
+{% include "components/mobile_nav.html" %}
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    lucide.createIcons();
+</script>
 
 </body>
 

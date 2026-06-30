@@ -185,6 +185,12 @@ ul{
 
     top:22px;
 
+    align-self:start;
+
+    display:flex;
+
+    flex-direction:column;
+
     height:calc(100vh - 44px);
 
     background:#090909;
@@ -297,7 +303,9 @@ ul{
 
     position:sticky;
 
-    top:24px;
+    top:22px;
+
+    align-self:start;
 
     display:flex;
 

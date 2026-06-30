@@ -75,14 +75,6 @@ a{
     flex-direction:column;
 }
 
-.logo-section{
-
-    margin-bottom:50px;
-
-    position:relative;
-    z-index:2;
-}
-
 .sidebar-logo{
 
     width:220px;

@@ -64,9 +64,13 @@
 
 .profile-cover{
 
-    height:180px;
+    height:220px;
 
     border-radius:0;
+
+    overflow:hidden;
+
+    position:relative;
 
 }
 
@@ -86,7 +90,7 @@
         HERO BODY
 ==========================*/
 
-.profile-hero-content{
+.profile-hero-body{
 
     display:flex;
 
@@ -96,9 +100,9 @@
 
     text-align:center;
 
-    margin-top:-55px;
+    margin-top:-65px;
 
-    padding:0 20px 20px;
+    padding:0 20px 24px;
 
 }
 
@@ -110,34 +114,69 @@
 
 .profile-avatar-wrapper{
 
-    margin-bottom:14px;
+    width:100%;
+
+    display:flex;
+
+    justify-content:center;
+
+    margin-bottom:18px;
+
+    position:relative;
 
 }
 
 .profile-avatar{
 
-    width:110px;
+    width:120px;
 
-    height:110px;
+    height:120px;
 
     border-radius:50%;
 
     border:4px solid #050505;
 
+    object-fit:cover;
+
+    background:#111;
+
+}
+
+.profile-avatar.placeholder{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:44px;
+
+    font-weight:700;
+
 }
 
 .avatar-edit{
+
+    position:absolute;
+
+    right:calc(50% - 60px);
+
+    bottom:6px;
 
     width:38px;
 
     height:38px;
 
-    right:4px;
+    border-radius:50%;
 
-    bottom:4px;
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
 
 }
-
 
 
 /*==========================
@@ -267,33 +306,35 @@
 
 .profile-stats{
 
-    margin:20px;
+    margin:22px 16px 0;
 
-    grid-template-columns:repeat(4,1fr);
+    display:grid;
 
-    border-radius:18px;
+    grid-template-columns:repeat(2,1fr);
+
+    gap:12px;
 
 }
 
 .stat-box{
 
-    padding:16px 6px;
+    padding:18px 10px;
+
+    border-radius:18px;
 
 }
 
 .stat-box h2{
 
-    font-size:20px;
+    font-size:22px;
 
 }
 
 .stat-box p{
 
-    font-size:11px;
+    font-size:12px;
 
     letter-spacing:.5px;
-
-}
 
 }
 
@@ -392,11 +433,13 @@
 
 .collection-card{
 
-    min-width:180px;
+    min-width:155px;
 
-    max-width:180px;
+    max-width:155px;
 
     border-radius:18px;
+
+    overflow:hidden;
 
     scroll-snap-align:start;
 
@@ -404,28 +447,27 @@
 
 .collection-cover{
 
-    height:120px;
+    height:105px;
 
 }
 
 .collection-info{
 
-    padding:14px;
+    padding:12px;
 
 }
 
 .collection-info h3{
 
-    font-size:16px;
+    font-size:15px;
 
 }
 
 .collection-info span{
 
-    font-size:12px;
+    font-size:11px;
 
 }
-
 
 
 /*==========================
