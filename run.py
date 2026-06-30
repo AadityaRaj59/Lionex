@@ -2413,26 +2413,104 @@ def ping():
     
 @app.route("/chat")
 def chat_home():
+
     if "user" not in session:
         return redirect("/login")
 
     conn = db()
 
     connections = conn.execute("""
-        SELECT user1, user2 FROM connections
+        SELECT user1, user2
+        FROM connections
         WHERE user1=? OR user2=?
-    """, (session["user"], session["user"])).fetchall()
+    """, (
+        session["user"],
+        session["user"]
+    )).fetchall()
+
+    friends = []
+
+    for c in connections:
+
+        username = (
+            c["user2"]
+            if c["user1"] == session["user"]
+            else c["user1"]
+        )
+
+        user = conn.execute("""
+            SELECT
+                username,
+                name,
+                profile_pic,
+                last_seen
+            FROM users
+            WHERE username=?
+        """, (
+            username,
+        )).fetchone()
+
+        if not user:
+            continue
+
+        online = False
+        last_seen_text = "Offline"
+
+        if user["last_seen"]:
+
+            try:
+
+                last_seen = datetime.fromisoformat(
+                    user["last_seen"]
+                )
+
+                diff = datetime.now() - last_seen
+
+                online = diff < timedelta(minutes=2)
+
+                if online:
+
+                    last_seen_text = "Online"
+
+                elif diff < timedelta(hours=1):
+
+                    mins = int(diff.total_seconds() / 60)
+                    last_seen_text = f"{mins} min ago"
+
+                elif diff < timedelta(days=1):
+
+                    hrs = int(diff.total_seconds() / 3600)
+                    last_seen_text = f"{hrs} hour{'s' if hrs != 1 else ''} ago"
+
+                elif diff < timedelta(days=2):
+
+                    last_seen_text = "Yesterday"
+
+                else:
+
+                    days = diff.days
+                    last_seen_text = f"{days} days ago"
+
+            except Exception:
+
+                pass
+
+        friends.append({
+
+            "username": user["username"],
+            "name": user["name"],
+            "profile_pic": user["profile_pic"],
+            "online": online,
+            "last_seen": last_seen_text
+
+        })
 
     conn.close()
 
-    friends = []
-    for c in connections:
-        if c["user1"] == session["user"]:
-            friends.append(c["user2"])
-        else:
-            friends.append(c["user1"])
-
-    return render_template("chat.html", friends=friends)    
+    return render_template(
+        "chat.html",
+        friends=friends
+    )
     
 @app.route("/chat/<user2>")
 def chat_user(user2):
@@ -2457,17 +2535,78 @@ def chat_user(user2):
 
     for c in connections:
 
-        if c["user1"] == session["user"]:
+        username = (
+            c["user2"]
+            if c["user1"] == session["user"]
+            else c["user1"]
+        )
 
-            friends.append(
-                c["user2"]
-            )
+        user = conn.execute("""
+            SELECT
+                username,
+                name,
+                profile_pic,
+                last_seen
+            FROM users
+            WHERE username=?
+        """, (
+            username,
+        )).fetchone()
 
-        else:
+        if not user:
+            continue
 
-            friends.append(
-                c["user1"]
-            )
+        online = False
+        last_seen_text = "Offline"
+
+        if user["last_seen"]:
+
+            try:
+
+                last_seen = datetime.fromisoformat(
+                    user["last_seen"]
+                )
+
+                diff = datetime.now() - last_seen
+
+                online = diff < timedelta(minutes=2)
+
+                if online:
+
+                    last_seen_text = "Online"
+
+                elif diff < timedelta(hours=1):
+
+                    mins = int(diff.total_seconds() / 60)
+                    last_seen_text = f"{mins} min ago"
+
+                elif diff < timedelta(days=1):
+
+                    hrs = int(diff.total_seconds() / 3600)
+                    last_seen_text = f"{hrs} hour{'s' if hrs != 1 else ''} ago"
+
+                elif diff < timedelta(days=2):
+
+                    last_seen_text = "Yesterday"
+
+                else:
+
+                    days = diff.days
+                    last_seen_text = f"{days} days ago"
+
+            except Exception:
+
+                pass
+
+        friends.append({
+
+            "username": user["username"],
+            "name": user["name"],
+            "profile_pic": user["profile_pic"],
+            "online": online,
+            "last_seen": last_seen_text
+
+        })
 
     # ================= GET TARGET USER =================
 
@@ -2482,12 +2621,9 @@ def chat_user(user2):
     )).fetchone()
 
     online = False
+    status = "Offline"
 
-    if (
-        target_user
-        and
-        target_user["last_seen"]
-    ):
+    if target_user and target_user["last_seen"]:
 
         try:
 
@@ -2495,15 +2631,34 @@ def chat_user(user2):
                 target_user["last_seen"]
             )
 
-            online = (
-                datetime.now()
-                -
-                last_seen
-            ) < timedelta(
-                minutes=2
-            )
+            diff = datetime.now() - last_seen
 
-        except:
+            online = diff < timedelta(minutes=2)
+
+            if online:
+
+                status = "Online"
+
+            elif diff < timedelta(hours=1):
+
+                mins = int(diff.total_seconds() / 60)
+                status = f"{mins} min ago"
+
+            elif diff < timedelta(days=1):
+
+                hrs = int(diff.total_seconds() / 3600)
+                status = f"{hrs} hour{'s' if hrs != 1 else ''} ago"
+
+            elif diff < timedelta(days=2):
+
+                status = "Yesterday"
+
+            else:
+
+                status = f"{diff.days} days ago"
+
+        except Exception:
+
             pass
 
     conn.close()
@@ -2512,9 +2667,9 @@ def chat_user(user2):
         "chat.html",
         friends=friends,
         user2=user2,
-        online=online
+        online=online,
+        status=status
     )
-
 @app.route("/api/messages/<user2>")
 def get_messages(user2):
 
@@ -2593,6 +2748,8 @@ def get_messages(user2):
     return {
         "messages": messages
     }  
+    
+
 # ================= SEND MESSAGE =================
 @app.route("/api/send-message", methods=["POST"])
 def send_message():

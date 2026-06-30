@@ -68,35 +68,60 @@
 
                 {% for f in friends %}
 
-                <a
-                    href="/chat/{{ f }}"
-                    class="friend-card {% if user2 == f %}active{% endif %}"
-                >
+<a
+    href="/chat/{{ f.username }}"
+    class="friend-card {% if user2 == f.username %}active{% endif %}"
+>
 
-                    <div class="avatar">
+    <div class="avatar">
 
-                        {{ f[0]|upper }}
+        {{ f.username[0]|upper }}
 
-                    </div>
+    </div>
 
-                    <div class="friend-info">
+    <div class="friend-info">
 
-                        <div class="friend-name">
+        <div class="friend-name">
 
-                            {{ f }}
+            {{ f.name if f.name else f.username }}
 
-                        </div>
+        </div>
 
-                        <div class="friend-status">
+<div class="friend-status">
 
-                            Online
+    {% if f.online %}
 
-                        </div>
+        <span class="status-online">
+            🟢 Online
+        </span>
 
-                    </div>
+    {% elif f.last_seen == "today" %}
 
-                </a>
+        <span class="status-last-seen">
+            Active recently
+        </span>
 
+    {% elif f.last_seen == "yesterday" %}
+
+        <span class="status-last-seen">
+            Yesterday
+        </span>
+
+    {% else %}
+
+        <span class="status-last-seen">
+
+            {{ f.last_seen }}
+
+        </span>
+
+    {% endif %}
+
+</div>
+
+    </div>
+
+</a>
                 {% endfor %}
 
             {% else %}
@@ -146,9 +171,9 @@
 <div class="chat-status">
 
 {% if online %}
-    Active now
+    🟢 Online
 {% else %}
-    Active recently
+    {{ status }}
 {% endif %}
 
 </div>
@@ -628,7 +653,17 @@ console.log(
 );
 
 </script>
+<script>
+function pingPresence() {
+    fetch("/api/ping")
+        .then(r => console.log("Ping OK"))
+        .catch(err => console.error(err));
+}
 
+pingPresence();
+
+setInterval(pingPresence, 30000);
+</script>
 </body>
 
 </html>

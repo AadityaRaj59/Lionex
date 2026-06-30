@@ -144,24 +144,18 @@ body{
 
 .friend-card:hover{
 
-    background:
-    rgba(
-        255,
-        255,
-        255,
-        0.06
-    );
+    background:rgba(255,255,255,.05);
+
+    transform:translateX(4px);
 }
 
 .friend-card.active{
 
-    background:
-    rgba(
-        255,
-        255,
-        255,
-        0.10
-    );
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
 }
 
 .avatar{
@@ -210,9 +204,11 @@ body{
 
 .friend-status{
 
+    margin-top:2px;
+
     font-size:13px;
 
-    opacity:.6;
+    opacity:.65;
 }
 
 /* CHAT */
@@ -312,8 +308,8 @@ body{
 
 .message{
 
-    max-width:65%;
-
+    max-width:58%;
+    
     padding:
     14px 18px;
 
@@ -726,27 +722,7 @@ body{
     );
 }
 
-.friend-card{
 
-    position:relative;
-}
-
-.friend-card::after{
-
-    content:"";
-
-    position:absolute;
-
-    top:20px;
-    right:18px;
-
-    width:8px;
-    height:8px;
-
-    border-radius:50%;
-
-    background:#4cff7a;
-}
 
 .chat-user{
 
@@ -933,4 +909,30 @@ body{
     text-align:right;
 
     margin-top:4px;
+}
+
+.status-online{
+
+    color:#43ff7d;
+    font-weight:600;
+
+}
+
+.status-last-seen{
+
+    color:#8b8b8b;
+    font-weight:500;
+
+}
+
+.search-box input{
+
+    transition:.25s;
+}
+
+.search-box input:focus{
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.08);
 }
