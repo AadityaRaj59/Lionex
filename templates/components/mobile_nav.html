@@ -1,14 +1,18 @@
 <nav class="mobile-nav">
 
-    <a href="/dashboard" class="mobile-nav-item active">
-        <i data-lucide="house"></i>
-        <span>Home</span>
-    </a>
+    <div class="mobile-nav-group mobile-nav-left">
 
-    <a href="/my-ai" class="mobile-nav-item">
-        <i data-lucide="sparkles"></i>
-        <span>MyAI</span>
-    </a>
+        <a href="/dashboard" class="mobile-nav-item active">
+            <i data-lucide="house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="/my-ai" class="mobile-nav-item">
+            <i data-lucide="sparkles"></i>
+            <span>MyAI</span>
+        </a>
+
+    </div>
 
     <button
         type="button"
@@ -19,15 +23,19 @@
 
     </button>
 
-    <a href="/chat" class="mobile-nav-item">
-        <i data-lucide="message-circle"></i>
-        <span>Messages</span>
-    </a>
+    <div class="mobile-nav-group mobile-nav-right">
 
-    <a href="/profile/{{ user }}" class="mobile-nav-item">
-        <i data-lucide="user"></i>
-        <span>Profile</span>
-    </a>
+        <a href="/chat" class="mobile-nav-item">
+            <i data-lucide="message-circle"></i>
+            <span>Messages</span>
+        </a>
+
+        <a href="/profile/{{ user }}" class="mobile-nav-item">
+            <i data-lucide="user"></i>
+            <span>Profile</span>
+        </a>
+
+    </div>
 
 </nav>
 
