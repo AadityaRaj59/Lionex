@@ -3204,6 +3204,43 @@ def notifications():
 
     return render_template("notifications.html", requests=requests)
     
+    
+#===================GIF's====================================
+@app.route("/api/gifs/trending")
+def trending_gifs():
+
+    key = os.getenv("GIPHY_API_KEY")
+
+    url = (
+        "https://api.giphy.com/v1/gifs/trending"
+        f"?api_key={key}&limit=30&rating=pg"
+    )
+
+    r = requests.get(url)
+
+    return r.json()
+
+
+@app.route("/api/gifs/search")
+def search_gifs():
+
+    key = os.getenv("GIPHY_API_KEY")
+
+    q = request.args.get("q", "")
+
+    url = (
+        "https://api.giphy.com/v1/gifs/search"
+        f"?api_key={key}"
+        f"&q={q}"
+        "&limit=30"
+        "&rating=pg"
+    )
+
+    r = requests.get(url)
+
+    return r.json()
+    
+    
 # ================= MAIN =================
 
 if __name__ == "__main__":

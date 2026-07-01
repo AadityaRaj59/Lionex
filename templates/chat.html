@@ -118,13 +118,7 @@
         type="text"
         placeholder="Search conversations..."
     >
-
-</div>
-        <input
-            type="text"
-            placeholder="Search conversations..."
-        >
-
+    
     </div>
 
     <div class="chat-tabs">
@@ -492,14 +486,16 @@
 
         <div class="composer-wrapper">
 
-            <!-- =====================
-                 EMOJI / GIF / STICKER DRAWER
-            ====================== -->
+            <!-- ==========================================
+                 MEDIA DRAWER
+            =========================================== -->
 
             <div
                 id="media-drawer"
                 class="media-drawer hidden"
             >
+
+                <!-- Tabs -->
 
                 <div class="drawer-tabs">
 
@@ -526,63 +522,70 @@
 
                 </div>
 
+                <!-- Search -->
+
                 <div class="drawer-search">
 
                     <input
+                        id="drawer-search"
                         type="text"
-                        placeholder="Search..."
+                        placeholder="Search Emoji, GIFs or Stickers..."
                     >
 
                 </div>
+
+                <!-- Emoji -->
 
                 <div
                     class="drawer-page active"
                     id="emoji-page"
                 >
 
-                    <div class="emoji-grid">
-
-                        <!-- JS Generates -->
-
-                    </div>
+                    <div
+                        id="emoji-grid"
+                        class="emoji-grid"
+                    ></div>
 
                 </div>
+
+                <!-- GIF -->
 
                 <div
                     class="drawer-page"
                     id="gif-page"
                 >
 
-                    <div class="gif-grid">
-
-                        Coming Soon
-
-                    </div>
+                    <div
+                        id="gif-grid"
+                        class="gif-grid"
+                    ></div>
 
                 </div>
+
+                <!-- Sticker -->
 
                 <div
                     class="drawer-page"
                     id="sticker-page"
                 >
 
-                    <div class="sticker-grid">
-
-                        Coming Soon
-
-                    </div>
+                    <div
+                        id="sticker-grid"
+                        class="sticker-grid"
+                    ></div>
 
                 </div>
 
             </div>
 
-            <!-- =====================
-                 INPUT BAR
-            ====================== -->
+            <!-- ==========================================
+                 MESSAGE BAR
+            =========================================== -->
 
             <div class="message-bar">
 
                 <button
+                    id="attach-btn"
                     class="composer-btn"
                     title="Attach"
                 >
@@ -601,15 +604,18 @@
                     id="msg"
                     type="text"
                     placeholder="Type a message..."
+                    autocomplete="off"
                     onkeydown="
-                    if(event.key==='Enter')
-                    sendMsg()
+                    if(event.key==='Enter'){
+                        sendMsg();
+                    }
                     "
                 >
 
                 <button
+                    id="voice-btn"
                     class="composer-btn"
-                    title="Voice"
+                    title="Voice Message"
                 >
                     🎤
                 </button>
@@ -617,6 +623,7 @@
                 <button
                     onclick="sendMsg()"
                     class="send-btn"
+                    title="Send"
                 >
                     ➜
                 </button>
@@ -628,8 +635,6 @@
     </section>
 
 </div>
-
-
 
 <!-- ==========================================
      DETAILS PANEL
@@ -850,94 +855,154 @@ async function loadMessages(){
 function renderMessage(message){
 
     const wrapper =
-    document.createElement(
-        "div"
-    );
+    document.createElement("div");
 
     wrapper.className =
-
         "message-wrapper " +
-
         (
-
-            message.sender ===
-
-            "{{ session['user'] }}"
-
-            ?
-
-            "me-wrap"
-
-            :
-
-            "other-wrap"
-
+            message.sender === "{{ session['user'] }}"
+            ? "me-wrap"
+            : "other-wrap"
         );
 
     const bubble =
-    document.createElement(
-        "div"
-    );
+    document.createElement("div");
 
     bubble.className =
-
         "message " +
-
         (
-
-            message.sender ===
-
-            "{{ session['user'] }}"
-
-            ?
-
-            "me"
-
-            :
-
-            "other"
-
+            message.sender === "{{ session['user'] }}"
+            ? "me"
+            : "other"
         );
 
     const content =
-    document.createElement(
-        "div"
-    );
+    document.createElement("div");
 
     content.className =
+    "message-content";
 
-        "message-content";
+    const text =
+    (message.content || "").trim();
 
-    content.textContent =
+    /* ==========================================
+       GIPHY GIF
+    ========================================== */
 
-        message.content;
+    if(
+
+        text.startsWith("https://media") &&
+
+        text.includes("giphy.com")
+
+    ){
+
+        const gif =
+        document.createElement("img");
+
+        gif.src = text;
+
+        gif.className =
+        "chat-gif";
+
+        gif.loading =
+        "lazy";
+
+        gif.onload = ()=>{
+
+            const ratio =
+            gif.naturalWidth /
+            gif.naturalHeight;
+
+            if(ratio > 1.3){
+
+                gif.style.width =
+                "260px";
+
+                gif.style.height =
+                "170px";
+
+            }
+
+            else if(ratio < 0.8){
+
+                gif.style.width =
+                "190px";
+
+                gif.style.height =
+                "260px";
+
+            }
+
+            else{
+
+                gif.style.width =
+                "220px";
+
+                gif.style.height =
+                "220px";
+
+            }
+
+        };
+
+        content.appendChild(gif);
+
+    }
+
+    /* ==========================================
+       NORMAL IMAGE
+    ========================================== */
+
+    else if(
+
+        /\.(png|jpg|jpeg|webp)$/i.test(text)
+
+    ){
+
+        const img =
+        document.createElement("img");
+
+        img.src = text;
+
+        img.className =
+        "chat-image";
+
+        img.loading =
+        "lazy";
+
+        content.appendChild(img);
+
+    }
+
+    /* ==========================================
+       TEXT
+    ========================================== */
+
+    else{
+
+        content.textContent =
+        text;
+
+    }
 
     bubble.appendChild(
-
         content
-
     );
 
     bubble.appendChild(
-
         buildFooter(message)
-
     );
 
     wrapper.appendChild(
-
         bubble
-
     );
 
     chatBox.appendChild(
-
         wrapper
-
     );
 
 }
-
 function buildFooter(message){
 
     const footer =
@@ -1023,48 +1088,45 @@ function scrollBottom(){
 
 async function sendMsg(){
 
-    if(
-        !user2
-    ) return;
+    if(!user2) return;
 
-    const message =
-    input.value.trim();
+    const message = input.value.trim();
 
-    if(
-        !message
-    ) return;
+    if(!message) return;
 
     try{
 
-        await fetch(
+        const response = await fetch("/api/send-message",{
 
-            "/api/send-message",
+            method:"POST",
 
-            {
+            headers:{
+                "Content-Type":"application/json"
+            },
 
-                method:"POST",
+            body:JSON.stringify({
 
-                headers:{
-
-                    "Content-Type":
-
-                    "application/json"
-
-                },
-
-                body:JSON.stringify({
-
-                receiver:user2,
+                to:user2,
 
                 message:message
 
-                })
+            })
 
-            }
+        });
 
-        );
+        const data = await response.json();
 
-        input.value = "";
+        console.log(data);
+
+        if(!response.ok){
+
+            alert(data.error);
+
+            return;
+
+        }
+
+        input.value="";
 
         stopTyping();
 
@@ -1074,11 +1136,7 @@ async function sendMsg(){
 
     catch(error){
 
-        console.error(
-
-            error
-
-        );
+        console.error(error);
 
     }
 
@@ -1206,188 +1264,222 @@ async function checkTyping(){
 
 }
 
-async function pingPresence(){
+/* ==========================================
+   EMOJI PICKER
+========================================== */
 
-    try{
+const emojiGrid =
+document.getElementById("emoji-grid");
 
-        await fetch(
+const emojiSearch =
+document.getElementById("emoji-search");
 
-            "/api/ping"
+const emojis = `😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😎 🤩 🥳 🤔 🤨 🧐 😐 😑 🙄 😏 😒 😔 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 😱 😨 😰 😥 😓 🤗 🤭 🤫 🤥 😶 😴 🤤 🤒 🤕 🤢 🤮 🤧 👍 👎 👊 ✊ 🤛 🤜 👏 🙌 👐 🤲 🙏 💪 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🖤 🤍 🤎 💔 💕 💖 💗 💘 💝 💯 🔥 ✨ ⭐ 🌟 ⚡ ☀️ 🌙 🌍 🌎 🌏 🌈 🌸 🌹 🌺 🍀 🍎 🍊 🍌 🍉 🍇 🍓 🍒 🥭 🍍 🥝 🍅 🥑 🍔 🍟 🍕 🌮 🌯 🍿 🍩 🍪 🎂 ☕ 🍺 🥤 🎮 🎲 ⚽ 🏀 🎧 🎤 📷 📱 💻 ⌚ 🚗 ✈️ 🚀 🛸 🐶 🐱 🦁 🐯 🐼 🦊 🐻 🐸`.split(" ");
 
-        );
+function loadEmojiPicker(){
 
-    }
+    if(!emojiGrid) return;
 
-    catch(error){
+    emojiGrid.innerHTML = "";
 
-        console.error(
+    emojis.forEach(emoji=>{
 
-            error
+        const item =
+        document.createElement("div");
 
-        );
+        item.className =
+        "emoji-item";
 
-    }
+        item.textContent =
+        emoji;
 
-}
+        item.addEventListener("click",()=>{
 
-const drawer =
+            input.value += emoji;
 
-document.getElementById(
+            input.focus();
 
-    "media-drawer"
+            if(drawer){
 
-);
-
-const emojiToggle =
-
-document.getElementById(
-
-    "emoji-toggle"
-
-);
-
-if(
-
-    drawer &&
-
-    emojiToggle
-
-){
-
-    emojiToggle.addEventListener(
-
-        "click",
-
-        ()=>{
-
-            drawer.classList.toggle(
-
-                "hidden"
-
-            );
-
-        }
-
-    );
-
-}
-
-document.querySelectorAll(
-
-    ".drawer-tab"
-
-).forEach(
-
-    tab=>{
-
-        tab.addEventListener(
-
-            "click",
-
-            ()=>{
-
-                document
-
-                .querySelectorAll(
-
-                    ".drawer-tab"
-
-                )
-
-                .forEach(
-
-                    t=>t.classList.remove(
-
-                        "active"
-
-                    )
-
-                );
-
-                document
-
-                .querySelectorAll(
-
-                    ".drawer-page"
-
-                )
-
-                .forEach(
-
-                    p=>p.classList.remove(
-
-                        "active"
-
-                    )
-
-                );
-
-                tab.classList.add(
-
-                    "active"
-
-                );
-
-                document
-
-                .getElementById(
-
-                    tab.dataset.tab +
-
-                    "-page"
-
-                )
-
-                .classList.add(
-
-                    "active"
-
-                );
+                drawer.classList.add("hidden");
 
             }
 
-        );
+        });
 
-    }
+        emojiGrid.appendChild(item);
 
-);
+    });
 
-setInterval(
+}
 
-    loadMessages,
+loadEmojiPicker();
 
-    3000
+/* ==========================================
+   GIPHY
+========================================== */
 
-);
+const gifGrid =
+document.getElementById("gif-grid");
 
-setInterval(
+async function loadTrendingGifs(){
 
-    checkTyping,
+    if(!gifGrid) return;
 
-    2000
+    gifGrid.innerHTML = "";
 
-);
+    const response =
+    await fetch("/api/gifs/trending");
 
-setInterval(
+    const json =
+    await response.json();
 
-    pingPresence,
+    json.data.forEach(gif=>{
 
-    30000
+        const img =
+        document.createElement("img");
 
-);
+        img.src =
+        gif.images.fixed_width.url;
 
-if(
+        img.className =
+        "gif-item";
 
-    user2
+        img.loading =
+        "lazy";
 
-){
+        img.onclick = ()=>{
+
+            input.value +=
+            " " +
+            gif.images.original.url +
+            " ";
+
+            drawer.classList.add("hidden");
+
+            input.focus();
+
+        };
+
+        gifGrid.appendChild(img);
+
+    });
+
+}
+
+if(emojiSearch){
+
+    emojiSearch.addEventListener("input",()=>{
+
+        const q = emojiSearch.value.trim();
+
+        document
+        .querySelectorAll(".emoji-item")
+        .forEach(item=>{
+
+            if(q===""){
+
+                item.style.display="flex";
+
+            }
+
+            else{
+
+                item.style.display=
+                item.textContent.includes(q)
+                ?"flex"
+                :"none";
+
+            }
+
+        });
+
+    });
+
+}
+
+/* ==========================================
+   DRAWER
+========================================== */
+
+const drawer =
+document.getElementById("media-drawer");
+
+const emojiToggle =
+document.getElementById("emoji-toggle");
+
+if(drawer && emojiToggle){
+
+    emojiToggle.addEventListener("click",()=>{
+
+        drawer.classList.toggle("hidden");
+
+    });
+
+}
+
+document.querySelectorAll(".drawer-tab").forEach(tab=>{
+
+    tab.addEventListener("click",()=>{
+
+        document
+        .querySelectorAll(".drawer-tab")
+        .forEach(t=>{
+
+            t.classList.remove("active");
+
+        });
+
+        document
+        .querySelectorAll(".drawer-page")
+        .forEach(page=>{
+
+            page.classList.remove("active");
+
+        });
+
+        tab.classList.add("active");
+
+        document
+        .getElementById(
+            tab.dataset.tab + "-page"
+        )
+        .classList.add("active");
+
+        // Load Trending GIFs
+        if(tab.dataset.tab==="gif"){
+
+            loadTrendingGifs();
+
+        }
+
+        // Load Trending Stickers (later)
+        if(tab.dataset.tab==="sticker"){
+
+            // loadTrendingStickers();
+
+        }
+
+    });
+
+});
+/* ==========================================
+   TIMERS
+========================================== */
+
+setInterval(loadMessages,3000);
+
+setInterval(checkTyping,2000);
+
+setInterval(pingPresence,30000);
+
+if(user2){
 
     loadMessages();
 
     pingPresence();
 
 }
-
 /* ==========================================
    DETAILS PANEL
 ========================================== */
