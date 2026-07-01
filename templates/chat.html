@@ -49,30 +49,77 @@
 
 <aside class="sidebar">
 
-    <div class="sidebar-top">
+<div class="sidebar-top">
 
-        <a
-            href="/dashboard"
-            class="logo"
-        >
-            LIONEX
-        </a>
+    <a
+        href="/dashboard"
+        class="logo"
+    >
+        LIONEX
+    </a>
+
+    <div class="sidebar-actions">
 
         <button
             class="compose-btn"
             title="New Conversation"
+            onclick="openNewConversation()"
         >
-            ＋
+
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+
+                <path
+                    d="M12 5V19M5 12H19"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
         </button>
 
     </div>
 
-    <div class="search-box">
+</div>
 
-        <span class="search-icon">
-            🔍
-        </span>
 
+<div class="search-box">
+
+    <svg
+        class="search-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+    >
+
+        <circle
+            cx="11"
+            cy="11"
+            r="7"
+            stroke="currentColor"
+            stroke-width="2"
+        />
+
+        <path
+            d="M20 20L16.6 16.6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+        />
+
+    </svg>
+
+    <input
+        type="text"
+        placeholder="Search conversations..."
+    >
+
+</div>
         <input
             type="text"
             placeholder="Search conversations..."
@@ -111,15 +158,46 @@
             class="friend-card {% if user2==f.username %}active{% endif %}"
         >
 
-            <div class="friend-avatar">
+<div class="friend-avatar">
 
-                {{ f.username[0]|upper }}
+    {% if f.profile_picture %}
 
-                {% if f.online %}
-                <span class="online-dot"></span>
-                {% endif %}
+        <img
+            src="{{ f.profile_picture }}"
+            alt="{{ f.username }}"
+        >
 
-            </div>
+    {% elif f.profile_photo %}
+
+        <img
+            src="{{ f.profile_photo }}"
+            alt="{{ f.username }}"
+        >
+
+    {% elif f.avatar %}
+
+        <img
+            src="{{ f.avatar }}"
+            alt="{{ f.username }}"
+        >
+
+    {% else %}
+
+        <span>
+
+            {{ f.username[0]|upper }}
+
+        </span>
+
+    {% endif %}
+
+    {% if f.online %}
+
+        <span class="online-dot"></span>
+
+    {% endif %}
+
+</div>
 
             <div class="friend-content">
 
@@ -145,19 +223,30 @@
 
                 </div>
 
-                <div class="friend-preview">
+<div class="friend-preview">
 
-                    {% if f.online %}
+    {% if f.last_message %}
 
-                        Online
+        {{ f.last_message }}
 
-                    {% else %}
+    {% else %}
 
-                        Active recently
+        Start a conversation...
 
-                    {% endif %}
+    {% endif %}
 
-                </div>
+</div>
+
+{% if f.unread_count and f.unread_count > 0 %}
+
+<div class="unread-badge">
+
+    {{ f.unread_count }}
+
+</div>
+
+{% endif %}
+
 
             </div>
 
@@ -177,17 +266,6 @@
 
     </div>
 
-    <div class="sidebar-bottom">
-
-        <button class="new-chat">
-
-            <span>＋</span>
-
-            <span>New Conversation</span>
-
-        </button>
-
-    </div>
 
 </aside>
 
@@ -199,51 +277,53 @@
 
 {% if user2 %}
 
-<!-- =======================================================
+<!-- ===========================================
      CHAT HEADER
-======================================================= -->
+=========================================== -->
 
-<div class="chat-header">
+<header class="chat-header">
 
-    <div class="chat-user-area">
+    <div
+        class="chat-user"
+        id="open-details"
+    >
 
         <div class="chat-avatar">
 
-            <img
-    src="{{ profile_image }}"
-    class="chat-avatar-img"
-    alt="{{ user2 }}"
->
+            {% if profile_photo %}
+
+                <img
+                    src="{{ profile_photo }}"
+                    alt="{{ user2 }}"
+                >
+
+            {% else %}
+
+                <span>
+
+                    {{ user2[0]|upper }}
+
+                </span>
+
+            {% endif %}
 
             {% if online %}
-            <span class="online-dot"></span>
+
+                <span class="online-dot"></span>
+
             {% endif %}
 
         </div>
 
         <div class="chat-user-info">
 
-            <div class="chat-name-row">
+            <h2>
 
-                <h2 class="chat-name">
+                {{ user2 }}
 
-                    {{ user2 }}
+            </h2>
 
-                </h2>
-
-                {% if user2 in ["nova","atlas","rogue","twinkle"] %}
-
-                <span class="ai-pill">
-
-                    AI
-
-                </span>
-
-                {% endif %}
-
-            </div>
-
-            <div class="chat-presence">
+            <span>
 
                 {% if online %}
 
@@ -255,47 +335,126 @@
 
                 {% endif %}
 
-            </div>
+            </span>
 
         </div>
 
     </div>
 
-    <div class="chat-actions">
+<div class="chat-actions">
 
-        <button
-            class="action-btn"
-            title="Search"
+    <!-- Search -->
+
+    <button
+        class="header-btn"
+        title="Search"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
         >
-            🔍
-        </button>
 
-        <button
-            class="action-btn"
-            title="Voice Call"
+            <circle
+                cx="11"
+                cy="11"
+                r="7"
+                stroke="currentColor"
+                stroke-width="2"
+            />
+
+            <path
+                d="M20 20L16.6 16.6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Voice Call -->
+
+    <button
+        class="header-btn"
+        title="Call"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
         >
-            📞
-        </button>
 
-        <button
-            class="action-btn"
-            title="Video Call"
+            <path
+                d="M22 16.9v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.2 19a19.3 19.3 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.57 1.73l-1.3 1.3a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 1.73-.57l3 .5A2 2 0 0 1 22 16.9Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Video -->
+
+    <button
+        class="header-btn"
+        title="Video"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
         >
-            🎥
-        </button>
 
-        <button
-            class="action-btn"
-            title="More"
+            <rect
+                x="3"
+                y="6"
+                width="13"
+                height="12"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="2"
+            />
+
+            <path
+                d="M16 10L21 7V17L16 14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Menu -->
+
+    <button
+        class="header-btn"
+        title="More"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
         >
-            ⋮
-        </button>
 
-    </div>
+            <circle cx="12" cy="5" r="1.8"/>
+
+            <circle cx="12" cy="12" r="1.8"/>
+
+            <circle cx="12" cy="19" r="1.8"/>
+
+        </svg>
+
+    </button>
 
 </div>
 
-
+</header>
 
 <!-- =======================================================
      CHAT LAYOUT
@@ -308,6 +467,10 @@
     =========================================== -->
 
     <section class="conversation-panel">
+
+        <!-- =====================
+             MESSAGE LIST
+        ====================== -->
 
         <div
             id="chat-box"
@@ -322,259 +485,271 @@
             id="typing-indicator"
             class="typing-indicator"
         ></div>
-        
+
         <!-- =======================================================
-     MESSAGE COMPOSER
-======================================================= -->
+             MESSAGE COMPOSER
+        ======================================================= -->
 
-<div class="composer-wrapper">
+        <div class="composer-wrapper">
 
-    <!-- =====================
-         EMOJI / GIF / STICKER DRAWER
-    ====================== -->
+            <!-- =====================
+                 EMOJI / GIF / STICKER DRAWER
+            ====================== -->
 
-    <div
-        id="media-drawer"
-        class="media-drawer hidden"
-    >
-
-        <div class="drawer-tabs">
-
-            <button
-                class="drawer-tab active"
-                data-tab="emoji"
-            >
-                😊 Emoji
-            </button>
-
-            <button
-                class="drawer-tab"
-                data-tab="gif"
-            >
-                GIF
-            </button>
-
-            <button
-                class="drawer-tab"
-                data-tab="sticker"
-            >
-                Sticker
-            </button>
-
-        </div>
-
-        <div class="drawer-search">
-
-            <input
-                type="text"
-                placeholder="Search..."
+            <div
+                id="media-drawer"
+                class="media-drawer hidden"
             >
 
-        </div>
+                <div class="drawer-tabs">
 
-        <!-- Emoji -->
+                    <button
+                        class="drawer-tab active"
+                        data-tab="emoji"
+                    >
+                        😊 Emoji
+                    </button>
 
-        <div
-            class="drawer-page active"
-            id="emoji-page"
-        >
+                    <button
+                        class="drawer-tab"
+                        data-tab="gif"
+                    >
+                        GIF
+                    </button>
 
-            <div class="emoji-grid">
+                    <button
+                        class="drawer-tab"
+                        data-tab="sticker"
+                    >
+                        Sticker
+                    </button>
 
-                <!-- JS Will Generate -->
+                </div>
+
+                <div class="drawer-search">
+
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                    >
+
+                </div>
+
+                <div
+                    class="drawer-page active"
+                    id="emoji-page"
+                >
+
+                    <div class="emoji-grid">
+
+                        <!-- JS Generates -->
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="drawer-page"
+                    id="gif-page"
+                >
+
+                    <div class="gif-grid">
+
+                        Coming Soon
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="drawer-page"
+                    id="sticker-page"
+                >
+
+                    <div class="sticker-grid">
+
+                        Coming Soon
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =====================
+                 INPUT BAR
+            ====================== -->
+
+            <div class="message-bar">
+
+                <button
+                    class="composer-btn"
+                    title="Attach"
+                >
+                    📎
+                </button>
+
+                <button
+                    id="emoji-toggle"
+                    class="composer-btn"
+                    title="Emoji"
+                >
+                    😊
+                </button>
+
+                <input
+                    id="msg"
+                    type="text"
+                    placeholder="Type a message..."
+                    onkeydown="
+                    if(event.key==='Enter')
+                    sendMsg()
+                    "
+                >
+
+                <button
+                    class="composer-btn"
+                    title="Voice"
+                >
+                    🎤
+                </button>
+
+                <button
+                    onclick="sendMsg()"
+                    class="send-btn"
+                >
+                    ➜
+                </button>
 
             </div>
 
         </div>
-
-        <!-- GIF -->
-
-        <div
-            class="drawer-page"
-            id="gif-page"
-        >
-
-            <div class="gif-grid">
-
-                Coming Soon
-
-            </div>
-
-        </div>
-
-        <!-- Sticker -->
-
-        <div
-            class="drawer-page"
-            id="sticker-page"
-        >
-
-            <div class="sticker-grid">
-
-                Coming Soon
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- =====================
-         INPUT BAR
-    ====================== -->
-
-    <div class="message-bar">
-
-        <button
-            class="composer-btn"
-            title="Attach File"
-        >
-            📎
-        </button>
-
-        <button
-            class="composer-btn"
-            id="emoji-toggle"
-            title="Emoji"
-        >
-            😊
-        </button>
-
-        <button
-            class="composer-btn"
-            title="GIF"
-        >
-            GIF
-        </button>
-
-        <button
-            class="composer-btn"
-            title="Sticker"
-        >
-            🖼
-        </button>
-
-        <input
-            id="msg"
-            type="text"
-            placeholder="Type a message..."
-            onkeydown="
-            if(event.key==='Enter')
-            sendMsg()
-            "
-        >
-
-        <button
-            class="composer-btn"
-            title="Voice Message"
-        >
-            🎤
-        </button>
-
-        <button
-            onclick="sendMsg()"
-            class="send-btn"
-        >
-            ➜
-        </button>
-
-    </div>
-
-</div>
-
-
 
     </section>
 
-    <!-- ==========================================
-         DETAILS PANEL
-    =========================================== -->
-
-    <aside class="details-panel">
-
-        <div class="details-header">
-
-            <div class="details-avatar">
-
-                {{ user2[0]|upper }}
-
-            </div>
-
-            <h2>
-
-                {{ user2 }}
-
-            </h2>
-
-            <span class="details-status">
-
-                {% if online %}
-                    ● Online
-                {% else %}
-                    {{ status }}
-                {% endif %}
-
-            </span>
-
-        </div>
-
-        <div class="details-divider"></div>
-
-        <div class="details-section">
-
-            <h3>About</h3>
-
-            <p>No bio available.</p>
-
-        </div>
-
-        <div class="details-section">
-
-            <h3>Shared Media</h3>
-
-            <div class="media-grid">
-
-                <div class="media-card"></div>
-                <div class="media-card"></div>
-                <div class="media-card"></div>
-                <div class="media-card"></div>
-                <div class="media-card"></div>
-                <div class="media-card"></div>
-
-            </div>
-
-        </div>
-
-        <div class="details-section">
-
-            <h3>Files</h3>
-
-            <div class="empty-details">
-
-                No shared files yet
-
-            </div>
-
-        </div>
-
-        <div class="details-section">
-
-            <h3>Links</h3>
-
-            <div class="empty-details">
-
-                No shared links
-
-            </div>
-
-        </div>
-
-    </aside>
-
 </div>
 
-{% else %}
 
+
+<!-- ==========================================
+     DETAILS PANEL
+========================================== -->
+
+<aside
+    id="details-panel"
+    class="details-panel hidden-details"
+>
+
+    <div class="details-top">
+
+        <h3>Details</h3>
+
+        <button
+            id="close-details"
+            class="close-details"
+            type="button"
+        >
+            ✕
+        </button>
+
+    </div>
+
+    <div class="details-header">
+
+        <div class="details-avatar">
+
+            {{ user2[0]|upper }}
+
+        </div>
+
+        <h2>
+
+            {{ user2 }}
+
+        </h2>
+
+        <span class="details-status">
+
+            {% if online %}
+                ● Online
+            {% else %}
+                {{ status }}
+            {% endif %}
+
+        </span>
+
+    </div>
+
+    <div class="details-divider"></div>
+
+    <div class="details-section">
+
+        <h3>About</h3>
+
+        <p>
+
+            No bio available.
+
+        </p>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Shared Media</h3>
+
+        <div class="media-grid">
+
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+
+        </div>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Files</h3>
+
+        <div class="empty-details">
+
+            No shared files yet
+
+        </div>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Links</h3>
+
+        <div class="empty-details">
+
+            No shared links
+
+        </div>
+
+    </div>
+
+    <div class="details-divider"></div>
+
+    <div class="details-section">
+
+        <button class="details-danger">
+
+            Block User
+
+        </button>
+
+    </div>
+
+</aside>
+
+{% else %}
 <!-- =======================================================
      EMPTY CHAT
 ======================================================= -->
@@ -621,67 +796,56 @@ document.getElementById(
 );
 
 
+let lastMessageCount = 0;
+
 async function loadMessages(){
 
-    if(
-        !user2 ||
-        !chatBox
-    ) return;
-
-    const nearBottom =
-
-        chatBox.scrollHeight -
-        chatBox.scrollTop -
-        chatBox.clientHeight
-
-        < 180;
+    if(!user2 || !chatBox) return;
 
     try{
 
-        const response =
-        await fetch(
-            `/api/messages/${user2}`
-        );
+        const response = await fetch(`/api/messages/${user2}`);
 
-        const data =
-        await response.json();
+        const data = await response.json();
+
+        if(data.messages.length === lastMessageCount){
+
+            return;
+
+        }
+
+        lastMessageCount = data.messages.length;
+
+        const nearBottom =
+
+            chatBox.scrollHeight -
+
+            chatBox.scrollTop -
+
+            chatBox.clientHeight < 180;
 
         chatBox.innerHTML = "";
 
-        data.messages.forEach(
+        data.messages.forEach(renderMessage);
 
-            renderMessage
-
-        );
-
-        if(
-
-            firstLoad ||
-
-            nearBottom
-
-        ){
+        if(firstLoad || nearBottom){
 
             scrollBottom();
 
             firstLoad = false;
+
         }
 
     }
 
     catch(error){
 
-        console.error(
-
-            "Load Error",
-
-            error
-
-        );
+        console.error(error);
 
     }
 
 }
+
 
 function renderMessage(message){
 
@@ -1223,6 +1387,47 @@ if(
     pingPresence();
 
 }
+
+/* ==========================================
+   DETAILS PANEL
+========================================== */
+
+const detailsPanel = document.getElementById("details-panel");
+
+const openDetails = document.getElementById("open-details");
+
+const closeDetails = document.getElementById("close-details");
+
+if(detailsPanel && openDetails){
+
+    openDetails.onclick = () => {
+
+        detailsPanel.classList.add("show");
+
+    };
+
+}
+
+if(closeDetails){
+
+    closeDetails.onclick = () => {
+
+        detailsPanel.classList.remove("show");
+
+       
+    };
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.key==="Escape"){
+
+        detailsPanel.classList.remove("show");
+
+    }
+
+});
 
 </script>
 
