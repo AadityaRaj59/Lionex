@@ -134,7 +134,6 @@ async function createPeerConnection() {
     if (peerConnection) {
 
         peerConnection.close();
-
         peerConnection = null;
 
     }
@@ -147,80 +146,108 @@ async function createPeerConnection() {
 
     localStream = window.localStream;
 
-    peerConnection = new RTCPeerConnection(
-
-        rtcConfig
-
-    );
+    peerConnection = new RTCPeerConnection(rtcConfig);
 
     window.peerConnection = peerConnection;
 
+    console.log("🎤 Adding local tracks...");
+
     localStream.getTracks().forEach(track => {
 
-        peerConnection.addTrack(
+        console.log("➕ Track:", track.kind, track.label);
 
-            track,
-
-            localStream
-
-        );
+        peerConnection.addTrack(track, localStream);
 
     });
 
-    peerConnection.ontrack = (event) => {
+    /* ==========================================
+       REMOTE AUDIO
+    ========================================== */
+
+    peerConnection.ontrack = async (event) => {
+
+        console.log("🎧 Remote track received");
 
         remoteStream = event.streams[0];
 
-        let audio = document.getElementById(
-
-            "remote-audio"
-
-        );
+        let audio = document.getElementById("remote-audio");
 
         if (!audio) {
 
-            audio = document.createElement(
-
-                "audio"
-
-            );
+            audio = document.createElement("audio");
 
             audio.id = "remote-audio";
-
             audio.autoplay = true;
+            audio.playsInline = true;
 
-            document.body.appendChild(
-
-                audio
-
-            );
+            document.body.appendChild(audio);
 
         }
 
         audio.srcObject = remoteStream;
 
-    };
+        try {
 
-    peerConnection.onicecandidate = (event) => {
+            await audio.play();
 
-        if (!event.candidate) {
-
-            return;
+            console.log("✅ Remote audio playing");
 
         }
 
-        callSocket.emit(
+        catch (err) {
 
-            "ice-candidate",
+            console.error("❌ Audio play failed:", err);
 
-            {
+        }
 
-                to: window.getCurrentCaller(),
+    };
 
-                candidate: event.candidate
+    /* ==========================================
+       ICE CANDIDATES
+    ========================================== */
 
-            }
+    peerConnection.onicecandidate = (event) => {
 
+        if (!event.candidate) return;
+
+        console.log("🧊 Sending ICE:", event.candidate.type);
+
+        callSocket.emit("ice-candidate", {
+
+            to: window.getCurrentCaller(),
+            candidate: event.candidate
+
+        });
+
+    };
+
+    /* ==========================================
+       CONNECTION DEBUG
+    ========================================== */
+
+    peerConnection.onconnectionstatechange = () => {
+
+        console.log(
+            "🟢 Connection State:",
+            peerConnection.connectionState
+        );
+
+    };
+
+    peerConnection.oniceconnectionstatechange = () => {
+
+        console.log(
+            "🧊 ICE State:",
+            peerConnection.iceConnectionState
+        );
+
+    };
+
+    peerConnection.onsignalingstatechange = () => {
+
+        console.log(
+            "📡 Signaling State:",
+            peerConnection.signalingState
         );
 
     };
@@ -228,6 +255,7 @@ async function createPeerConnection() {
     registerPeerEvents();
 
 }
+
 /* =========================================================
    OUTGOING CALL
 ========================================================= */
@@ -238,55 +266,38 @@ async function createPeerConnection() {
 
 async function callUser(username = null, avatar = null) {
 
-    // Prevent multiple calls
     if (window.isCallInProgress()) {
 
-        console.log("Call already in progress.");
+        console.log("⚠️ Call already in progress.");
 
         return;
 
     }
 
-    // Determine receiver
     const receiver = username || window.chatUser;
 
     if (!receiver) {
 
-        console.error("No user selected for calling.");
+        console.error("❌ No receiver selected.");
 
         return;
 
     }
 
-    // Determine avatar
     const receiverAvatar = avatar || window.chatAvatar || "";
 
-    // Save globally
     window.chatUser = receiver;
     window.chatAvatar = receiverAvatar;
-
     window.setCurrentCaller(receiver);
 
     console.log("========== OUTGOING CALL ==========");
-
-    console.log("Caller   :", window.currentUser);
-
-    console.log("Receiver :", receiver);
-
-    console.log("Avatar   :", receiverAvatar);
-
-    console.log("Socket   :", callSocket.id);
-
+    console.log("Caller      :", window.currentUser);
+    console.log("Receiver    :", receiver);
+    console.log("Avatar      :", receiverAvatar);
+    console.log("Socket ID   :", callSocket.id);
     console.log("===================================");
 
-    // Open Call UI
-    window.openCall(
-
-        receiver,
-
-        receiverAvatar
-
-    );
+    window.openCall(receiver, receiverAvatar);
 
     try {
 
@@ -294,13 +305,28 @@ async function callUser(username = null, avatar = null) {
 
         if (!peerConnection) {
 
-            throw new Error(
-
-                "Peer connection was not created."
-
-            );
+            throw new Error("PeerConnection was not created.");
 
         }
+
+        if (!localStream) {
+
+            throw new Error("Local stream is missing.");
+
+        }
+
+        console.log("🎤 Local Tracks:");
+
+        localStream.getTracks().forEach(track => {
+
+            console.log(
+                track.kind,
+                track.enabled,
+                track.readyState,
+                track.label
+            );
+
+        });
 
         window.setCallInProgress(true);
 
@@ -308,55 +334,39 @@ async function callUser(username = null, avatar = null) {
 
         window.startRingingTimeout();
 
+        console.log("📡 Creating Offer...");
+
         const offer = await peerConnection.createOffer({
 
             offerToReceiveAudio: true,
-
             offerToReceiveVideo: false
 
         });
 
-        await peerConnection.setLocalDescription(
+        console.log("✅ Offer Created");
 
-            offer
+        await peerConnection.setLocalDescription(offer);
 
-        );
+        console.log("✅ Local Description Set");
 
-        callSocket.emit(
+        callSocket.emit("call-user", {
 
-            "call-user",
+            from: window.currentUser,
+            to: receiver,
+            offer: peerConnection.localDescription,
+            avatar: receiverAvatar
 
-            {
+        });
 
-                from: window.currentUser,
-
-                to: receiver,
-
-                offer: offer,
-
-                avatar: receiverAvatar
-
-            }
-
-        );
-
-        console.log("📤 CALL EMIT COMPLETE");
+        console.log("📤 Call request sent.");
 
     }
 
     catch (error) {
 
-        console.error(
+        console.error("❌ Voice Call Error:", error);
 
-            "Voice Call Error:",
-
-            error
-
-        );
-
-        window.callStatus.textContent =
-
-            "Call Failed";
+        window.callStatus.textContent = "Call Failed";
 
         window.setCallInProgress(false);
 
