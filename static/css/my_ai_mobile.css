@@ -188,3 +188,39 @@
     }
 
 }
+
+@media (max-width:900px){
+
+    body{
+
+        overflow-y:auto !important;
+
+    }
+
+    .app{
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .main{
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .messages{
+
+        flex:none !important;
+
+        overflow:visible !important;
+
+        height:auto !important;
+
+    }
+
+}
