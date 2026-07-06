@@ -232,16 +232,13 @@ async function createPeerConnection() {
    OUTGOING CALL
 ========================================================= */
 
-async function callUser() {
+/* =========================================================
+   OUTGOING CALL (GLOBAL)
+========================================================= */
 
-    if (!window.chatUser) {
+async function callUser(username = null, avatar = null) {
 
-        console.error("No chat user selected.");
-
-        return;
-
-    }
-
+    // Prevent multiple calls
     if (window.isCallInProgress()) {
 
         console.log("Call already in progress.");
@@ -250,20 +247,44 @@ async function callUser() {
 
     }
 
-    window.setCurrentCaller(window.chatUser);
+    // Determine receiver
+    const receiver = username || window.chatUser;
+
+    if (!receiver) {
+
+        console.error("No user selected for calling.");
+
+        return;
+
+    }
+
+    // Determine avatar
+    const receiverAvatar = avatar || window.chatAvatar || "";
+
+    // Save globally
+    window.chatUser = receiver;
+    window.chatAvatar = receiverAvatar;
+
+    window.setCurrentCaller(receiver);
 
     console.log("========== OUTGOING CALL ==========");
+
     console.log("Caller   :", window.currentUser);
-    console.log("Receiver :", window.chatUser);
-    console.log("Avatar   :", window.chatAvatar);
+
+    console.log("Receiver :", receiver);
+
+    console.log("Avatar   :", receiverAvatar);
+
     console.log("Socket   :", callSocket.id);
+
     console.log("===================================");
 
+    // Open Call UI
     window.openCall(
 
-        window.chatUser,
+        receiver,
 
-        window.chatAvatar
+        receiverAvatar
 
     );
 
@@ -273,7 +294,11 @@ async function callUser() {
 
         if (!peerConnection) {
 
-            throw new Error("Peer connection was not created.");
+            throw new Error(
+
+                "Peer connection was not created."
+
+            );
 
         }
 
@@ -305,11 +330,11 @@ async function callUser() {
 
                 from: window.currentUser,
 
-                to: window.chatUser,
+                to: receiver,
 
                 offer: offer,
 
-                avatar: window.chatAvatar
+                avatar: receiverAvatar
 
             }
 
@@ -340,6 +365,10 @@ async function callUser() {
     }
 
 }
+
+// Global function
+window.callUser = callUser;
+
 
 /* =========================================================
    CALL BUTTON
