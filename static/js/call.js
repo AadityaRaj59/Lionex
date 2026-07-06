@@ -122,16 +122,6 @@ async function createPeerConnection() {
 
     }
 
-    if (localStream) {
-
-        localStream.getTracks().forEach(track => {
-
-            track.stop();
-
-        });
-
-    }
-
     if (!window.localStream) {
 
         throw new Error("Local stream not available.");
