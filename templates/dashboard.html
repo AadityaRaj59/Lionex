@@ -353,6 +353,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 </script>
+<script>
+window.currentUser = "{{ session['user'] }}";
+</script>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+
+<script>
+window.currentUser = "{{ session['user'] }}";
+</script>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+
+{% include "components/call_modal.html" %}
 
 </body>
 </html>
