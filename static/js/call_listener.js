@@ -366,6 +366,42 @@ socket.on("incoming-call", (data) => {
 });
 
 /* =========================================================
+   PRESENCE
+========================================================= */
+
+socket.on("presence-update", (data) => {
+
+    if (!currentCaller) return;
+
+    const online = data.online_users || [];
+
+    if (online.includes(currentCaller)) {
+
+        if (
+            callStatus &&
+            callStatus.textContent === "User Offline"
+        ) {
+
+            callStatus.textContent = "Online";
+
+        }
+
+    } else {
+
+        if (
+            callStatus &&
+            callStatus.textContent === "Online"
+        ) {
+
+            callStatus.textContent = "User Offline";
+
+        }
+
+    }
+
+});
+
+/* =========================================================
    USER OFFLINE
 ========================================================= */
 

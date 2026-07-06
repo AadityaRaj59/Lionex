@@ -1,49 +1,35 @@
-window.socket = io({
+console.log("socket.js loaded");
 
-    transports: ["websocket", "polling"],
+if (typeof io === "undefined") {
 
-    reconnection: true,
+    console.error("Socket.IO library NOT loaded");
 
-    reconnectionAttempts: Infinity,
+} else {
 
-    reconnectionDelay: 1000
+    window.socket = io(window.location.origin);
 
-});
+    window.socket.on("connect", () => {
 
-window.socket.on("connect", () => {
-
-    console.log("🟢 Connected:", window.socket.id);
-
-    if (window.currentUser) {
+        console.log("✅ Socket connected:", window.socket.id);
 
         window.socket.emit("register", {
-
             username: window.currentUser
-
         });
 
-    }
+        console.log("✅ Register sent:", window.currentUser);
 
-});
+    });
 
-window.socket.on("disconnect", () => {
+    window.socket.on("disconnect", () => {
 
-    console.log("🔴 Disconnected");
+        console.log("❌ Socket disconnected");
 
-});
+    });
 
-window.socket.on("reconnect", () => {
+    window.socket.on("connect_error", (err) => {
 
-    console.log("🟢 Reconnected");
+        console.error("Socket connect error:", err);
 
-    if (window.currentUser) {
+    });
 
-        window.socket.emit("register", {
-
-            username: window.currentUser
-
-        });
-
-    }
-
-});
+}

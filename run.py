@@ -36,13 +36,11 @@ import requests
 # ================= APP CONFIG =================
 app = Flask(__name__)
 socketio = SocketIO(
-
     app,
-
     cors_allowed_origins="*",
-
-    async_mode="eventlet"
-
+    async_mode="threading",
+    logger=True,
+    engineio_logger=True
 )
 register_call_events(socketio)
 app.config.from_object(Config)
@@ -2560,6 +2558,8 @@ def chat_user(user2):
     if "user" not in session:
         return redirect("/login")
 
+    from routes.call import users
+
     conn = db()
 
     # ================= GET FRIENDS =================
@@ -2598,10 +2598,15 @@ def chat_user(user2):
         if not user:
             continue
 
-        online = False
+        socket_online = username in users
+
         last_seen_text = "Offline"
 
-        if user["last_seen"]:
+        if socket_online:
+
+            last_seen_text = "Online"
+
+        elif user["last_seen"]:
 
             try:
 
@@ -2611,13 +2616,7 @@ def chat_user(user2):
 
                 diff = datetime.now() - last_seen
 
-                online = diff < timedelta(minutes=2)
-
-                if online:
-
-                    last_seen_text = "Online"
-
-                elif diff < timedelta(hours=1):
+                if diff < timedelta(hours=1):
 
                     mins = int(diff.total_seconds() / 60)
                     last_seen_text = f"{mins} min ago"
@@ -2633,8 +2632,7 @@ def chat_user(user2):
 
                 else:
 
-                    days = diff.days
-                    last_seen_text = f"{days} days ago"
+                    last_seen_text = f"{diff.days} days ago"
 
             except Exception:
 
@@ -2645,12 +2643,12 @@ def chat_user(user2):
             "username": user["username"],
             "name": user["name"],
             "profile_pic": user["profile_pic"],
-            "online": online,
+            "online": socket_online,
             "last_seen": last_seen_text
 
         })
 
-    # ================= GET TARGET USER =================
+    # ================= TARGET USER =================
 
     target_user = conn.execute("""
         SELECT
@@ -2662,10 +2660,21 @@ def chat_user(user2):
         user2,
     )).fetchone()
 
-    online = False
-    status = "Offline"
+    online = user2 in users
+    status = "Online" if online else "Offline"
 
-    if target_user and target_user["last_seen"]:
+    print("\n========== CHAT DEBUG ==========")
+    print("Viewer       :", session["user"])
+    print("Target       :", user2)
+    print("Socket Users :", users)
+    print("Is Online    :", online)
+
+    if target_user:
+        print("DB Last Seen :", target_user["last_seen"])
+
+    print("===============================\n")
+
+    if not online and target_user and target_user["last_seen"]:
 
         try:
 
@@ -2675,13 +2684,7 @@ def chat_user(user2):
 
             diff = datetime.now() - last_seen
 
-            online = diff < timedelta(minutes=2)
-
-            if online:
-
-                status = "Online"
-
-            elif diff < timedelta(hours=1):
+            if diff < timedelta(hours=1):
 
                 mins = int(diff.total_seconds() / 60)
                 status = f"{mins} min ago"
@@ -2699,9 +2702,9 @@ def chat_user(user2):
 
                 status = f"{diff.days} days ago"
 
-        except Exception:
+        except Exception as e:
 
-            pass
+            print("LAST SEEN ERROR:", e)
 
     conn.close()
 
@@ -2711,7 +2714,8 @@ def chat_user(user2):
         user2=user2,
         online=online,
         status=status
-    )
+    )    
+    
 @app.route("/api/messages/<user2>")
 def get_messages(user2):
 

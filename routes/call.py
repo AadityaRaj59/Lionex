@@ -2,88 +2,110 @@ from flask import request
 from flask_socketio import emit
 
 users = {}
+sid_to_user = {}
+
+
+def broadcast_presence(socketio):
+    socketio.emit(
+        "presence-update",
+        {
+            "online_users": list(users.keys())
+        }
+    )
 
 
 def register_call_events(socketio):
 
     # =====================================================
-    # SOCKET CONNECT
+    # CONNECT
     # =====================================================
 
     @socketio.on("connect")
-    def connect():
+    def handle_connect():
 
-        print(f"[SOCKET CONNECT] {request.sid}")
+        print(f"\n🟢 CONNECT : {request.sid}")
 
     # =====================================================
-    # SOCKET DISCONNECT
+    # DISCONNECT
     # =====================================================
 
     @socketio.on("disconnect")
-    def disconnect():
+    def handle_disconnect():
 
         sid = request.sid
 
-        username = None
+        username = sid_to_user.pop(sid, None)
 
-        for user, user_sid in list(users.items()):
+        if username and users.get(username) == sid:
+            del users[username]
 
-            if user_sid == sid:
+        print("\n========== DISCONNECT ==========")
+        print("Username :", username)
+        print("Socket   :", sid)
+        print("Online   :", list(users.keys()))
+        print("================================")
 
-                username = user
-
-                del users[user]
-
-                break
-
-        print(f"[SOCKET DISCONNECT] {username}")
-        print("[ONLINE USERS]", list(users.keys()))
+        broadcast_presence(socketio)
 
     # =====================================================
-    # REGISTER USER
+    # REGISTER
     # =====================================================
 
     @socketio.on("register")
     def register(data):
+
+        if not isinstance(data, dict):
+            return
 
         username = data.get("username")
 
         if not username:
             return
 
-        if username in users:
+        old_sid = users.get(username)
 
-            print(f"[REGISTER] Updating socket for {username}")
+        if old_sid:
+            sid_to_user.pop(old_sid, None)
 
         users[username] = request.sid
+        sid_to_user[request.sid] = username
 
         print("\n========== REGISTER ==========")
         print("Username :", username)
         print("Socket   :", request.sid)
-        print("Online   :", list(users.keys()))
+        print("Users    :", users)
         print("==============================")
 
+        broadcast_presence(socketio)
+
     # =====================================================
-    # OUTGOING CALL
+    # CALL USER
     # =====================================================
 
     @socketio.on("call-user")
     def call_user(data):
+
+        if not isinstance(data, dict):
+            return
 
         caller = data.get("from")
         receiver = data.get("to")
         offer = data.get("offer")
         avatar = data.get("avatar", "")
 
-        print("\n========== CALL REQUEST ==========")
+        if not caller or not receiver or offer is None:
+            print("[CALL] Invalid payload")
+            return
+
+        print("\n========== CALL ==========")
         print("Caller   :", caller)
         print("Receiver :", receiver)
-        print("Online   :", list(users.keys()))
-        print("==================================")
+        print("Users    :", users)
+        print("==========================")
 
         if receiver not in users:
 
-            print(f"[CALL] {receiver} is OFFLINE")
+            print(f"[CALL] {receiver} OFFLINE")
 
             emit(
                 "user-offline",
@@ -105,7 +127,7 @@ def register_call_events(socketio):
             room=users[receiver]
         )
 
-        print(f"[CALL] Incoming call sent to {receiver}")
+        print(f"[CALL] Incoming call delivered -> {receiver}")
 
     # =====================================================
     # ACCEPT CALL
@@ -114,14 +136,18 @@ def register_call_events(socketio):
     @socketio.on("accept-call")
     def accept_call(data):
 
+        if not isinstance(data, dict):
+            return
+
         caller = data.get("to")
         answer = data.get("answer")
 
-        print(f"[CALL ACCEPTED] -> {caller}")
+        if not caller or answer is None:
+            return
 
         if caller not in users:
 
-            print("[CALL] Caller not online")
+            print(f"[CALL ACCEPT] {caller} offline")
 
             return
 
@@ -133,6 +159,8 @@ def register_call_events(socketio):
             room=users[caller]
         )
 
+        print(f"[CALL ACCEPTED] {caller}")
+
     # =====================================================
     # REJECT CALL
     # =====================================================
@@ -140,9 +168,13 @@ def register_call_events(socketio):
     @socketio.on("reject-call")
     def reject_call(data):
 
+        if not isinstance(data, dict):
+            return
+
         caller = data.get("to")
 
-        print(f"[CALL REJECTED] -> {caller}")
+        if not caller:
+            return
 
         if caller not in users:
             return
@@ -153,21 +185,30 @@ def register_call_events(socketio):
             room=users[caller]
         )
 
+        print(f"[CALL REJECTED] {caller}")
+
     # =====================================================
-    # ICE CANDIDATES
+    # ICE CANDIDATE
     # =====================================================
 
     @socketio.on("ice-candidate")
     def ice_candidate(data):
 
+        if not isinstance(data, dict):
+            return
+
         receiver = data.get("to")
         candidate = data.get("candidate")
 
-        print(f"[ICE] Forwarding candidate -> {receiver}")
+        if not receiver or candidate is None:
+            return
 
         if receiver not in users:
 
-            print("[ICE] Receiver not online")
+            print("\n========== ICE ==========")
+            print("Receiver :", receiver)
+            print("Users    :", users)
+            print("=========================")
 
             return
 
@@ -186,9 +227,13 @@ def register_call_events(socketio):
     @socketio.on("end-call")
     def end_call(data):
 
+        if not isinstance(data, dict):
+            return
+
         receiver = data.get("to")
 
-        print(f"[CALL ENDED] -> {receiver}")
+        if not receiver:
+            return
 
         if receiver not in users:
             return
@@ -198,3 +243,5 @@ def register_call_events(socketio):
             {},
             room=users[receiver]
         )
+
+        print(f"[CALL ENDED] {receiver}")
