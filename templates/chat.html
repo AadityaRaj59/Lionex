@@ -35,6 +35,11 @@
     href="{{ url_for('static', filename='css/chat.css') }}"
 >
 
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/call.css') }}"
+>
+
 </head>
 
 <body>
@@ -370,10 +375,12 @@
 
     <!-- Voice Call -->
 
-    <button
-        class="header-btn"
-        title="Call"
-    >
+<button
+    class="header-btn"
+    id="voice-call-btn"
+    title="Voice Call"
+    onclick="callUser()"
+>
 
         <svg
             viewBox="0 0 24 24"
@@ -775,6 +782,8 @@
 
 </div>
 {% endif %}
+
+{% include "components/call_modal.html" %}
 
 </main>
 
@@ -1522,6 +1531,17 @@ document.addEventListener("keydown",(e)=>{
 });
 
 </script>
+
+<script>
+
+window.currentUser = "{{ session['user'] }}";
+window.chatUser = "{{ user2 }}";
+window.chatAvatar = "{{ profile_photo if profile_photo else '' }}";
+</script>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/call.js') }}"></script>
 
 </body>
 

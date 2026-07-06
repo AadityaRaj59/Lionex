@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+users.db
+*.db
+
+logs/
+*.log
+
+.env
+
+.vscode/
+.idea/
+
+static/uploads/generated/

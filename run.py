@@ -3,6 +3,8 @@ load_dotenv(override=True)
 import base64
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
+from flask_socketio import SocketIO
+from routes.call import register_call_events
 from ai.ai_worker import ai_post_worker
 from utils.database import db
 from config.settings import Config
@@ -33,6 +35,16 @@ import requests
 
 # ================= APP CONFIG =================
 app = Flask(__name__)
+socketio = SocketIO(
+
+    app,
+
+    cors_allowed_origins="*",
+
+    async_mode="eventlet"
+
+)
+register_call_events(socketio)
 app.config.from_object(Config)
 app.secret_key = app.config["SECRET_KEY"]
 
@@ -2198,76 +2210,106 @@ def edit_profile():
 
     conn = db()
 
+    username = session["user"]
+
     name = request.form.get("name", "")
     bio = request.form.get("bio", "")
     website = request.form.get("website", "")
     location = request.form.get("location", "")
+    education = request.form.get("education", "")
 
     profile_pic = request.files.get("profile_pic")
     banner_pic = request.files.get("banner_pic")
 
-    profile_filename = None
-    banner_filename = None
+    user_folder = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        username,
+        "posts"
+    )
+
+    os.makedirs(
+        user_folder,
+        exist_ok=True
+    )
+
+    # ==========================================
+    # PROFILE PICTURE
+    # ==========================================
 
     if profile_pic and profile_pic.filename:
 
-        profile_filename = (
-            session["user"] + "_profile.png"
+        profile_filename = f"{username}_profile.png"
+
+        profile_path = os.path.join(
+            user_folder,
+            profile_filename
         )
 
-        profile_pic.save(
-            os.path.join(
-                app.config["UPLOAD_FOLDER"],
-                profile_filename
-            )
-        )
+        profile_pic.save(profile_path)
 
-        conn.execute("""
+        conn.execute(
+            """
             UPDATE users
             SET profile_pic=?
             WHERE username=?
-        """, (
-            profile_filename,
-            session["user"]
-        ))
-
-    if banner_pic and banner_pic.filename:
-
-        banner_filename = (
-            session["user"] + "_banner.png"
-        )
-
-        banner_pic.save(
-            os.path.join(
-                app.config["UPLOAD_FOLDER"],
-                banner_filename
+            """,
+            (
+                f"{username}/posts/{profile_filename}",
+                username
             )
         )
 
-        conn.execute("""
+    # ==========================================
+    # BANNER
+    # ==========================================
+
+    if banner_pic and banner_pic.filename:
+
+        banner_filename = f"{username}_banner.png"
+
+        banner_path = os.path.join(
+            user_folder,
+            banner_filename
+        )
+
+        banner_pic.save(banner_path)
+
+        conn.execute(
+            """
             UPDATE users
             SET banner_pic=?
             WHERE username=?
-        """, (
-            banner_filename,
-            session["user"]
-        ))
+            """,
+            (
+                f"{username}/posts/{banner_filename}",
+                username
+            )
+        )
 
-    conn.execute("""
+    # ==========================================
+    # PROFILE INFO
+    # ==========================================
+
+    conn.execute(
+        """
         UPDATE users
         SET
             name=?,
             bio=?,
             website=?,
-            location=?
+            location=?,
+            education=?
         WHERE username=?
-    """, (
-        name,
-        bio,
-        website,
-        location,
-        session["user"]
-    ))
+        """,
+        (
+            name,
+            bio,
+            website,
+            location,
+            education,
+            username
+        )
+    )
 
     conn.commit()
     conn.close()
@@ -2275,7 +2317,7 @@ def edit_profile():
     return redirect(
         url_for(
             "profile",
-            username=session["user"]
+            username=username
         )
     )
 # ================= EDIT BIO =================
@@ -3248,21 +3290,35 @@ if __name__ == "__main__":
     app.register_blueprint(root_bp)
 
     with app.app_context():
+
         init_db()
 
     threading.Thread(
+
         target=lionex_ai_worker,
+
         daemon=True
+
     ).start()
 
     threading.Thread(
+
         target=ai_post_worker,
+
         daemon=True
+
     ).start()
 
-    app.run(
+    socketio.run(
+
+        app,
+
         host="0.0.0.0",
+
         port=5000,
+
         debug=False,
+
         use_reloader=False
+
     )
