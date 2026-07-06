@@ -9,9 +9,6 @@ let callTimer = null;
 let seconds = 0;
 let callInProgress = false;
 
-let muted = false;
-let speakerEnabled = true;
-
 let ringingTimeout = null;
 
 /* =========================================================
@@ -146,43 +143,6 @@ function closeCall() {
 
 }
 
-/* =========================================================
-   TIMER
-========================================================= */
-
-function startTimer() {
-
-    clearInterval(callTimer);
-
-    seconds = 0;
-
-    callTimer = setInterval(() => {
-
-        seconds++;
-
-        const mins =
-
-        String(
-
-            Math.floor(seconds / 60)
-
-        ).padStart(2, "0");
-
-        const secs =
-
-        String(
-
-            seconds % 60
-
-        ).padStart(2, "0");
-
-        callTime.textContent =
-
-            `${mins}:${secs}`;
-
-    }, 1000);
-
-}
 
 /* =========================================================
    TIMEOUT
@@ -194,9 +154,7 @@ function startRingingTimeout() {
 
     ringingTimeout = setTimeout(() => {
 
-        callStatus.textContent =
-
-            "No Answer";
+        callStatus.textContent = "No Answer";
 
         socket.emit(
 
@@ -228,15 +186,42 @@ function stopRingingTimeout() {
 
 }
 
-const oldStartTimer = startTimer;
+/* =========================================================
+   TIMER
+========================================================= */
 
-startTimer = function () {
+function startTimer() {
 
     stopRingingTimeout();
 
-    oldStartTimer();
+    clearInterval(callTimer);
 
-};
+    seconds = 0;
+
+    callTimer = setInterval(() => {
+
+        seconds++;
+
+        const mins = String(
+
+            Math.floor(seconds / 60)
+
+        ).padStart(2, "0");
+
+        const secs = String(
+
+            seconds % 60
+
+        ).padStart(2, "0");
+
+        callTime.textContent =
+
+            `${mins}:${secs}`;
+
+    }, 1000);
+
+}
+
 
 /* =========================================================
    RESET
@@ -254,25 +239,39 @@ function resetCallState() {
 
     callInProgress = false;
 
-    muted = false;
-
-    speakerEnabled = true;
-
     window.pendingOffer = null;
+
+    if (window.localStream) {
+
+        window.localStream.getTracks().forEach(track => {
+
+            track.stop();
+
+        });
+
+    }
 
     window.localStream = null;
 
+    if (window.peerConnection) {
+
+        window.peerConnection.close();
+
+    }
+
     window.peerConnection = null;
 
-    window.pendingCandidates = [];
+    const audio = document.getElementById(
 
-    window.callState = {
+        "remote-audio"
 
-        currentCaller: null,
+    );
 
-        callInProgress: false
+    if (audio) {
 
-    };
+        audio.srcObject = null;
+
+    }
 
     if (muteBtn) {
 
@@ -329,6 +328,7 @@ function resetCallState() {
     }
 
 }
+
 /* =========================================================
    INCOMING CALL
 ========================================================= */
@@ -489,79 +489,7 @@ if (declineBtn) {
 
 }
 
-/* =========================================================
-   MUTE
-========================================================= */
 
-if (muteBtn) {
-
-    muteBtn.onclick = () => {
-
-        muted = !muted;
-
-        muteBtn.classList.toggle(
-
-            "active",
-
-            muted
-
-        );
-
-        muteBtn.textContent =
-
-            muted
-
-            ? "🔇"
-
-            : "🎤";
-
-    };
-
-}
-
-/* =========================================================
-   SPEAKER
-========================================================= */
-
-if (speakerBtn) {
-
-    speakerBtn.onclick = () => {
-
-        const audio =
-
-            document.getElementById(
-
-                "remote-audio"
-
-            );
-
-        if (audio) {
-
-            speakerEnabled = !speakerEnabled;
-
-            audio.muted = !speakerEnabled;
-
-        }
-
-        speakerBtn.classList.toggle(
-
-            "active",
-
-            !speakerEnabled
-
-        );
-
-        speakerBtn.textContent =
-
-            speakerEnabled
-
-            ? "🔊"
-
-            : "🔈";
-
-    };
-
-}
 
 /* =========================================================
    GLOBAL HELPERS
@@ -660,14 +588,6 @@ window.localStream = null;
 
 window.peerConnection = null;
 
-window.pendingCandidates = [];
 
-window.callState = {
-
-    currentCaller: null,
-
-    callInProgress: false
-
-};
 
 console.log("✅ call_listener.js loaded");

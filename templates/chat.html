@@ -1537,12 +1537,19 @@ document.addEventListener("keydown",(e)=>{
 window.currentUser = "{{ session['user'] }}";
 window.chatUser = "{{ user2 }}";
 window.chatAvatar = "{{ profile_photo if profile_photo else '' }}";
+
 </script>
 
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
 
 <script src="{{ url_for('static', filename='js/call.js') }}"></script>
 
 </body>
+
+</html>
 
 </html>
