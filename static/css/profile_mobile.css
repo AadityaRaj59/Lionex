@@ -882,3 +882,13 @@ margin:0 10px;
 }
 
 }
+
+.mobile-nav-wrapper {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .mobile-nav-wrapper {
+        display: block !important;
+    }
+}

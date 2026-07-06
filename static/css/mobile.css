@@ -1,3 +1,8 @@
+/* Hide mobile navigation everywhere by default */
+.mobile-nav {
+    display: none !important;
+}
+
 .mobile-top-section{
     display:none;
 }
@@ -161,6 +166,11 @@
 ==================================================*/
 
 @media (max-width:900px){
+
+
+.mobile-nav{
+    display:flex !important;
+}
 
 .create-post-card{
 

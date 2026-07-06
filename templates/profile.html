@@ -78,13 +78,12 @@
 
             <div class="profile-cover">
 
-                {% if profile_user.banner_pic %}
+{% if profile_user.banner_pic %}
+<img
+    src="{{ url_for('static', filename='uploads/' + profile_user.banner_pic) }}"
+    alt="Banner">
 
-                <img
-                    src="{{ url_for('static', filename='uploads/' + profile_user.banner_pic) }}"
-                    alt="Banner">
-
-                {% else %}
+{% else %}
 
                 <div class="cover-placeholder"></div>
 
@@ -103,6 +102,7 @@
 <div class="profile-avatar-wrapper">
 
     {% if profile_user.profile_pic %}
+    
 
         {% if profile_user.profile_pic.startswith('uploads/') %}
 
@@ -896,7 +896,9 @@
 </div>
 
 <!-- MOBILE NAVIGATION -->
-{% include "components/mobile_nav.html" %}
+<div class="mobile-nav-wrapper">
+    {% include "components/mobile_nav.html" %}
+</div>
 
 <script src="https://unpkg.com/lucide@latest"></script>
 
