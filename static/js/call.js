@@ -1,9 +1,13 @@
 const socket = window.socket;
 
+/* =========================================================
+   DEBUG
+========================================================= */
+
 socket.onAny((event, ...args) => {
 
     console.log(
-        "📥 SOCKET EVENT:",
+        "📥 SOCKET:",
         event,
         args
     );
@@ -30,254 +34,39 @@ socket.emit = ((originalEmit) => {
 
 })(socket.emit);
 
-
 /* =========================================================
-   VARIABLES
+   WEBRTC VARIABLES
 ========================================================= */
 
 let localStream = null;
+
 let peerConnection = null;
+
 let remoteStream = null;
-let callTimer = null;
-let seconds = 0;
-let currentCaller = null;
+
 let pendingCandidates = [];
-let callInProgress = false;
+
+let muted = false;
+
+let speakerEnabled = true;
 
 const rtcConfig = {
 
     iceServers: [
 
         {
+
             urls: [
+
                 "stun:stun.l.google.com:19302"
+
             ]
+
         }
 
     ]
 
 };
-
-/* =========================================================
-   UI
-========================================================= */
-
-const callModal = document.getElementById("call-modal");
-
-const callName = document.getElementById("call-name");
-
-const callStatus = document.getElementById("call-status");
-
-const callTime = document.getElementById("call-time");
-
-const callAvatar = document.getElementById("call-avatar");
-
-const incomingControls =
-document.getElementById("incoming-controls");
-
-const activeControls =
-document.getElementById("active-controls");
-
-const acceptBtn =
-document.getElementById("accept-call-btn");
-
-const declineBtn =
-document.getElementById("decline-call-btn");
-
-const muteBtn =
-document.getElementById("mute-btn");
-
-const speakerBtn =
-document.getElementById("speaker-btn");
-
-const endBtn =
-document.getElementById("end-call-btn");
-
-/* =========================================================
-   SOCKET
-========================================================= */
-
-socket.on("connect", () => {
-
-    console.log("Connected:", socket.id);
-
-    socket.emit(
-        "register",
-        {
-            username: window.currentUser
-        }
-    );
-
-    console.log(
-        "REGISTER SENT:",
-        window.currentUser
-    );
-
-});
-
-/* =========================================================
-   OPEN CALL WINDOW
-========================================================= */
-
-function openCall(name, avatar) {
-
-    currentCaller = name;
-
-    seconds = 0;
-
-    callName.textContent = name;
-
-    callStatus.textContent = "Calling...";
-
-    callTime.textContent = "00:00";
-
-    /* ==========================================
-       AVATAR
-    ========================================== */
-
-    if (avatar && avatar.trim() !== "") {
-
-        callAvatar.src = avatar;
-
-    } else {
-
-        callAvatar.src =
-            `/static/uploads/${name}/posts/${name}_profile.png`;
-
-    }
-
-    callAvatar.onerror = () => {
-
-        callAvatar.onerror = null;
-
-        callAvatar.src =
-            "/static/images/lionex_favicon.png";
-
-    };
-
-    /* ==========================================
-       RESET CONTROLS
-    ========================================== */
-
-    if (incomingControls) {
-
-        incomingControls.style.display = "none";
-
-    }
-
-    if (activeControls) {
-
-        activeControls.style.display = "flex";
-
-    }
-
-    /* ==========================================
-       RESET TIMER
-    ========================================== */
-
-    clearInterval(callTimer);
-
-    callTime.textContent = "00:00";
-
-    /* ==========================================
-       SHOW MODAL
-    ========================================== */
-
-    if (callModal) {
-
-        callModal.classList.remove("hidden");
-
-    }
-
-    console.log("Call UI opened for:", name);
-
-}
-
-/* =========================================================
-   CLOSE CALL
-========================================================= */
-
-function closeCall() {
-
-    clearInterval(callTimer);
-
-    clearTimeout(ringingTimeout);
-
-    if (localStream) {
-
-        localStream.getTracks().forEach(track => track.stop());
-
-        localStream = null;
-
-    }
-
-    if (peerConnection) {
-
-        peerConnection.close();
-
-        peerConnection = null;
-
-    }
-
-    resetCallState();
-
-    if (callModal) {
-
-        callModal.classList.add("hidden");
-
-    }
-
-    if (incomingControls) {
-
-        incomingControls.style.display = "none";
-
-    }
-
-    if (activeControls) {
-
-        activeControls.style.display = "none";
-
-    }
-
-    const audio = document.getElementById("remote-audio");
-
-    if (audio) {
-
-        audio.pause();
-
-        audio.srcObject = null;
-
-        audio.remove();
-
-    }
-
-}
-
-
-/* =========================================================
-   TIMER
-========================================================= */
-
-function startTimer() {
-
-    clearInterval(callTimer);
-
-    seconds = 0;
-
-    callTimer = setInterval(() => {
-
-        seconds++;
-
-        const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-
-        const secs = String(seconds % 60).padStart(2, "0");
-
-        callTime.textContent = `${mins}:${secs}`;
-
-    }, 1000);
-
-}
-
 
 /* =========================================================
    MICROPHONE
@@ -295,7 +84,13 @@ async function startVoice() {
 
         });
 
-        callStatus.textContent = "Microphone Ready";
+        window.localStream = localStream;
+
+        if (window.callStatus) {
+
+            window.callStatus.textContent = "Microphone Ready";
+
+        }
 
         await createPeerConnection();
 
@@ -307,12 +102,11 @@ async function startVoice() {
 
         alert("Microphone permission denied.");
 
-        closeCall();
+        window.closeCall();
 
     }
 
 }
-
 
 /* =========================================================
    PEER CONNECTION
@@ -320,11 +114,49 @@ async function startVoice() {
 
 async function createPeerConnection() {
 
-    peerConnection = new RTCPeerConnection(rtcConfig);
+    if (peerConnection) {
+
+        peerConnection.close();
+
+        peerConnection = null;
+
+    }
+
+    if (localStream) {
+
+        localStream.getTracks().forEach(track => {
+
+            track.stop();
+
+        });
+
+    }
+
+    if (!window.localStream) {
+
+        throw new Error("Local stream not available.");
+
+    }
+
+    localStream = window.localStream;
+
+    peerConnection = new RTCPeerConnection(
+
+        rtcConfig
+
+    );
+
+    window.peerConnection = peerConnection;
 
     localStream.getTracks().forEach(track => {
 
-        peerConnection.addTrack(track, localStream);
+        peerConnection.addTrack(
+
+            track,
+
+            localStream
+
+        );
 
     });
 
@@ -332,17 +164,29 @@ async function createPeerConnection() {
 
         remoteStream = event.streams[0];
 
-        let audio = document.getElementById("remote-audio");
+        let audio = document.getElementById(
+
+            "remote-audio"
+
+        );
 
         if (!audio) {
 
-            audio = document.createElement("audio");
+            audio = document.createElement(
+
+                "audio"
+
+            );
 
             audio.id = "remote-audio";
 
             audio.autoplay = true;
 
-            document.body.appendChild(audio);
+            document.body.appendChild(
+
+                audio
+
+            );
 
         }
 
@@ -352,23 +196,31 @@ async function createPeerConnection() {
 
     peerConnection.onicecandidate = (event) => {
 
-        if (!event.candidate) return;
+        if (!event.candidate) {
 
-        socket.emit("ice-candidate", {
+            return;
 
-            to: currentCaller || window.chatUser,
+        }
 
-            candidate: event.candidate
+        socket.emit(
 
-        });
+            "ice-candidate",
+
+            {
+
+                to: window.getCurrentCaller(),
+
+                candidate: event.candidate
+
+            }
+
+        );
 
     };
 
     registerPeerEvents();
 
 }
-
-
 /* =========================================================
    OUTGOING CALL
 ========================================================= */
@@ -383,7 +235,7 @@ async function callUser() {
 
     }
 
-    if (callInProgress) {
+    if (window.isCallInProgress()) {
 
         console.log("Call already in progress.");
 
@@ -391,34 +243,22 @@ async function callUser() {
 
     }
 
-    currentCaller = window.chatUser;
+    window.setCurrentCaller(window.chatUser);
 
     console.log("========== OUTGOING CALL ==========");
     console.log("Caller   :", window.currentUser);
-    console.log("Receiver :", currentCaller);
+    console.log("Receiver :", window.chatUser);
     console.log("Avatar   :", window.chatAvatar);
     console.log("Socket   :", socket.id);
     console.log("===================================");
 
-    openCall(
+    window.openCall(
 
-        currentCaller,
+        window.chatUser,
 
         window.chatAvatar
 
     );
-
-    if (incomingControls) {
-
-        incomingControls.style.display = "none";
-
-    }
-
-    if (activeControls) {
-
-        activeControls.style.display = "flex";
-
-    }
 
     try {
 
@@ -430,11 +270,11 @@ async function callUser() {
 
         }
 
-        callInProgress = true;
+        window.setCallInProgress(true);
 
-        callStatus.textContent = "Calling...";
+        window.callStatus.textContent = "Calling...";
 
-        startRingingTimeout();
+        window.startRingingTimeout();
 
         const offer = await peerConnection.createOffer({
 
@@ -458,7 +298,7 @@ async function callUser() {
 
                 from: window.currentUser,
 
-                to: currentCaller,
+                to: window.chatUser,
 
                 offer: offer,
 
@@ -470,33 +310,29 @@ async function callUser() {
 
         console.log("📤 CALL EMIT COMPLETE");
 
-        console.log({
-
-            from: window.currentUser,
-
-            to: currentCaller,
-
-            socket: socket.id
-
-        });
-
     }
 
     catch (error) {
 
-        console.error("Voice Call Error:", error);
+        console.error(
 
-        callStatus.textContent = "Call Failed";
+            "Voice Call Error:",
 
-        callInProgress = false;
+            error
 
-        closeCall();
+        );
+
+        window.callStatus.textContent =
+
+            "Call Failed";
+
+        window.setCallInProgress(false);
+
+        window.closeCall();
 
     }
 
 }
-
-
 
 /* =========================================================
    CALL BUTTON
@@ -504,223 +340,23 @@ async function callUser() {
 
 window.callUser = callUser;
 
-/* =========================================================
-   OUTGOING CALL STATUS
-========================================================= */
 
-socket.on(
-
-    "user-offline",
-
-    () => {
-
-        callStatus.textContent =
-
-            "User Offline";
-
-        setTimeout(
-
-            closeCall,
-
-            1500
-
-        );
-
-    }
-
-);
-
-socket.on(
-
-    "call-rejected",
-
-    () => {
-
-        callStatus.textContent =
-
-            "Call Declined";
-
-        setTimeout(
-
-            closeCall,
-
-            1500
-
-        );
-
-    }
-
-);
-
-socket.on(
-
-    "call-ended",
-
-    () => {
-
-        callStatus.textContent =
-
-            "Call Ended";
-
-        setTimeout(
-
-            closeCall,
-
-            1000
-
-        );
-
-    }
-
-);
-
-
-/* =========================================================
-   END CALL BUTTON
-========================================================= */
-
-if (endBtn) {
-
-    endBtn.onclick = () => {
-
-        console.log("========== END CALL ==========");
-        console.log("Caller :", window.currentUser);
-        console.log("Receiver :", currentCaller || window.chatUser);
-        console.log("Socket :", socket.id);
-        console.log("==============================");
-
-        if (
-
-            socket &&
-
-            socket.connected &&
-
-            (currentCaller || window.chatUser)
-
-        ) {
-
-            socket.emit(
-
-                "end-call",
-
-                {
-
-                    to: currentCaller || window.chatUser
-
-                }
-
-            );
-
-            console.log("📤 END CALL EMITTED");
-
-        } else {
-
-            console.warn(
-
-                "Unable to emit end-call.",
-
-                {
-
-                    connected: socket.connected,
-
-                    receiver: currentCaller || window.chatUser
-
-                }
-
-            );
-
-        }
-
-        callStatus.textContent = "Call Ended";
-
-        callInProgress = false;
-
-        stopRingingTimeout();
-
-        setTimeout(() => {
-
-            closeCall();
-
-        }, 300);
-
-    };
-
-}
-/* =========================================================
-   INCOMING CALL
-========================================================= */
-
-socket.on("incoming-call", async (data) => {
-
-    currentCaller = data.from;
-
-    callName.textContent = data.from;
-
-    callStatus.textContent = "Incoming Call";
-
-    callTime.textContent = "00:00";
-
-    seconds = 0;
-
-    if (data.avatar && data.avatar.trim() !== "") {
-
-        callAvatar.src = data.avatar;
-
-    } else {
-
-        callAvatar.src =
-        `/static/uploads/${data.from}/posts/${data.from}_profile.png`;
-
-    }
-
-    callAvatar.onerror = () => {
-
-        callAvatar.onerror = null;
-
-        callAvatar.src =
-        "/static/images/lionex_favicon.png";
-
-    };
-
-    if (callModal) {
-
-        callModal.classList.remove("hidden");
-
-    }
-
-    if (incomingControls) {
-
-        incomingControls.style.display = "flex";
-
-    }
-
-    if (activeControls) {
-
-        activeControls.style.display = "none";
-
-    }
-
-    window.pendingOffer = data.offer;
-
-    console.log("Incoming call from:", data.from);
-
-});
 
 /* =========================================================
    ACCEPT CALL
 ========================================================= */
 
-if (acceptBtn) {
+if (window.acceptBtn) {
 
-    acceptBtn.onclick = async () => {
+    window.acceptBtn.onclick = async () => {
 
         try {
 
-            incomingControls.style.display = "none";
+            window.incomingControls.style.display = "none";
 
-            activeControls.style.display = "flex";
+            window.activeControls.style.display = "flex";
 
-            callStatus.textContent = "Connecting...";
+            window.callStatus.textContent = "Connecting...";
 
             await startVoice();
 
@@ -732,7 +368,7 @@ if (acceptBtn) {
 
             if (!window.pendingOffer) {
 
-                throw new Error("No incoming offer found.");
+                throw new Error("No incoming offer.");
 
             }
 
@@ -746,7 +382,9 @@ if (acceptBtn) {
 
             );
 
-            const answer = await peerConnection.createAnswer();
+            const answer =
+
+                await peerConnection.createAnswer();
 
             await peerConnection.setLocalDescription(
 
@@ -754,7 +392,7 @@ if (acceptBtn) {
 
             );
 
-            stopRingingTimeout();
+            window.stopRingingTimeout();
 
             socket.emit(
 
@@ -762,7 +400,7 @@ if (acceptBtn) {
 
                 {
 
-                    to: currentCaller,
+                    to: window.getCurrentCaller(),
 
                     answer: answer
 
@@ -772,51 +410,33 @@ if (acceptBtn) {
 
             while (pendingCandidates.length) {
 
-                const candidate = pendingCandidates.shift();
+                const candidate =
 
-                try {
+                    pendingCandidates.shift();
 
-                    await peerConnection.addIceCandidate(
+                await peerConnection.addIceCandidate(
 
-                        new RTCIceCandidate(candidate)
+                    new RTCIceCandidate(candidate)
 
-                    );
-
-                }
-
-                catch (err) {
-
-                    console.error(
-
-                        "ICE Candidate Error:",
-
-                        err
-
-                    );
-
-                }
+                );
 
             }
 
-            console.log("Call accepted.");
+            console.log("✅ Call Accepted");
 
         }
 
         catch (err) {
 
-            console.error(
+            console.error(err);
 
-                "Accept Call Error:",
+            window.callStatus.textContent =
 
-                err
-
-            );
-
-            callStatus.textContent = "Connection Failed";
+                "Connection Failed";
 
             setTimeout(
 
-                closeCall,
+                window.closeCall,
 
                 1500
 
@@ -828,31 +448,6 @@ if (acceptBtn) {
 
 }
 
-/* =========================================================
-   DECLINE CALL
-========================================================= */
-
-if (declineBtn) {
-
-    declineBtn.onclick = () => {
-
-        socket.emit(
-
-            "reject-call",
-
-            {
-
-                to: currentCaller
-
-            }
-
-        );
-
-        closeCall();
-
-    };
-
-}
 
 
 /* =========================================================
@@ -867,15 +462,9 @@ socket.on(
 
         try {
 
-            stopRingingTimeout();
+            window.stopRingingTimeout();
 
-            if (!peerConnection) {
-
-                console.error("Peer connection not found.");
-
-                return;
-
-            }
+            if (!peerConnection) return;
 
             await peerConnection.setRemoteDescription(
 
@@ -887,29 +476,27 @@ socket.on(
 
             );
 
-            callStatus.textContent = "Connected";
+            window.callStatus.textContent =
 
-            startTimer();
+                "Connected";
 
-            console.log("Call connected.");
+            window.startTimer();
+
+            console.log("✅ Connected");
 
         }
 
         catch (err) {
 
-            console.error(
+            console.error(err);
 
-                "Failed to establish call:",
+            window.callStatus.textContent =
 
-                err
-
-            );
-
-            callStatus.textContent = "Connection Failed";
+                "Connection Failed";
 
             setTimeout(
 
-                closeCall,
+                window.closeCall,
 
                 1500
 
@@ -940,7 +527,11 @@ socket.on("ice-candidate", async (data) => {
 
     ) {
 
-        pendingCandidates.push(data.candidate);
+        pendingCandidates.push(
+
+            data.candidate
+
+        );
 
         return;
 
@@ -950,7 +541,11 @@ socket.on("ice-candidate", async (data) => {
 
         await peerConnection.addIceCandidate(
 
-            new RTCIceCandidate(data.candidate)
+            new RTCIceCandidate(
+
+                data.candidate
+
+            )
 
         );
 
@@ -981,7 +576,7 @@ function registerPeerEvents() {
 
     peerConnection.onconnectionstatechange = () => {
 
-        const state = 
+        const state =
 
             peerConnection.connectionState;
 
@@ -997,7 +592,7 @@ function registerPeerEvents() {
 
             case "connecting":
 
-                callStatus.textContent =
+                window.callStatus.textContent =
 
                     "Connecting...";
 
@@ -1005,23 +600,23 @@ function registerPeerEvents() {
 
             case "connected":
 
-                callStatus.textContent =
+                window.callStatus.textContent =
 
                     "Connected";
 
-                startTimer();
+                window.startTimer();
 
                 break;
 
             case "disconnected":
 
-                callStatus.textContent =
+                window.callStatus.textContent =
 
                     "Disconnected";
 
                 setTimeout(
 
-                    closeCall,
+                    window.closeCall,
 
                     1000
 
@@ -1031,13 +626,13 @@ function registerPeerEvents() {
 
             case "failed":
 
-                callStatus.textContent =
+                window.callStatus.textContent =
 
                     "Connection Failed";
 
                 setTimeout(
 
-                    closeCall,
+                    window.closeCall,
 
                     1500
 
@@ -1047,7 +642,7 @@ function registerPeerEvents() {
 
             case "closed":
 
-                closeCall();
+                window.closeCall();
 
                 break;
 
@@ -1069,32 +664,13 @@ function registerPeerEvents() {
 
 }
 
-
-/* =========================================================
-   UPDATE CREATEPEERCONNECTION
-========================================================= */
-
-/*
-At the END of createPeerConnection()
-
-add:
-
-registerPeerEvents();
-
-Do NOT create another peer connection.
-Just call this function after
-peerConnection has been created.
-*/
-
 /* =========================================================
    MUTE
 ========================================================= */
 
-let muted = false;
+if (window.muteBtn) {
 
-if (muteBtn) {
-
-    muteBtn.onclick = () => {
+    window.muteBtn.onclick = () => {
 
         if (!localStream) return;
 
@@ -1106,26 +682,33 @@ if (muteBtn) {
 
         });
 
-        muteBtn.classList.toggle("active", muted);
+        window.muteBtn.classList.toggle(
 
-        muteBtn.textContent =
+            "active",
 
-            muted ? "🔇" : "🎤";
+            muted
+
+        );
+
+        window.muteBtn.textContent =
+
+            muted
+
+            ? "🔇"
+
+            : "🎤";
 
     };
 
 }
 
-
 /* =========================================================
    SPEAKER
 ========================================================= */
 
-let speakerEnabled = true;
+if (window.speakerBtn) {
 
-if (speakerBtn) {
-
-    speakerBtn.onclick = () => {
+    window.speakerBtn.onclick = () => {
 
         const audio =
 
@@ -1141,7 +724,7 @@ if (speakerBtn) {
 
         audio.muted = !speakerEnabled;
 
-        speakerBtn.classList.toggle(
+        window.speakerBtn.classList.toggle(
 
             "active",
 
@@ -1149,7 +732,7 @@ if (speakerBtn) {
 
         );
 
-        speakerBtn.textContent =
+        window.speakerBtn.textContent =
 
             speakerEnabled
 
@@ -1162,170 +745,7 @@ if (speakerBtn) {
 }
 
 
-/* =========================================================
-   CALL TIMEOUT
-========================================================= */
-
-let ringingTimeout = null;
-
-function startRingingTimeout() {
-
-    clearTimeout(ringingTimeout);
-
-    ringingTimeout = setTimeout(() => {
-
-        if (
-
-            peerConnection &&
-
-            peerConnection.connectionState !== "connected"
-
-        ) {
-
-            callStatus.textContent =
-
-                "No Answer";
-
-            socket.emit(
-
-                "end-call",
-
-                {
-
-                    to: currentCaller ||
-
-                        window.chatUser
-
-                }
-
-            );
-
-            setTimeout(
-
-                closeCall,
-
-                1500
-
-            );
-
-        }
-
-    }, 30000);
-
-}
-
-function stopRingingTimeout() {
-
-    clearTimeout(ringingTimeout);
-
-}
-
-
-/* =========================================================
-   UPDATE TIMER
-========================================================= */
-
-const oldStartTimer = startTimer;
-
-startTimer = function () {
-
-    stopRingingTimeout();
-
-    oldStartTimer();
-
-};
-
-
-/* =========================================================
-   COMPLETE CLEANUP
-========================================================= */
-
-function resetCallState() {
-
-    clearInterval(callTimer);
-
-    clearTimeout(ringingTimeout);
-
-    seconds = 0;
-
-    pendingCandidates = [];
-
-    currentCaller = null;
-
-    callInProgress = false;
-
-    window.pendingOffer = null;
-
-    muted = false;
-
-    speakerEnabled = true;
-
-    if (muteBtn) {
-
-        muteBtn.classList.remove("active");
-
-        muteBtn.textContent = "🎤";
-
-    }
-
-    if (speakerBtn) {
-
-        speakerBtn.classList.remove("active");
-
-        speakerBtn.textContent = "🔊";
-
-    }
-
-    callTime.textContent = "00:00";
-
-    callStatus.textContent = "Calling...";
-
-}
-
-
-
-/* =========================================================
-   PAGE CLOSE
-========================================================= */
-
-window.addEventListener(
-
-    "beforeunload",
-
-    () => {
-
-        socket.emit(
-
-            "end-call",
-
-            {
-
-                to: currentCaller ||
-
-                    window.chatUser
-
-            }
-
-        );
-
-        if (peerConnection) {
-
-            peerConnection.close();
-
-        }
-
-        if (localStream) {
-
-            localStream.getTracks().forEach(
-
-                track => track.stop()
-
-            );
-
-        }
-
-    }
-
-);
+window.startVoice = startVoice;
+window.createPeerConnection = createPeerConnection;
 
 console.log("✅ call.js loaded");

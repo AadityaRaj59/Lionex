@@ -573,7 +573,29 @@ window.startTimer = startTimer;
 window.startRingingTimeout = startRingingTimeout;
 window.stopRingingTimeout = stopRingingTimeout;
 window.resetCallState = resetCallState;
+window.callModal = callModal;
 
+window.callName = callName;
+
+window.callStatus = callStatus;
+
+window.callTime = callTime;
+
+window.callAvatar = callAvatar;
+
+window.incomingControls = incomingControls;
+
+window.activeControls = activeControls;
+
+window.acceptBtn = acceptBtn;
+
+window.declineBtn = declineBtn;
+
+window.muteBtn = muteBtn;
+
+window.speakerBtn = speakerBtn;
+
+window.endBtn = endBtn;
 /* =========================================================
    GLOBAL CALL STATE
 ========================================================= */
