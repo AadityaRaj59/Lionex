@@ -1,39 +1,56 @@
-const socket = window.socket;
+const callSocket = window.socket;
+
+if (!callSocket) {
+
+    throw new Error(
+
+        "window.socket is undefined. Check script loading order."
+
+    );
+
+}
 
 /* =========================================================
    DEBUG
 ========================================================= */
 
-socket.onAny((event, ...args) => {
+callSocket.onAny((event, ...args) => {
 
     console.log(
+
         "📥 SOCKET:",
+
         event,
+
         args
+
     );
 
 });
 
-socket.emit = ((originalEmit) => {
+const originalEmit = callSocket.emit.bind(callSocket);
 
-    return function (event, data) {
+callSocket.emit = function (event, data) {
 
-        console.log(
-            "📤 EMIT:",
-            event,
-            data
-        );
+    console.log(
 
-        return originalEmit.call(
-            socket,
-            event,
-            data
-        );
+        "📤 EMIT:",
 
-    };
+        event,
 
-})(socket.emit);
+        data
 
+    );
+
+    return originalEmit(
+
+        event,
+
+        data
+
+    );
+
+};
 /* =========================================================
    WEBRTC VARIABLES
 ========================================================= */
@@ -192,7 +209,7 @@ async function createPeerConnection() {
 
         }
 
-        socket.emit(
+        callSocket.emit(
 
             "ice-candidate",
 
@@ -239,7 +256,7 @@ async function callUser() {
     console.log("Caller   :", window.currentUser);
     console.log("Receiver :", window.chatUser);
     console.log("Avatar   :", window.chatAvatar);
-    console.log("Socket   :", socket.id);
+    console.log("Socket   :", callSocket.id);
     console.log("===================================");
 
     window.openCall(
@@ -280,7 +297,7 @@ async function callUser() {
 
         );
 
-        socket.emit(
+        callSocket.emit(
 
             "call-user",
 
@@ -384,7 +401,7 @@ if (window.acceptBtn) {
 
             window.stopRingingTimeout();
 
-            socket.emit(
+            callSocket.emit(
 
                 "accept-call",
 
@@ -444,7 +461,7 @@ if (window.acceptBtn) {
    CALL ACCEPTED
 ========================================================= */
 
-socket.on(
+callSocket.on(
 
     "call-accepted",
 
@@ -503,7 +520,7 @@ socket.on(
    ICE CANDIDATES
 ========================================================= */
 
-socket.on("ice-candidate", async (data) => {
+callSocket.on("ice-candidate", async (data) => {
 
     if (!data.candidate) return;
 
