@@ -224,3 +224,59 @@
     }
 
 }
+
+/* ==========================================
+   FIX CHROME MOBILE SCROLL
+========================================== */
+
+@media (max-width:900px){
+
+    body{
+
+        overflow-y:auto !important;
+
+        overflow-x:hidden !important;
+
+        height:auto !important;
+
+    }
+
+    .app{
+
+        display:block !important;
+
+        height:auto !important;
+
+        min-height:100vh !important;
+
+    }
+
+    .main{
+
+        display:block !important;
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .welcome{
+
+        display:flex;
+
+    }
+
+    .messages{
+
+        display:flex;
+
+        overflow:visible !important;
+
+        height:auto !important;
+
+        min-height:0 !important;
+
+    }
+
+}
