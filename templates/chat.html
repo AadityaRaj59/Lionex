@@ -314,29 +314,29 @@
 
         </div>
 
-        <div class="chat-user-info">
+<div class="chat-user-info">
 
-            <h2>
+    <h2>
 
-                {{ user2 }}
+        {{ user2 }}
 
-            </h2>
+    </h2>
 
-            <span>
+    <span id="chat-status">
 
-                {% if online %}
+        {% if online %}
 
-                    Online
+            Online
 
-                {% else %}
+        {% else %}
 
-                    {{ status }}
+            {{ status }}
 
-                {% endif %}
+        {% endif %}
 
-            </span>
+    </span>
 
-        </div>
+</div>
 
     </div>
 
@@ -762,6 +762,7 @@
 </aside>
 
 {% else %}
+
 <!-- =======================================================
      EMPTY CHAT
 ======================================================= -->
@@ -1537,6 +1538,32 @@ document.addEventListener("keydown",(e)=>{
 window.currentUser = "{{ session['user'] }}";
 window.chatUser = "{{ user2 }}";
 window.chatAvatar = "{{ profile_photo if profile_photo else '' }}";
+
+const chatStatus = document.getElementById("chat-status");
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (!window.socket || !chatStatus) return;
+
+    window.socket.on("presence-update", (data) => {
+
+        console.log("Presence:", data.online_users);
+
+        if (!window.chatUser) return;
+
+        if (data.online_users.includes(window.chatUser)) {
+
+            chatStatus.textContent = "Online";
+
+        } else {
+
+            chatStatus.textContent = "Offline";
+
+        }
+
+    });
+
+});
 
 </script>
 
