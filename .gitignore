@@ -1,17 +1,36 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
+*.pyd
 
-users.db
-*.db
+# Virtual Environment
+venv/
+.venv/
+env/
 
+# Environment variables
+.env
+
+# SQLite databases (optional if you don't want them in Git)
+# users.db
+
+# Logs
 logs/
 *.log
 
-.env
-
+# IDE
 .vscode/
 .idea/
 
-static/uploads/generated/
+# OS
+.DS_Store
+Thumbs.db
+
+# Python build
+build/
+dist/
+*.egg-info/
+
+# Uploaded media
+static/uploads/
