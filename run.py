@@ -1,40 +1,110 @@
 from dotenv import load_dotenv
 load_dotenv(override=True)
+
+# =====================================================
+# STANDARD LIBRARIES
+# =====================================================
+
+import os
+import re
+import time
 import base64
+import random
+import sqlite3
+import secrets
+import threading
+import smtplib
+import requests
+
+from datetime import datetime, timedelta
+from email.mime.text import MIMEText
+
+# =====================================================
+# FLASK
+# =====================================================
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    Response,
+    stream_with_context
+)
+
+from flask_socketio import SocketIO
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
+# =====================================================
+# CONFIG
+# =====================================================
+
+from config.settings import Config
+from utils.database import db
+
+# =====================================================
+# AUTH
+# =====================================================
+
+from auth.oauth import init_oauth
+
+# =====================================================
+# AI
+# =====================================================
+
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
-from flask_socketio import SocketIO
-from routes.call import register_call_events
-from ai.ai_worker import ai_post_worker
-from utils.database import db
-from config.settings import Config
 from ai.ai_dm import generate_ai_reply
-from auth.oauth import init_oauth
-from root.routes import root_bp
+from ai.ai_worker import ai_post_worker
+from ai.router import handle_ai
+from ai.openai_api import ask_myai, ask_citizen
+
 from ai.memory import (
     save_memory,
     get_memory_text,
     forget_text
 )
-import os
-from flask import Flask, render_template, request, redirect, url_for, session, Response, stream_with_context
-import sqlite3
-import secrets
-import random
-from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime, timedelta
-import smtplib
-from ai.router import handle_ai
-from ai.openai_api import ask_myai
-from ai.openai_api import ask_citizen
-from email.mime.text import MIMEText
-import re
-import threading
-import time
-import requests
 
-# ================= APP CONFIG =================
+# =====================================================
+# ROOT
+# =====================================================
+
+from root.routes import root_bp
+
+# =====================================================
+# SOCKET
+# =====================================================
+
+from routes.call import register_call_events
+
+# =====================================================
+# FUTURE BLUEPRINTS
+# =====================================================
+
+# from routes.video import video_bp
+# from routes.reels import reels_bp
+# from routes.posts import posts_bp
+# from routes.chat import chat_bp
+# from routes.profile import profile_bp
+# from routes.dashboard import dashboard_bp
+# from routes.notifications import notifications_bp
+# from routes.search import search_bp
+
+# =====================================================
+# APP CONFIG
+# =====================================================
+
 app = Flask(__name__)
+
+app.config.from_object(Config)
+app.secret_key = app.config["SECRET_KEY"]
+
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",
@@ -42,18 +112,69 @@ socketio = SocketIO(
     logger=True,
     engineio_logger=True
 )
+
 register_call_events(socketio)
-app.config.from_object(Config)
-app.secret_key = app.config["SECRET_KEY"]
 
 init_oauth(app)
 
-# ================= PATHS =================
+# =====================================================
+# STORAGE PATHS
+# =====================================================
+
+UPLOAD_FOLDER = app.config["UPLOAD_FOLDER"]
 
 os.makedirs(
-    app.config["UPLOAD_FOLDER"],
+    UPLOAD_FOLDER,
     exist_ok=True
 )
+
+# Shared folders
+
+GENERATED_FOLDER = os.path.join(
+    UPLOAD_FOLDER,
+    "generated"
+)
+
+AI_FOLDER = os.path.join(
+    UPLOAD_FOLDER,
+    "ai"
+)
+
+os.makedirs(
+    GENERATED_FOLDER,
+    exist_ok=True
+)
+
+os.makedirs(
+    AI_FOLDER,
+    exist_ok=True
+)
+
+# =====================================================
+# USER MEDIA STRUCTURE (Created Automatically)
+# =====================================================
+
+"""
+Each user will have:
+
+static/uploads/
+
+    <username>/
+
+        posts/
+
+        profile/
+            profile.png
+            banner.png
+
+        videos/
+            originals/
+            compressed/
+            thumbnails/
+
+These folders are created automatically
+when the user uploads media for the first time.
+"""
 
 # ================= MAIL =================
 
@@ -2123,83 +2244,16 @@ def profile(username):
     conn.close()
 
     return render_template(
-        "profile.html",
-        profile_user=user,
-        feed=feed,
-        total_posts=len(posts),
-        total_likes=total_likes,
-        connections_count=connections_count,
-        mutual=mutual,
-        is_ai=is_ai
-    )
-    # ================= CONNECTION COUNT =================
+    "profile.html",
+    profile_user=user,
+    feed=feed,
+    total_posts=len(posts),
+    total_likes=total_likes,
+    connections_count=connections_count,
+    mutual=mutual,
+    is_ai=is_ai
+)
 
-    connections_count = conn.execute("""
-        SELECT COUNT(*) as c
-        FROM connections
-        WHERE user1=? OR user2=?
-    """, (username, username)).fetchone()["c"]
-
-    # ================= AI BADGE =================
-
-    ai_users = [
-        "lionex_news",
-        "lionex_chat",
-        "lionex_code",
-        "lionex_visuals"
-    ]
-
-    is_ai = username in ai_users
-
-    # ================= MUTUAL CONNECTIONS =================
-
-    mutual = 0
-
-    if "user" in session and session["user"] != username:
-
-        current_user = session["user"]
-
-        my_connections = set()
-        their_connections = set()
-
-        rows = conn.execute("""
-            SELECT user1, user2
-            FROM connections
-        """).fetchall()
-
-        for r in rows:
-
-            # Current user's connections
-            if r["user1"] == current_user:
-                my_connections.add(r["user2"])
-
-            elif r["user2"] == current_user:
-                my_connections.add(r["user1"])
-
-            # Profile user's connections
-            if r["user1"] == username:
-                their_connections.add(r["user2"])
-
-            elif r["user2"] == username:
-                their_connections.add(r["user1"])
-
-        mutual = len(
-            my_connections.intersection(their_connections)
-        )
-
-    conn.close()
-
-    return render_template(
-        "profile.html",
-        profile_user=user,
-        feed=feed,
-        total_posts=len(posts),
-        total_likes=total_likes,
-        connections_count=connections_count,
-        mutual=mutual,
-        is_ai=is_ai
-    )
-    
 @app.route("/edit-profile", methods=["POST"])
 def edit_profile():
 
@@ -2318,6 +2372,8 @@ def edit_profile():
             username=username
         )
     )
+    
+
 # ================= EDIT BIO =================
 @app.route("/edit-profile-page")
 def edit_profile_page():
