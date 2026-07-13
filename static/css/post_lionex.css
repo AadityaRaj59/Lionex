@@ -158,11 +158,35 @@ body{
 
 }
 
-.emoji{
+.card-icon{
 
-    font-size:38px;
+    width:56px;
 
-    margin-bottom:18px;
+    height:56px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:16px;
+
+    background:#191919;
+
+    margin-bottom:20px;
+
+}
+
+.card-icon svg{
+
+    width:28px;
+
+    height:28px;
+
+    stroke:white;
+
+    stroke-width:2;
 
 }
 
@@ -222,9 +246,21 @@ body{
 
 .upload-icon{
 
-    font-size:60px;
+    display:flex;
 
-    margin-bottom:18px;
+    justify-content:center;
+
+    margin-bottom:20px;
+
+}
+
+.upload-icon svg{
+
+    width:64px;
+
+    height:64px;
+
+    stroke:white;
 
 }
 
@@ -597,9 +633,21 @@ body{
 
 .success-icon{
 
-    font-size:70px;
+    display:flex;
+
+    justify-content:center;
 
     margin-bottom:20px;
+
+}
+
+.success-icon svg{
+
+    width:74px;
+
+    height:74px;
+
+    stroke:white;
 
 }
 

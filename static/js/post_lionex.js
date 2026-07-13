@@ -55,7 +55,11 @@ browseButton.onclick = () => {
 
 cards.forEach(card => {
 
-    card.onclick = () => {
+    card.addEventListener("click", () => {
+
+        // ==========================================
+        // Active Card
+        // ==========================================
 
         cards.forEach(c =>
             c.classList.remove("active")
@@ -63,19 +67,38 @@ cards.forEach(card => {
 
         card.classList.add("active");
 
-        currentMode =
-            card.dataset.type;
+        // ==========================================
+        // Current Mode
+        // ==========================================
 
-        mediaTypeInput.value =
-            currentMode;
+        currentMode = card.dataset.type;
 
-        if(currentMode === "image"){
+        mediaTypeInput.value = currentMode;
+
+        // ==========================================
+        // Reset UI
+        // ==========================================
+
+        mediaInput.value = "";
+
+        previewContainer.innerHTML = "";
+
+        selectedCount.innerText = "0";
+
+        uploadZone.classList.remove("dragover");
+
+        // ==========================================
+        // IMAGE
+        // ==========================================
+
+        if (currentMode === "image") {
+
+            mediaInput.name = "images";
 
             mediaInput.accept =
-                "image/*";
+                "image/png,image/jpeg,image/jpg,image/webp,image/gif";
 
-            mediaInput.multiple =
-                true;
+            mediaInput.multiple = true;
 
             uploadTitle.innerText =
                 "Upload Images";
@@ -84,66 +107,82 @@ cards.forEach(card => {
                 "Drag & Drop images here";
 
             uploadHint.innerText =
-                "Supports PNG JPG JPEG WEBP";
+                "PNG • JPG • JPEG • WEBP • GIF";
 
-            videoTypeInput.value =
-                "";
+            videoTypeInput.value = "";
 
         }
 
+        // ==========================================
+        // FEED VIDEO
+        // ==========================================
 
-        if(currentMode === "video"){
+        else if (currentMode === "video") {
+
+            mediaInput.name = "video";
 
             mediaInput.accept =
-                "video/mp4,video/webm,video/quicktime,video/x-matroska";
+                ".mp4,.mov,.mkv,.webm";
 
-            mediaInput.multiple =
-                false;
+            mediaInput.multiple = false;
 
             uploadTitle.innerText =
                 "Upload Feed Video";
 
             uploadSubtitle.innerText =
-                "16:9 Feed Video";
+                "16:9 Horizontal Video";
 
             uploadHint.innerText =
-                "MP4 MOV WEBM MKV";
+                "MP4 • MOV • MKV • WEBM";
 
             videoTypeInput.value =
                 "feed";
 
         }
 
+        // ==========================================
+        // REEL
+        // ==========================================
 
-        if(currentMode === "reel"){
+        else if (currentMode === "reel") {
+
+            mediaInput.name = "video";
 
             mediaInput.accept =
-                "video/mp4,video/webm,video/quicktime";
+                ".mp4,.mov,.webm";
 
-            mediaInput.multiple =
-                false;
+            mediaInput.multiple = false;
 
             uploadTitle.innerText =
                 "Upload Reel";
 
             uploadSubtitle.innerText =
-                "9:16 Vertical Video";
+                "9:16 Vertical Reel";
 
             uploadHint.innerText =
-                "MP4 MOV";
+                "MP4 • MOV • WEBM";
 
             videoTypeInput.value =
                 "reel";
 
         }
 
-        previewContainer.innerHTML = "";
+        // ==========================================
+        // FUTURE CONTENT TYPES
+        // ==========================================
 
-        selectedCount.innerText = "0";
+        /*
+        else if(currentMode === "ai-image"){
 
-        mediaInput.value = "";
+        }
 
-    };
+        else if(currentMode === "ai-video"){
+
+        }
+
+        */
+
+    });
 
 });
 
@@ -340,3 +379,196 @@ function formatSize(bytes){
     return (bytes/1024/1024/1024).toFixed(2)+" GB";
 
 }
+
+// ======================================================
+// FORM SUBMIT
+// ======================================================
+
+const form =
+document.getElementById("postForm");
+
+const progressBox =
+document.getElementById("uploadProgress");
+
+const progressFill =
+document.getElementById("progressFill");
+
+const progressText =
+document.getElementById("progressPercent");
+
+const progressStatus =
+document.getElementById("progressStatus");
+
+const successBox =
+document.getElementById("successBox");
+
+
+form.addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    let endpoint="/create-post";
+
+    if(currentMode==="video"){
+
+        endpoint="/upload-video";
+
+        formData.set(
+            "video_type",
+            "feed"
+        );
+
+    }
+
+    if(currentMode==="reel"){
+
+        endpoint="/upload-video";
+
+        formData.set(
+            "video_type",
+            "reel"
+        );
+
+    }
+
+    uploadFile(endpoint,formData);
+
+});
+
+
+
+// ======================================================
+// AJAX UPLOAD
+// ======================================================
+
+function uploadFile(url,data){
+
+    progressBox.classList.remove("hidden");
+
+    progressFill.style.width="0%";
+
+    progressText.innerHTML="0%";
+
+    progressStatus.innerHTML="Preparing upload...";
+
+    const xhr=new XMLHttpRequest();
+
+    xhr.open("POST",url,true);
+
+    xhr.upload.onprogress=function(e){
+
+        if(e.lengthComputable){
+
+            const percent=Math.round(
+                (e.loaded/e.total)*100
+            );
+
+            progressFill.style.width=
+                percent+"%";
+
+            progressText.innerHTML=
+                percent+"%";
+
+            progressStatus.innerHTML=
+                "Uploading...";
+
+        }
+
+    };
+
+    xhr.onload=function(){
+
+        if(xhr.status===200){
+
+            progressFill.style.width="100%";
+
+            progressText.innerHTML="100%";
+
+            progressStatus.innerHTML=
+                "Upload completed.";
+
+            successBox.classList.remove(
+                "hidden"
+            );
+
+            setTimeout(()=>{
+
+                window.location="/dashboard";
+
+            },1800);
+
+        }
+
+        else{
+
+            progressStatus.innerHTML=
+                "Upload failed.";
+
+            alert("Upload failed.");
+
+        }
+
+    };
+
+    xhr.onerror=function(){
+
+        progressStatus.innerHTML=
+            "Network error.";
+
+        alert("Network Error");
+
+    };
+
+    xhr.send(data);
+
+}
+
+
+
+// ======================================================
+// CLICK ANYWHERE TO BROWSE
+// ======================================================
+
+uploadZone.addEventListener("click",()=>{
+
+    mediaInput.click();
+
+});
+
+
+
+// ======================================================
+// ESC KEY
+// ======================================================
+
+document.addEventListener("keydown",e=>{
+
+    if(e.key==="Escape"){
+
+        previewContainer.innerHTML="";
+
+        mediaInput.value="";
+
+        selectedCount.innerHTML="0";
+
+    }
+
+});
+
+
+
+// ======================================================
+// READY
+// ======================================================
+
+console.log(
+    "Lionex Creator Studio Loaded"
+);
+
+// ======================================================
+// LUCIDE
+// ======================================================
+
+lucide.createIcons();
