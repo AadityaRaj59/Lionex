@@ -71,22 +71,49 @@
         {{ post.get("content","") | replace('\n','<br>') | safe }}
     </div>
     {% endif %}
+    
 
-    {% if post.get("image") %}
-    <div class="post-media-wrapper">
 
-        <div class="post-media">
+{% if post.get("media_type") == "image" and post.get("image") %}
 
-            <img
-                class="post-image"
-                loading="lazy"
-                src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}">
+<div class="post-media-wrapper">
 
-        </div>
+    <div class="post-media">
+
+        <img
+            class="post-image"
+            loading="lazy"
+            src="{% if post.get('image','').startswith('http') %}{{ post.get('image') }}{% else %}{{ url_for('static', filename='uploads/' + post.get('image')) }}{% endif %}">
 
     </div>
-    {% endif %}
 
+</div>
+
+{% elif post.get("media_type") == "video" %}
+
+<div class="post-media-wrapper">
+
+    <div class="post-media video-media">
+
+        <video
+            class="post-video"
+            controls
+            preload="metadata"
+            playsinline>
+
+            <source
+                src="{{ post.get('video') }}"
+                type="video/mp4">
+
+            Your browser does not support HTML5 video.
+
+        </video>
+
+    </div>
+
+</div>
+
+{% endif %}
     {% if post.get("images") %}
 
     <div class="post-media-wrapper">

@@ -1027,14 +1027,23 @@ def dashboard():
 
     conn = db()
 
-    # Remove expired posts
+    # ==========================================
+    # REMOVE EXPIRED POSTS
+    # ==========================================
+
     conn.execute("""
         DELETE FROM posts
         WHERE expires_at IS NOT NULL
         AND expires_at < ?
-    """, (datetime.now().isoformat(),))
+    """, (
+        datetime.now().isoformat(),
+    ))
 
     conn.commit()
+
+    # ==========================================
+    # FETCH POSTS
+    # ==========================================
 
     posts = conn.execute("""
         SELECT *
@@ -1047,22 +1056,30 @@ def dashboard():
     for p in posts:
 
         likes = conn.execute("""
-            SELECT COUNT(*) as c
+            SELECT COUNT(*) AS c
             FROM likes
             WHERE post_id=?
-        """, (p["id"],)).fetchone()["c"]
+        """, (
+            p["id"],
+        )).fetchone()["c"]
 
         comments = conn.execute("""
-            SELECT username, content
+            SELECT
+                username,
+                content
             FROM comments
             WHERE post_id=?
-        """, (p["id"],)).fetchall()
+        """, (
+            p["id"],
+        )).fetchall()
 
         images = conn.execute("""
             SELECT image_path
             FROM post_images
             WHERE post_id=?
-        """, (p["id"],)).fetchall()
+        """, (
+            p["id"],
+        )).fetchall()
 
         image_list = [
             img["image_path"]
@@ -1070,17 +1087,83 @@ def dashboard():
         ]
 
         feed.append({
+
             "id": p["id"],
+
             "author": p["author"],
+
             "username": p["username"],
+
             "handle": "@" + p["username"],
+
             "content": p["content"],
+
             "link": p["link"],
+
             "image": p["image"],
+
             "images": image_list,
+
+            # ================= VIDEO SUPPORT =================
+
+            "media_type": (
+                p["media_type"]
+                if "media_type" in p.keys()
+                else "image"
+            ),
+
+            "video": (
+                p["video"]
+                if "video" in p.keys()
+                else None
+            ),
+
+            "thumbnail": (
+                p["thumbnail"]
+                if "thumbnail" in p.keys()
+                else None
+            ),
+
+            "duration": (
+                p["duration"]
+                if "duration" in p.keys()
+                else 0
+            ),
+
+            "width": (
+                p["width"]
+                if "width" in p.keys()
+                else 0
+            ),
+
+            "height": (
+                p["height"]
+                if "height" in p.keys()
+                else 0
+            ),
+
+            "views": (
+                p["views"]
+                if "views" in p.keys()
+                else 0
+            ),
+
+            "aspect_ratio": (
+                p["aspect_ratio"]
+                if "aspect_ratio" in p.keys()
+                else 0
+            ),
+
             "likes": likes,
+
             "comments": comments,
-            "time": p["created_at"] if "created_at" in p.keys() else ""
+
+            "time": (
+                p["created_at"]
+                if "created_at" in p.keys()
+                else ""
+            )
+
         })
 
     conn.close()
@@ -1098,6 +1181,7 @@ def dashboard():
         feed=feed,
         stories=stories
     )
+    
 
 # ================= MY AI =================
 @app.route("/my-ai")
@@ -1527,9 +1611,7 @@ User:
 def search_user():
 
     if "user" not in session:
-        return redirect(
-            url_for("login")
-        )
+        return redirect(url_for("login"))
 
     query = request.form.get(
         "username",
@@ -1560,7 +1642,7 @@ def search_user():
         f"%{query}%"
     )).fetchall()
 
-    # ================= FEED =================
+    # ================= POSTS =================
 
     posts = conn.execute("""
         SELECT *
@@ -1571,6 +1653,7 @@ def search_user():
             FROM users
             WHERE banned = 1
                OR deleted = 1
+               OR hidden = 1
         )
         ORDER BY id DESC
         LIMIT 20
@@ -1598,31 +1681,65 @@ def search_user():
             p["id"],
         )).fetchall()
 
+        images = conn.execute("""
+            SELECT image_path
+            FROM post_images
+            WHERE post_id=?
+        """, (
+            p["id"],
+        )).fetchall()
+
+        image_list = [
+            img["image_path"]
+            for img in images
+        ]
+
         feed.append({
 
             "id": p["id"],
 
             "author": p["author"],
 
+            "username": p["username"],
+
             "handle": "@" + p["username"],
 
             "content": p["content"],
 
-            "link": (
-                p["link"]
-                if "link" in p.keys()
+            "link": p["link"],
+
+            "image": p["image"],
+
+            "images": image_list,
+
+            "media_type": (
+                p["media_type"]
+                if "media_type" in p.keys()
+                else "image"
+            ),
+
+            "video": (
+                p["video"]
+                if "video" in p.keys()
                 else None
             ),
 
-            "image": (
-                p["image"]
-                if "image" in p.keys()
+            "thumbnail": (
+                p["thumbnail"]
+                if "thumbnail" in p.keys()
                 else None
             ),
 
             "likes": likes,
 
-            "comments": comments
+            "comments": comments,
+
+            "time": (
+                p["created_at"]
+                if "created_at" in p.keys()
+                else ""
+            )
+
         })
 
     conn.close()
@@ -1646,7 +1763,8 @@ def search_user():
         stories=stories,
         search_results=users
     )
-
+    
+    
 # ================= RESET PASSWORD =================
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
@@ -1902,7 +2020,7 @@ def image_post():
         return redirect(url_for("login"))
 
     return render_template(
-        "create_image_post.html"
+        "post_lionex.html"
     )
 
 # ================= LIKE =================

@@ -875,6 +875,30 @@ a{
 
 }
 
+.post-video{
+
+    width:100%;
+
+    display:block;
+
+    border-radius:18px;
+
+    background:#000;
+
+    aspect-ratio:16/9;
+
+    object-fit:contain;
+
+}
+
+.video-media{
+
+    overflow:hidden;
+
+    border-radius:18px;
+
+}
+
 .post-actions{
 
     display:flex;

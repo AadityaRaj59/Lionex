@@ -246,8 +246,12 @@ def validate_aspect_ratio(width, height, video_type):
 
 def process_video(file, username, video_type="feed"):
     """
-    Complete processing pipeline.
+    Complete video processing pipeline.
     """
+
+    # ==========================================
+    # SAVE ORIGINAL
+    # ==========================================
 
     saved = save_original_video(file, username)
 
@@ -255,29 +259,53 @@ def process_video(file, username, video_type="feed"):
 
     original_path = saved["path"]
 
-    compressed_path = folders["compressed"] / saved["filename"]
+    # ==========================================
+    # OUTPUT PATHS
+    # ==========================================
+
+    compressed_path = (
+        folders["compressed"] /
+        saved["filename"]
+    )
 
     thumbnail_name = (
         Path(saved["filename"]).stem + ".jpg"
     )
 
     thumbnail_path = (
-        folders["thumbnails"] / thumbnail_name
+        folders["thumbnails"] /
+        thumbnail_name
     )
+
+    # ==========================================
+    # COMPRESS
+    # ==========================================
 
     compress_video(
         original_path,
         str(compressed_path)
     )
 
+    # ==========================================
+    # THUMBNAIL
+    # ==========================================
+
     generate_thumbnail(
         str(compressed_path),
         str(thumbnail_path)
     )
 
+    # ==========================================
+    # METADATA
+    # ==========================================
+
     metadata = get_video_metadata(
         str(compressed_path)
     )
+
+    # ==========================================
+    # VALIDATION
+    # ==========================================
 
     if not validate_aspect_ratio(
         metadata["width"],
@@ -288,8 +316,48 @@ def process_video(file, username, video_type="feed"):
             "Invalid aspect ratio."
         )
 
+    # ==========================================
+    # WEB PATHS
+    # ==========================================
+
+    video_web_path = (
+        f"/static/uploads/"
+        f"{username}/videos/compressed/"
+        f"{saved['filename']}"
+    )
+
+    thumbnail_web_path = (
+        f"/static/uploads/"
+        f"{username}/videos/thumbnails/"
+        f"{thumbnail_name}"
+    )
+
+    # ==========================================
+    # RETURN
+    # ==========================================
+
     return {
-        "video": str(compressed_path),
-        "thumbnail": str(thumbnail_path),
-        **metadata
+
+        "video": video_web_path,
+
+        "thumbnail": thumbnail_web_path,
+
+        "filename": saved["filename"],
+
+        "video_type": video_type,
+
+        "duration": metadata["duration"],
+
+        "width": metadata["width"],
+
+        "height": metadata["height"],
+
+        "file_size": metadata["file_size"],
+
+        "codec": metadata["codec"],
+
+        "fps": metadata["fps"],
+
+        "aspect_ratio": metadata["aspect_ratio"]
+
     }
