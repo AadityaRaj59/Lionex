@@ -1,0 +1,285 @@
+/* ==========================================================
+   LIONEX CREATE PAGE
+========================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+
+    --bg:#050505;
+    --card:#111111;
+    --card-hover:#181818;
+
+    --border:#272727;
+    --border-active:#ffffff;
+
+    --text:#ffffff;
+    --muted:#9a9a9a;
+
+    --primary:#ffffff;
+    --primary-text:#000000;
+
+    --radius:22px;
+
+    --transition:.25s ease;
+
+}
+
+body{
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        sans-serif;
+
+}
+
+/* ==========================================================
+   PAGE
+========================================================== */
+
+.create-wrapper{
+
+    width:min(1150px,95%);
+
+    margin:45px auto 80px;
+
+}
+
+.create-header{
+
+    margin-bottom:40px;
+
+}
+
+.back-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    text-decoration:none;
+
+    color:var(--muted);
+
+    font-size:15px;
+
+    transition:var(--transition);
+
+}
+
+.back-btn:hover{
+
+    color:white;
+
+}
+
+.create-header h1{
+
+    margin-top:20px;
+
+    font-size:52px;
+
+    font-weight:800;
+
+    letter-spacing:-1px;
+
+}
+
+.create-header p{
+
+    margin-top:12px;
+
+    color:var(--muted);
+
+    font-size:18px;
+
+}
+
+/* ==========================================================
+   CONTENT TYPE
+========================================================== */
+
+.content-selector{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:22px;
+
+    margin:45px 0;
+
+}
+
+.content-card{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    padding:28px;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    color:white;
+
+    text-align:left;
+
+}
+
+.content-card:hover{
+
+    transform:translateY(-6px);
+
+    border-color:#555;
+
+    background:var(--card-hover);
+
+}
+
+.content-card.active{
+
+    border:2px solid var(--border-active);
+
+}
+
+.emoji{
+
+    font-size:38px;
+
+    margin-bottom:18px;
+
+}
+
+.content-card h3{
+
+    font-size:22px;
+
+    margin-bottom:8px;
+
+}
+
+.content-card span{
+
+    color:var(--muted);
+
+    font-size:15px;
+
+}
+
+/* ==========================================================
+   UPLOAD
+========================================================== */
+
+.upload-section{
+
+    margin-top:35px;
+
+}
+
+.upload-section h2{
+
+    margin-bottom:18px;
+
+}
+
+.upload-zone{
+
+    background:var(--card);
+
+    border:2px dashed var(--border);
+
+    border-radius:24px;
+
+    padding:65px 40px;
+
+    text-align:center;
+
+    transition:var(--transition);
+
+}
+
+.upload-zone:hover{
+
+    border-color:white;
+
+}
+
+.upload-icon{
+
+    font-size:60px;
+
+    margin-bottom:18px;
+
+}
+
+#uploadTitle{
+
+    font-size:30px;
+
+}
+
+#uploadSubtitle{
+
+    color:var(--muted);
+
+    margin-top:12px;
+
+}
+
+#uploadHint{
+
+    display:block;
+
+    margin-top:16px;
+
+    color:#bdbdbd;
+
+    font-size:14px;
+
+}
+
+#browseButton{
+
+    margin-top:28px;
+
+    border:none;
+
+    background:white;
+
+    color:black;
+
+    padding:14px 34px;
+
+    border-radius:12px;
+
+    font-size:16px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+}
+
+#browseButton:hover{
+
+    transform:translateY(-2px);
+
+}

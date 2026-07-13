@@ -84,10 +84,10 @@ from root.routes import root_bp
 from routes.call import register_call_events
 
 # =====================================================
-# FUTURE BLUEPRINTS
+# BLUEPRINTS
 # =====================================================
 
-# from routes.video import video_bp
+from routes.video import video_bp
 # from routes.reels import reels_bp
 # from routes.posts import posts_bp
 # from routes.chat import chat_bp
@@ -117,6 +117,21 @@ register_call_events(socketio)
 
 init_oauth(app)
 
+# =====================================================
+# REGISTER BLUEPRINTS
+# =====================================================
+
+app.register_blueprint(root_bp)
+app.register_blueprint(video_bp)
+
+# Future blueprints
+# app.register_blueprint(reels_bp)
+# app.register_blueprint(posts_bp)
+# app.register_blueprint(chat_bp)
+# app.register_blueprint(profile_bp)
+# app.register_blueprint(dashboard_bp)
+# app.register_blueprint(notifications_bp)
+# app.register_blueprint(search_bp)
 # =====================================================
 # STORAGE PATHS
 # =====================================================
@@ -3346,8 +3361,6 @@ def search_gifs():
 # ================= MAIN =================
 
 if __name__ == "__main__":
-
-    app.register_blueprint(root_bp)
 
     with app.app_context():
 

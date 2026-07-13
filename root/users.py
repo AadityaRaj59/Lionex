@@ -15,7 +15,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_users():
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -44,7 +44,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_user_view(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -115,7 +115,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_user_posts(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -156,7 +156,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_user_comments(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -197,7 +197,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_user_messages(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -240,7 +240,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_user_connections(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -283,7 +283,7 @@ def register_user_routes(root_bp):
     @require_root
     def root_login_as(username):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 

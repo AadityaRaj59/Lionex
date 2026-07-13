@@ -17,7 +17,7 @@ root_bp = Blueprint(
 @require_root
 def dashboard():
 
-    from run import db
+    from utils.database import db
     from ai.ai_profiles import AI_PROFILES
 
     conn = db()

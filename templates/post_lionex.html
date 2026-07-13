@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Create on Lionex</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/post_lionex.css') }}">
+
+</head>
+
+<body>
+
+<div class="create-wrapper">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="create-header">
+
+        <a
+            href="/dashboard"
+            class="back-btn">
+
+            ← Back to Dashboard
+
+        </a>
+
+        <h1>
+            Create on Lionex
+        </h1>
+
+        <p>
+
+            Share images, videos and reels from one premium creator studio.
+
+        </p>
+
+    </div>
+
+
+    <!-- ================= CONTENT TYPE ================= -->
+
+    <div class="content-selector">
+
+        <button
+            type="button"
+            class="content-card active"
+            data-type="image">
+
+            <div class="emoji">
+                🖼️
+            </div>
+
+            <h3>
+                Image
+            </h3>
+
+            <span>
+
+                Gallery Post
+
+            </span>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="content-card"
+            data-type="video">
+
+            <div class="emoji">
+                🎥
+            </div>
+
+            <h3>
+                Feed Video
+            </h3>
+
+            <span>
+
+                16 : 9
+
+            </span>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="content-card"
+            data-type="reel">
+
+            <div class="emoji">
+                📱
+            </div>
+
+            <h3>
+                Reel
+            </h3>
+
+            <span>
+
+                9 : 16 Vertical
+
+            </span>
+
+        </button>
+
+    </div>
+
+
+
+    <!-- ================= FORM ================= -->
+
+    <form
+
+        id="postForm"
+
+        method="POST"
+
+        action="/create-post"
+
+        enctype="multipart/form-data"
+
+    >
+
+
+
+        <!-- ================= UPLOAD ================= -->
+
+        <div class="upload-section">
+
+            <h2>
+
+                Upload
+
+            </h2>
+
+            <div
+                class="upload-zone"
+                id="uploadZone">
+
+                <div class="upload-icon">
+
+                    ⬆
+
+                </div>
+
+                <h3 id="uploadTitle">
+
+                    Upload Images
+
+                </h3>
+
+                <p id="uploadSubtitle">
+
+                    Drag & Drop here
+
+                </p>
+
+                <span id="uploadHint">
+
+                    Supports PNG JPG JPEG WEBP
+
+                </span>
+
+                <input
+
+                    type="file"
+
+                    id="mediaInput"
+
+                    name="images"
+
+                    hidden
+
+                    multiple
+
+                    accept="image/*">
+
+                <button
+
+                    type="button"
+
+                    id="browseButton">
+
+                    Browse Files
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================= FILE INFO ================= -->
+
+        <div class="file-info">
+
+            <div>
+
+                Selected Files
+
+            </div>
+
+            <strong id="selectedCount">
+
+                0
+
+            </strong>
+
+        </div>
+
+
+
+        <!-- ================= PREVIEW ================= -->
+
+        <div
+
+            id="previewContainer"
+
+            class="preview-container">
+
+        </div>
+
+
+
+        <!-- ================= CAPTION ================= -->
+
+        <div class="caption-section">
+
+            <h2>
+
+                Caption
+
+            </h2>
+
+            <textarea
+
+                name="content"
+
+                placeholder="Write something beautiful..."></textarea>
+
+        </div>
+        
+        <!-- ================= PUBLISH ================= -->
+
+        <div class="publish-section">
+
+            <div class="publish-info">
+
+                <h2>
+                    Ready to Publish
+                </h2>
+
+                <p>
+
+                    Your content will become visible to everyone on Lionex
+                    immediately after publishing.
+
+                </p>
+
+            </div>
+
+            <button
+                type="submit"
+                class="publish-btn">
+
+                🚀 Publish
+
+            </button>
+
+        </div>
+
+
+
+        <!-- ================= PROGRESS ================= -->
+
+        <div
+            id="uploadProgress"
+            class="upload-progress hidden">
+
+            <div class="progress-header">
+
+                <span>
+
+                    Uploading...
+
+                </span>
+
+                <span id="progressPercent">
+
+                    0%
+
+                </span>
+
+            </div>
+
+            <div class="progress-bar">
+
+                <div
+                    id="progressFill"
+                    class="progress-fill">
+
+                </div>
+
+            </div>
+
+            <div
+                id="progressStatus"
+                class="progress-status">
+
+                Preparing upload...
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================= SUCCESS ================= -->
+
+        <div
+            id="successBox"
+            class="success-box hidden">
+
+            <div class="success-icon">
+
+                ✅
+
+            </div>
+
+            <h2>
+
+                Published Successfully
+
+            </h2>
+
+            <p>
+
+                Your content is now live on Lionex.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- ================= HIDDEN FIELDS ================= -->
+
+        <input
+            type="hidden"
+            id="mediaType"
+            name="media_type"
+            value="image">
+
+        <input
+            type="hidden"
+            id="videoType"
+            name="video_type"
+            value="feed">
+
+    </form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/post_lionex.js') }}"></script>
+
+</body>
+</html>

@@ -13,7 +13,7 @@ def register_message_routes(root_bp):
     @require_root
     def root_messages():
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -90,7 +90,7 @@ def register_message_routes(root_bp):
         user2
     ):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 

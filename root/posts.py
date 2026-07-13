@@ -15,7 +15,7 @@ def register_post_routes(root_bp):
     @require_root
     def root_posts():
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -78,7 +78,7 @@ def register_post_routes(root_bp):
     @require_root
     def root_delete_post(post_id):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -125,7 +125,7 @@ def register_post_routes(root_bp):
     @require_root
     def root_pin_post(post_id):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
@@ -152,7 +152,7 @@ def register_post_routes(root_bp):
     @require_root
     def root_unpin_post(post_id):
 
-        from run import db
+        from utils.database import db
 
         conn = db()
 
