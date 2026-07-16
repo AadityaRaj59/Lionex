@@ -110,109 +110,229 @@
 
             </div>
 
- <div class="topbar-right">
 
-    <select
-        id="modelSelect"
-        class="model-select"
+<div class="topbar-right">
+
+    <button
+        id="studioButton"
+        class="studio-btn"
     >
 
-        <option value="nova">
-            Nova
-        </option>
+        <span class="studio-glow"></span>
 
-        <option value="sage">
-            Sage
-        </option>
+        <div class="studio-icon">
 
-        <option value="atlas">
-            Atlas
-        </option>
+            ✦
 
-        <option value="novaria">
-            Novaria
-        </option>
+        </div>
 
-    </select>
+        <div class="studio-content">
+
+            <span class="studio-title">
+                MyAI Studio
+            </span>
+
+            <span class="studio-subtitle">
+                Premium
+            </span>
+
+        </div>
+
+    </button>
 
 </div>
-        </div>
-
-        <!-- WELCOME -->
-
-        <div
-            id="welcome"
-            class="welcome"
-        >
-
-            <div class="hero">
-
-                <div class="hero-badge">
-
-                    AI-Native Intelligence
-
-                </div>
-
-                <h1>
-
-                    Build.
-                    Research.
-                    Create.
-
-                </h1>
-
-                <p>
-
-                    Your AI workspace for
-                    ideas, coding, image generation,
-                    deep research and innovation.
-
-                </p>
-
-                <div class="action-grid">
-
-                    <button
-                        onclick="
-                        quickPrompt(
-                        'Generate an image'
-                        )"
-                    >
-                        Generate Image
-                    </button>
-
-                    <button
-                        onclick="
-                        quickPrompt(
-                        'Help me code'
-                        )"
-                    >
-                        Write Code
-                    </button>
-
-                    <button
-                        onclick="
-                        quickPrompt(
-                        'Research a startup'
-                        )"
-                    >
-                        Research
-                    </button>
-
-                    <button
-                        onclick="
-                        quickPrompt(
-                        'Design a UI'
-                        )"
-                    >
-                        Design UI
-                    </button>
-
-                </div>
-
-            </div>
 
         </div>
 
+<!-- ========================================= -->
+<!-- WELCOME -->
+<!-- ========================================= -->
+
+<div
+    id="welcome"
+    class="welcome"
+>
+
+    <div class="hero">
+
+        <div class="hero-badge">
+
+            ✦ AI-Native Intelligence
+
+        </div>
+
+        <h1>
+
+            Build.
+            <br>
+
+            Research.
+            <br>
+
+            Create.
+
+        </h1>
+
+        <p>
+
+            One AI workspace for conversations,
+            coding, images, videos, research
+            and everything you'll build next.
+
+        </p>
+
+ <!-- FEATURE GRID -->
+
+<div class="feature-grid">
+
+    <div
+        class="feature-card"
+        onclick="quickPrompt('Generate an image')"
+    >
+
+        <div class="feature-icon">
+            🖼
+        </div>
+
+        <h3>Images</h3>
+
+        <p>
+            Generate stunning AI images.
+        </p>
+
+    </div>
+
+    <div
+        class="feature-card"
+        onclick="quickPrompt('Help me code')"
+    >
+
+        <div class="feature-icon">
+            💻
+        </div>
+
+        <h3>Code</h3>
+
+        <p>
+            Write production-ready code.
+        </p>
+
+    </div>
+
+    <div
+        class="feature-card"
+        onclick="quickPrompt('Research anything')"
+    >
+
+        <div class="feature-icon">
+            🌍
+        </div>
+
+        <h3>Research</h3>
+
+        <p>
+            Search and analyze anything.
+        </p>
+
+    </div>
+
+    <div
+        class="feature-card"
+        onclick="quickPrompt('Summarize this document')"
+    >
+
+        <div class="feature-icon">
+            📄
+        </div>
+
+        <h3>Documents</h3>
+
+        <p>
+            Summarize and understand files.
+        </p>
+
+    </div>
+
+    <!-- PREMIUM -->
+
+    <div
+        class="feature-card premium-card"
+        onclick="window.location.href='/studio'"
+    >
+
+        <div class="premium-badge">
+
+            ✨ MyAI Studio
+
+        </div>
+
+        <h3>
+
+            Premium AI Creation
+
+        </h3>
+
+        <p>
+
+            Generate cinematic videos,
+            ultra-quality images,
+            image-to-video,
+            and much more.
+
+        </p>
+
+        <button class="premium-btn">
+
+            Open Studio →
+
+        </button>
+
+    </div>
+
+</div>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <div class="quick-actions">
+
+            <button
+                onclick="quickPrompt('Write production ready Python code')"
+            >
+
+                💻 Code
+
+            </button>
+
+            <button
+                onclick="quickPrompt('Design a modern UI')"
+            >
+
+                🎨 Design
+
+            </button>
+
+            <button
+                onclick="quickPrompt('Help me start a business')"
+            >
+
+                🚀 Startup
+
+            </button>
+
+            <button
+                onclick="quickPrompt('Summarize this document')"
+            >
+
+                📄 Documents
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
         <!-- CHAT -->
 
         <div
@@ -397,256 +517,235 @@ async function loadChat(id) {
 /* CREATE NEW CHAT */
 async function send() {
 
-    const welcome =
-    document.getElementById("welcome");
+    const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
+    const welcome = document.getElementById("welcome");
 
-    if (welcome) {
-        welcome.style.display = "none";
+    const text = input.value.trim();
+
+    if (!text || !currentChat) return;
+
+    /* Smoothly hide landing */
+
+    if (welcome && !welcome.classList.contains("hidden")) {
+
+        welcome.classList.add("hide");
+
+        setTimeout(() => {
+
+            welcome.style.display = "none";
+
+            welcome.classList.add("hidden");
+
+        }, 350);
+
     }
 
-    const input =
-    document.getElementById("input");
+    /* User Message */
 
-    const text =
-    input.value.trim();
+    const userMsg = document.createElement("div");
 
-    if (!text || !currentChat) {
-        return;
-    }
+    userMsg.className = "msg user";
 
-    const box =
-    document.getElementById("messages");
+    userMsg.innerHTML = text.replace(/\n/g, "<br>");
 
-    /* USER MESSAGE */
-
-    const userMsg =
-    document.createElement("div");
-
-    userMsg.className =
-    "msg user";
-
-    userMsg.innerHTML =
-    text.replace(/\n/g,"<br>");
-
-    box.appendChild(userMsg);
+    messages.appendChild(userMsg);
 
     input.value = "";
 
-    /* IMAGE DETECTION */
+    /* Detect Image Prompt */
 
     const imageKeywords = [
         "image",
         "generate image",
         "draw",
-        "logo",
-        "poster",
         "art",
+        "poster",
+        "logo",
         "illustration",
         "picture",
         "wallpaper",
         "create image"
     ];
 
-    const isImageRequest =
-    imageKeywords.some(
-        word =>
-        text.toLowerCase().includes(word)
+    const isImageRequest = imageKeywords.some(keyword =>
+        text.toLowerCase().includes(keyword)
     );
 
-    /* LOADING MESSAGE */
+    /* AI Loading */
 
-    const aiMsg =
-    document.createElement("div");
+    const aiMsg = document.createElement("div");
 
-    aiMsg.className =
-    "msg ai";
+    aiMsg.className = "msg ai";
 
-    if (isImageRequest) {
-
-        aiMsg.innerHTML = `
+    aiMsg.innerHTML = isImageRequest
+        ? `
         <div class="image-generating">
             <div class="image-loader"></div>
             <div class="image-status">
                 Generating image...
             </div>
         </div>
-        `;
-
-    } else {
-
-        aiMsg.innerHTML = `
+        `
+        : `
         <div class="thinking">
             <span></span>
             <span></span>
             <span></span>
         </div>
         `;
-    }
 
-    box.appendChild(aiMsg);
+    messages.appendChild(aiMsg);
 
-    box.scrollTop =
-    box.scrollHeight;
+    messages.scrollTop = messages.scrollHeight;
 
     try {
 
-        const selectedModel =
-        document.getElementById(
-            "modelSelect"
-        ).value;
+        /* Default model */
 
-        const res =
-        await fetch(
-            "/api/chat",
-            {
-                method:"POST",
+        const selectedModel = "nova";
 
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
+        const response = await fetch("/api/chat", {
 
-                body:JSON.stringify({
+            method: "POST",
 
-                    message:text,
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-                    chat_id:currentChat,
+            body: JSON.stringify({
 
-                    model:selectedModel
+                message: text,
 
-                })
-            }
-        );
+                chat_id: currentChat,
 
-        /* FIXED RESPONSE HANDLING */
+                model: selectedModel
 
-        const raw =
-        await res.text();
+            })
 
-        console.log(
-            "SERVER RESPONSE:",
-            raw
-        );
+        });
+
+        const raw = await response.text();
 
         let reply = raw;
 
         try {
 
-            const data =
-            JSON.parse(raw);
+            const json = JSON.parse(raw);
 
-            reply =
-            data.reply || "";
+            reply = json.reply || "";
 
-        } catch(e) {
+        } catch {
 
-            console.log(
-                "Plain text response"
-            );
+            console.log("Plain text response");
+
         }
 
-        if (
-            !reply ||
-            reply.trim() === ""
-        ) {
+        if (!reply.trim()) {
 
             aiMsg.innerHTML = `
-            <div class="error-msg">
-                ⚠️ Empty response
-            </div>
+                <div class="error-msg">
+                    ⚠️ Empty response
+                </div>
             `;
 
             return;
+
         }
 
-        /* IMAGE RESPONSE */
+        /* IMAGE */
 
-        if (
-            reply.startsWith(
-                "[IMAGE]"
-            )
-        ) {
+        if (reply.startsWith("[IMAGE]")) {
 
-            const url =
-            reply
-            .replace(
-                "[IMAGE]",
-                ""
-            )
-            .trim();
+            const imageUrl = reply
+                .replace("[IMAGE]", "")
+                .trim();
 
             aiMsg.innerHTML = `
-            <div class="image-card">
+                <div class="image-card">
 
-                <img
-                    src="${url}"
-                    class="generated-image"
-                    loading="lazy"
-                >
+                    <img
+                        src="${imageUrl}"
+                        class="generated-image"
+                        loading="lazy"
+                    >
 
-                <div class="image-actions">
+                    <div class="image-actions">
 
-                    <a
-                        href="${url}"
-                        target="_blank">
+                        <a href="${imageUrl}" target="_blank">
 
-                        <button>
-                            View
+                            <button>
+
+                                View
+
+                            </button>
+
+                        </a>
+
+                        <a href="${imageUrl}" download>
+
+                            <button>
+
+                                Download
+
+                            </button>
+
+                        </a>
+
+                        <button
+                            onclick="window.location.href='/studio'"
+                        >
+
+                            ✨ Animate
+
                         </button>
 
-                    </a>
-
-                    <a
-                        href="${url}"
-                        download>
-
-                        <button>
-                            Download
-                        </button>
-
-                    </a>
+                    </div>
 
                 </div>
-
-            </div>
             `;
 
-        } else {
-
-            aiMsg.innerHTML = `
-            <div class="ai-content">
-                ${reply.replace(/\n/g,"<br>")}
-            </div>
-            `;
         }
 
-    } catch(err) {
+        /* TEXT */
 
-        console.error(
-            "CHAT ERROR:",
-            err
-        );
+        else {
+
+            aiMsg.innerHTML = `
+                <div class="ai-content">
+                    ${reply.replace(/\n/g, "<br>")}
+                </div>
+            `;
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
 
         aiMsg.innerHTML = `
-        <div class="error-msg">
-            ⚠️ Failed to generate response
-        </div>
+            <div class="error-msg">
+                ⚠️ Failed to generate response.
+            </div>
         `;
+
     }
 
-    box.scrollTop =
-    box.scrollHeight;
+    messages.scrollTop = messages.scrollHeight;
 
     try {
 
         await loadChats();
 
-    } catch(e) {
+    } catch (e) {
 
         console.log(e);
 
     }
+
 }
+
+
 async function deleteChat(id, e) {
     e.stopPropagation();
 
