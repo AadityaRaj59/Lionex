@@ -263,34 +263,77 @@
         >
         </div>
 
-        <!-- INPUT -->
+<!-- ========================================= -->
+<!-- INPUT -->
+<!-- ========================================= -->
 
-        <div class="input-area">
+<div class="input-area">
 
-            <div class="input-wrapper">
+    <div class="input-wrapper">
 
-                <button class="attach-btn">
+        <!-- Hidden File Picker -->
 
-                    +
+        <input
+            type="file"
+            id="fileInput"
+            hidden
+        >
 
-                </button>
+        <!-- Attach -->
 
-                <input
-                    type="text"
-                    id="input"
-                    placeholder="Ask Lionex anything..."
-                >
+        <button
+            class="attach-btn"
+            onclick="document.getElementById('fileInput').click()"
+            title="Attach File"
+        >
 
-                <button
-                    class="send-btn"
-                    onclick="send()"
-                >
-                    ➜
-                </button>
+            +
 
-            </div>
+        </button>
+
+        <!-- Prompt -->
+
+        <input
+            type="text"
+            id="input"
+            placeholder="Ask Lionex anything..."
+            autocomplete="off"
+            spellcheck="false"
+            onkeydown="
+                if(event.key==='Enter'){
+                    send();
+                }
+            "
+        >
+
+        <!-- Right Side Actions -->
+
+        <div class="input-actions">
+
+            <button
+                class="voice-btn"
+                title="Voice"
+            >
+
+                🎤
+
+            </button>
+
+            <button
+                class="send-btn"
+                onclick="send()"
+                title="Send"
+            >
+
+                ➜
+
+            </button>
 
         </div>
+
+    </div>
+
+</div>
 
 </main>
 
@@ -870,6 +913,88 @@ async function deleteChat(id, e) {
 // 🔥 ADD THIS HERE
 function goDashboard() {
     window.location.href = "/dashboard";
+}
+
+/* =====================================
+   FILE ATTACHMENT
+===================================== */
+
+let selectedFile = null;
+
+const fileInput =
+document.getElementById("fileInput");
+
+fileInput.addEventListener("change", function () {
+
+    selectedFile =
+    this.files[0];
+
+    if (!selectedFile) return;
+
+    let chip =
+    document.getElementById("fileChip");
+
+    if (!chip) {
+
+        chip =
+        document.createElement("div");
+
+        chip.id =
+        "fileChip";
+
+        chip.className =
+        "file-chip";
+
+        document
+            .querySelector(".input-area")
+            .prepend(chip);
+
+    }
+
+    chip.innerHTML = `
+
+        <span class="file-icon">
+
+            📄
+
+        </span>
+
+        <span class="file-name">
+
+            ${selectedFile.name}
+
+        </span>
+
+        <button
+            class="remove-file"
+            onclick="removeFile()"
+        >
+
+            ✕
+
+        </button>
+
+    `;
+
+});
+
+function removeFile(){
+
+    selectedFile = null;
+
+    document
+        .getElementById("fileInput")
+        .value = "";
+
+    const chip =
+    document.getElementById("fileChip");
+
+    if(chip){
+
+        chip.remove();
+
+    }
+
 }
 
 window.onload = async () => {

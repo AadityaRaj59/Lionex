@@ -539,17 +539,35 @@ body{
 
 .input-area{
 
-    padding:26px 34px 34px;
+    position:sticky;
 
-    background:linear-gradient(
+    bottom:24px;
 
-        to top,
+    width:min(1100px,calc(100% - 80px));
 
-        rgba(0,0,0,.45),
+    margin:0 auto 24px;
 
-        transparent
+    display:flex;
 
-    );
+    align-items:center;
+
+    gap:16px;
+
+    padding:14px;
+
+    border-radius:999px;
+
+    background:rgba(18,18,18,.55);
+
+    backdrop-filter:blur(30px);
+
+    -webkit-backdrop-filter:blur(30px);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+        0 12px 40px rgba(0,0,0,.45),
+        inset 0 1px rgba(255,255,255,.05);
 }
 
 .input-wrapper{
