@@ -533,9 +533,9 @@ body{
 
     border-radius:16px;
 }
-/* ==========================================
-   INPUT
-========================================== */
+/* ===========================
+   CHATGPT STYLE INPUT
+=========================== */
 
 .input-area{
 
@@ -543,107 +543,143 @@ body{
 
     bottom:24px;
 
-    width:min(1100px,calc(100% - 80px));
-
-    margin:0 auto 24px;
+    width:100%;
 
     display:flex;
 
-    align-items:center;
+    justify-content:center;
 
-    gap:16px;
+    padding:0 24px;
 
-    padding:14px;
+    z-index:100;
 
-    border-radius:999px;
-
-    background:rgba(18,18,18,.55);
-
-    backdrop-filter:blur(30px);
-
-    -webkit-backdrop-filter:blur(30px);
-
-    border:1px solid rgba(255,255,255,.08);
-
-    box-shadow:
-        0 12px 40px rgba(0,0,0,.45),
-        inset 0 1px rgba(255,255,255,.05);
 }
 
 .input-wrapper{
 
-    max-width:980px;
+    width:min(900px,100%);
 
-    margin:auto;
+    height:62px;
 
     display:flex;
 
     align-items:center;
 
-    gap:14px;
+    gap:12px;
 
-    padding:14px;
+    padding:0 16px;
 
-    border-radius:999px;
+    border-radius:32px;
+
+    background:rgba(35,35,35,.92);
+
+    backdrop-filter:blur(20px);
+
+    -webkit-backdrop-filter:blur(20px);
 
     border:1px solid rgba(255,255,255,.08);
 
-    background:rgba(255,255,255,.05);
+    transition:.25s;
 
-    backdrop-filter:blur(30px);
-
-    transition:.3s;
 }
 
 .input-wrapper:focus-within{
 
-    border-color:rgba(255,255,255,.18);
+    border-color:rgba(255,255,255,.16);
 
-    box-shadow:0 0 40px rgba(255,255,255,.08);
+    box-shadow:0 0 0 1px rgba(255,255,255,.06);
+
 }
 
-.input-wrapper input{
+.attach-btn,
+.voice-btn,
+.send-btn{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:50%;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+    font-size:18px;
+
+    background:transparent;
+
+    color:#d7d7d7;
+
+    transition:.2s;
+
+}
+
+.attach-btn:hover,
+.voice-btn:hover{
+
+    background:rgba(255,255,255,.08);
+
+}
+
+.send-btn{
+
+    background:#ffffff;
+
+    color:#000;
+
+    font-weight:700;
+
+}
+
+.send-btn:hover{
+
+    transform:scale(1.05);
+
+}
+
+#input{
 
     flex:1;
+
+    height:100%;
+
+    background:none;
 
     border:none;
 
     outline:none;
 
-    background:none;
+    color:#fff;
 
-    color:white;
+    font-size:16px;
 
-    font-size:17px;
+    font-family:Inter,sans-serif;
+
 }
 
-.attach-btn,
-.send-btn{
+#input::placeholder{
 
-    width:52px;
+    color:#9c9c9c;
 
-    height:52px;
-
-    border:none;
-
-    cursor:pointer;
-
-    border-radius:50%;
-
-    color:white;
-
-    background:rgba(255,255,255,.08);
-
-    transition:.25s;
 }
 
-.attach-btn:hover,
-.send-btn:hover{
+.input-actions{
 
-    background:rgba(255,255,255,.15);
+    display:flex;
 
-    transform:scale(1.05);
+    align-items:center;
+
+    gap:6px;
+
 }
+
 
 body::before{
 
@@ -1132,4 +1168,61 @@ body::before{
     scrollbar-width:thin;
 
     scrollbar-color:#222 #050505;
+}
+
+.file-chip{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    width:max-content;
+
+    max-width:420px;
+
+    margin:0 auto 14px;
+
+    padding:10px 16px;
+
+    border-radius:16px;
+
+    background:rgba(255,255,255,.06);
+
+    backdrop-filter:blur(24px);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    color:#fff;
+}
+
+.file-name{
+
+    max-width:240px;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+}
+
+.remove-file{
+
+    background:none;
+
+    border:none;
+
+    color:#aaa;
+
+    cursor:pointer;
+
+    font-size:16px;
+}
+
+.remove-file:hover{
+
+    color:white;
+
 }
