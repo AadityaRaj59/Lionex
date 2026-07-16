@@ -40,6 +40,7 @@ from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # =====================================================
 # CONFIG
@@ -103,6 +104,15 @@ from routes.video import video_bp
 app = Flask(__name__)
 
 app.config.from_object(Config)
+app.wsgi_app = ProxyFix(
+    app.wsgi_app,
+    x_proto=1,
+    x_host=1
+)
+print("=" * 50)
+print("SECRET KEY:", app.config.get("SECRET_KEY"))
+print("=" * 50)
+
 app.secret_key = app.config["SECRET_KEY"]
 
 socketio = SocketIO(

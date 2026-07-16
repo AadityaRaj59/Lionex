@@ -1,4 +1,11 @@
-from flask import Blueprint, redirect, url_for, session
+from flask import (
+    Blueprint,
+    redirect,
+    url_for,
+    session,
+    request
+)
+
 from auth.oauth import oauth
 from utils.database import db
 
@@ -11,13 +18,22 @@ google_bp = Blueprint(
 
 @google_bp.route("/google")
 def google_login():
-    """
-    Redirect user to Google OAuth.
-    """
 
-    redirect_uri = (
-        "https://nitty-microchemical-teodora.ngrok-free.dev/auth/callback"
+    print("\n========== GOOGLE LOGIN ==========")
+    print("request.url      :", request.url)
+    print("request.host     :", request.host)
+    print("request.host_url :", request.host_url)
+    print("request.scheme   :", request.scheme)
+    print("cookies          :", request.cookies)
+    print("SESSION BEFORE   :", dict(session))
+    print("==================================")
+
+    redirect_uri = url_for(
+        "google.google_callback",
+        _external=True
     )
+
+    print("redirect_uri     :", redirect_uri)
 
     return oauth.google.authorize_redirect(
         redirect_uri
@@ -26,9 +42,15 @@ def google_login():
 
 @google_bp.route("/callback")
 def google_callback():
-    """
-    Google OAuth callback.
-    """
+
+    print("\n========== GOOGLE CALLBACK ==========")
+    print("request.url      :", request.url)
+    print("request.host     :", request.host)
+    print("request.host_url :", request.host_url)
+    print("request.scheme   :", request.scheme)
+    print("cookies          :", request.cookies)
+    print("SESSION CALLBACK :", dict(session))
+    print("=====================================\n")
 
     token = oauth.google.authorize_access_token()
 
@@ -42,7 +64,6 @@ def google_callback():
     conn = db()
     cur = conn.cursor()
 
-    # Check if this Google account already exists
     cur.execute(
         """
         SELECT *
@@ -54,13 +75,11 @@ def google_callback():
 
     user = cur.fetchone()
 
-    # Existing Google user → Login
     if user:
         session["user"] = user["username"]
         conn.close()
         return redirect(url_for("dashboard"))
 
-    # Check if email already exists
     cur.execute(
         """
         SELECT *
@@ -72,7 +91,6 @@ def google_callback():
 
     user = cur.fetchone()
 
-    # Existing email account → Link Google
     if user:
 
         cur.execute(
@@ -99,8 +117,6 @@ def google_callback():
 
     conn.close()
 
-    # First-time Google user
-    # Store Google data temporarily
     session["google_signup"] = {
         "google_id": google_id,
         "name": name,
@@ -108,5 +124,4 @@ def google_callback():
         "picture": picture
     }
 
-    # Redirect to normal signup page
     return redirect(url_for("signup"))
