@@ -35,6 +35,7 @@
     href="{{ url_for('static', filename='css/my_ai.css') }}"
 >
 
+
 <link
     rel="stylesheet"
     href="{{ url_for('static', filename='css/my_ai_mobile.css') }}"
@@ -109,39 +110,8 @@
                 </div>
 
             </div>
-
-
 <div class="topbar-right">
-
-    <button
-        id="studioButton"
-        class="studio-btn"
-    >
-
-        <span class="studio-glow"></span>
-
-        <div class="studio-icon">
-
-            ✦
-
-        </div>
-
-        <div class="studio-content">
-
-            <span class="studio-title">
-                MyAI Studio
-            </span>
-
-            <span class="studio-subtitle">
-                Premium
-            </span>
-
-        </div>
-
-    </button>
-
 </div>
-
         </div>
 
 <!-- ========================================= -->
@@ -155,33 +125,27 @@
 
     <div class="hero">
 
-        <div class="hero-badge">
+<div class="hero-label">
 
-            ✦ AI-Native Intelligence
+    AI-Native Intelligence
 
-        </div>
+</div>
 
-        <h1>
+<h1>
 
-            Build.
-            <br>
+    Build. Research. Create.
 
-            Research.
-            <br>
+</h1>
 
-            Create.
+<p>
 
-        </h1>
+    Ask questions, generate images,
+    write code, research ideas,
+    and build faster with one AI.
 
-        <p>
+</p>
 
-            One AI workspace for conversations,
-            coding, images, videos, research
-            and everything you'll build next.
-
-        </p>
-
- <!-- FEATURE GRID -->
+<!-- FEATURE GRID -->
 
 <div class="feature-grid">
 
@@ -190,15 +154,23 @@
         onclick="quickPrompt('Generate an image')"
     >
 
-        <div class="feature-icon">
-            🖼
+        <div class="feature-preview image-preview"></div>
+
+        <div class="feature-content">
+
+            <h3>
+
+                Image Generation
+
+            </h3>
+
+            <p>
+
+                Create beautiful AI images from natural language.
+
+            </p>
+
         </div>
-
-        <h3>Images</h3>
-
-        <p>
-            Generate stunning AI images.
-        </p>
 
     </div>
 
@@ -207,15 +179,23 @@
         onclick="quickPrompt('Help me code')"
     >
 
-        <div class="feature-icon">
-            💻
+        <div class="feature-preview code-preview"></div>
+
+        <div class="feature-content">
+
+            <h3>
+
+                Coding
+
+            </h3>
+
+            <p>
+
+                Build, debug and optimize software.
+
+            </p>
+
         </div>
-
-        <h3>Code</h3>
-
-        <p>
-            Write production-ready code.
-        </p>
 
     </div>
 
@@ -224,15 +204,23 @@
         onclick="quickPrompt('Research anything')"
     >
 
-        <div class="feature-icon">
-            🌍
+        <div class="feature-preview research-preview"></div>
+
+        <div class="feature-content">
+
+            <h3>
+
+                Deep Research
+
+            </h3>
+
+            <p>
+
+                Analyze information across multiple sources.
+
+            </p>
+
         </div>
-
-        <h3>Research</h3>
-
-        <p>
-            Search and analyze anything.
-        </p>
 
     </div>
 
@@ -241,99 +229,33 @@
         onclick="quickPrompt('Summarize this document')"
     >
 
-        <div class="feature-icon">
-            📄
-        </div>
+        <div class="feature-preview docs-preview"></div>
 
-        <h3>Documents</h3>
+        <div class="feature-content">
 
-        <p>
-            Summarize and understand files.
-        </p>
+            <h3>
 
-    </div>
+                Documents
 
-    <!-- PREMIUM -->
+            </h3>
 
-    <div
-        class="feature-card premium-card"
-        onclick="window.location.href='/studio'"
-    >
+            <p>
 
-        <div class="premium-badge">
+                Summarize and understand long documents.
 
-            ✨ MyAI Studio
+            </p>
 
         </div>
 
-        <h3>
-
-            Premium AI Creation
-
-        </h3>
-
-        <p>
-
-            Generate cinematic videos,
-            ultra-quality images,
-            image-to-video,
-            and much more.
-
-        </p>
-
-        <button class="premium-btn">
-
-            Open Studio →
-
-        </button>
-
     </div>
-
-</div>
-
-
-        <!-- QUICK ACTIONS -->
-
-        <div class="quick-actions">
-
-            <button
-                onclick="quickPrompt('Write production ready Python code')"
-            >
-
-                💻 Code
-
-            </button>
-
-            <button
-                onclick="quickPrompt('Design a modern UI')"
-            >
-
-                🎨 Design
-
-            </button>
-
-            <button
-                onclick="quickPrompt('Help me start a business')"
-            >
-
-                🚀 Startup
-
-            </button>
-
-            <button
-                onclick="quickPrompt('Summarize this document')"
-            >
-
-                📄 Documents
-
-            </button>
 
         </div>
 
     </div>
 
 </div>
-        <!-- CHAT -->
+
+<!-- CHAT -->
 
         <div
             class="messages"
@@ -411,123 +333,196 @@ div.innerHTML = `
 }
 
 async function createNewChat() {
-    let res = await fetch("/api/new-chat", {
-        method: "POST"
-    });
 
-    let data = await res.json();
-
-    currentChat = data.chat_id;
-
-    await loadChats();
-    await loadChat(currentChat);
-}
-
-async function loadChat(id) {
-
-    currentChat = id;
-
-    let res =
+    const res =
     await fetch(
-        `/api/chat-history/${id}`
+        "/api/new-chat",
+        {
+            method:"POST"
+        }
     );
 
-    let data =
+    const data =
     await res.json();
 
-    let box =
-    document.getElementById(
-        "messages"
-    );
+    currentChat =
+    data.chat_id;
 
-    box.innerHTML = "";
+    /* -----------------------------
+       SHOW LANDING PAGE
+    ------------------------------ */
 
-    if (
-        data.history.length > 0
-    ) {
-
-        document
-        .getElementById(
-            "welcome"
-        )
-        .style.display =
-        "none";
-
-    } else {
-
-        document
+    document
         .getElementById(
             "welcome"
         )
         .style.display =
         "flex";
+
+    const messages =
+    document.getElementById(
+        "messages"
+    );
+
+    messages.classList.remove(
+        "active"
+    );
+
+    messages.innerHTML = "";
+
+    /* -----------------------------
+       CLEAR INPUT
+    ------------------------------ */
+
+    document
+        .getElementById(
+            "input"
+        )
+        .value = "";
+
+    /* -----------------------------
+       REFRESH SIDEBAR
+    ------------------------------ */
+
+    await loadChats();
+
+}
+
+
+async function loadChat(id) {
+
+    currentChat = id;
+
+    const response =
+    await fetch(
+        `/api/chat-history/${id}`
+    );
+
+    const data =
+    await response.json();
+
+    const welcome =
+    document.getElementById(
+        "welcome"
+    );
+
+    const messages =
+    document.getElementById(
+        "messages"
+    );
+
+    messages.innerHTML = "";
+
+    /* ----------------------------------
+       LANDING ↔ CHAT STATE
+    ----------------------------------- */
+
+    if (data.history.length === 0) {
+
+        welcome.style.display = "flex";
+
+        messages.classList.remove(
+            "active"
+        );
+
+    } else {
+
+        welcome.style.display = "none";
+
+        messages.classList.add(
+            "active"
+        );
+
     }
 
-    data.history.forEach(
-        msg => {
+    /* ----------------------------------
+       LOAD HISTORY
+    ----------------------------------- */
 
-            let cls =
-            msg.role === "user"
+    data.history.forEach(msg => {
+
+        const cls =
+        msg.role === "user"
             ? "user"
             : "ai";
 
-            if (
-                msg.content.startsWith(
-                    "[IMAGE]"
-                )
-            ) {
+        if (
+            msg.content.startsWith(
+                "[IMAGE]"
+            )
+        ) {
 
-                let url =
-                msg.content
+            const url =
+            msg.content
                 .replace(
                     "[IMAGE]",
                     ""
                 )
                 .trim();
 
-                box.innerHTML += `
+            messages.innerHTML += `
                 <div class="msg ${cls}">
+
                     <img
                         src="${url}"
-                        style="
-                        max-width:400px;
-                        border-radius:16px;
-                        "
+                        class="generated-image"
                     >
+
                 </div>
-                `;
+            `;
 
-            } else {
+        } else {
 
-                box.innerHTML += `
+            messages.innerHTML += `
                 <div class="msg ${cls}">
-                    ${msg.content}
-                </div>
-                `;
-            }
-        }
-    );
 
-    box.scrollTop =
-    box.scrollHeight;
+                    <div class="ai-content">
+
+                        ${msg.content.replace(/\n/g,"<br>")}
+
+                    </div>
+
+                </div>
+            `;
+
+        }
+
+    });
+
+    messages.scrollTop =
+    messages.scrollHeight;
 
     await loadChats();
-}
 
+}
 /* CREATE NEW CHAT */
 async function send() {
 
-    const input = document.getElementById("input");
-    const messages = document.getElementById("messages");
-    const welcome = document.getElementById("welcome");
+    const input =
+    document.getElementById("input");
 
-    const text = input.value.trim();
+    const messages =
+    document.getElementById("messages");
 
-    if (!text || !currentChat) return;
+    const welcome =
+    document.getElementById("welcome");
 
-    /* Smoothly hide landing */
+    const text =
+    input.value.trim();
 
-    if (welcome && !welcome.classList.contains("hidden")) {
+    if (!text || !currentChat) {
+
+        return;
+
+    }
+
+    /* ----------------------------------
+       SWITCH TO CHAT MODE
+    ---------------------------------- */
+
+    messages.classList.add("active");
+
+    if (welcome) {
 
         welcome.classList.add("hide");
 
@@ -537,214 +532,318 @@ async function send() {
 
             welcome.classList.add("hidden");
 
-        }, 350);
+        }, 300);
 
     }
 
-    /* User Message */
+    /* ----------------------------------
+       USER MESSAGE
+    ---------------------------------- */
 
-    const userMsg = document.createElement("div");
+    const userMsg =
+    document.createElement("div");
 
-    userMsg.className = "msg user";
+    userMsg.className =
+    "msg user";
 
-    userMsg.innerHTML = text.replace(/\n/g, "<br>");
+    userMsg.innerHTML =
+    text.replace(/\n/g,"<br>");
 
     messages.appendChild(userMsg);
 
     input.value = "";
 
-    /* Detect Image Prompt */
+    /* ----------------------------------
+       IMAGE DETECTION
+    ---------------------------------- */
 
     const imageKeywords = [
+
         "image",
+
         "generate image",
+
         "draw",
+
         "art",
+
         "poster",
+
         "logo",
+
         "illustration",
+
         "picture",
+
         "wallpaper",
+
         "create image"
+
     ];
 
-    const isImageRequest = imageKeywords.some(keyword =>
-        text.toLowerCase().includes(keyword)
+    const isImageRequest =
+    imageKeywords.some(keyword =>
+        text
+        .toLowerCase()
+        .includes(keyword)
     );
 
-    /* AI Loading */
+    /* ----------------------------------
+       LOADING MESSAGE
+    ---------------------------------- */
 
-    const aiMsg = document.createElement("div");
+    const aiMsg =
+    document.createElement("div");
 
-    aiMsg.className = "msg ai";
+    aiMsg.className =
+    "msg ai";
 
-    aiMsg.innerHTML = isImageRequest
-        ? `
-        <div class="image-generating">
-            <div class="image-loader"></div>
-            <div class="image-status">
-                Generating image...
-            </div>
+    aiMsg.innerHTML =
+    isImageRequest
+
+    ? `
+
+    <div class="image-generating">
+
+        <div class="image-loader"></div>
+
+        <div class="image-status">
+
+            Generating image...
+
         </div>
-        `
-        : `
-        <div class="thinking">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-        `;
+
+    </div>
+
+    `
+
+    : `
+
+    <div class="thinking">
+
+        <span></span>
+
+        <span></span>
+
+        <span></span>
+
+    </div>
+
+    `;
 
     messages.appendChild(aiMsg);
 
-    messages.scrollTop = messages.scrollHeight;
+    messages.scrollTop =
+    messages.scrollHeight;
+
+    /* ----------------------------------
+       API CALL
+    ---------------------------------- */
 
     try {
 
-        /* Default model */
+        const response =
+        await fetch(
 
-        const selectedModel = "nova";
+            "/api/chat",
 
-        const response = await fetch("/api/chat", {
+            {
 
-            method: "POST",
+                method:"POST",
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+                headers:{
 
-            body: JSON.stringify({
+                    "Content-Type":
+                    "application/json"
 
-                message: text,
+                },
 
-                chat_id: currentChat,
+                body:JSON.stringify({
 
-                model: selectedModel
+                    message:text,
 
-            })
+                    chat_id:currentChat,
 
-        });
+                    model:"nova"
 
-        const raw = await response.text();
+                })
 
-        let reply = raw;
+            }
 
-        try {
+        );
 
-            const json = JSON.parse(raw);
+        const raw =
+        await response.text();
 
-            reply = json.reply || "";
+        let reply =
+        raw;
 
-        } catch {
+        try{
 
-            console.log("Plain text response");
+            const json =
+            JSON.parse(raw);
+
+            reply =
+            json.reply || "";
 
         }
 
-        if (!reply.trim()) {
+        catch{
+
+            console.log(
+                "Plain text response"
+            );
+
+        }
+
+        if(!reply.trim()){
 
             aiMsg.innerHTML = `
-                <div class="error-msg">
-                    ⚠️ Empty response
-                </div>
+
+            <div class="error-msg">
+
+                ⚠️ Empty response
+
+            </div>
+
             `;
 
             return;
 
         }
 
-        /* IMAGE */
+        /* ------------------------------
+           IMAGE RESPONSE
+        ------------------------------ */
 
-        if (reply.startsWith("[IMAGE]")) {
+        if(
+            reply.startsWith(
+                "[IMAGE]"
+            )
+        ){
 
-            const imageUrl = reply
-                .replace("[IMAGE]", "")
-                .trim();
+            const imageUrl =
+            reply
+
+            .replace(
+                "[IMAGE]",
+                ""
+            )
+
+            .trim();
 
             aiMsg.innerHTML = `
-                <div class="image-card">
 
-                    <img
-                        src="${imageUrl}"
-                        class="generated-image"
-                        loading="lazy"
+            <div class="image-card">
+
+                <img
+
+                    src="${imageUrl}"
+
+                    class="generated-image"
+
+                    loading="lazy"
+
+                >
+
+                <div class="image-actions">
+
+                    <a
+                        href="${imageUrl}"
+                        target="_blank"
                     >
 
-                    <div class="image-actions">
+                        <button>
 
-                        <a href="${imageUrl}" target="_blank">
-
-                            <button>
-
-                                View
-
-                            </button>
-
-                        </a>
-
-                        <a href="${imageUrl}" download>
-
-                            <button>
-
-                                Download
-
-                            </button>
-
-                        </a>
-
-                        <button
-                            onclick="window.location.href='/studio'"
-                        >
-
-                            ✨ Animate
+                            View
 
                         </button>
 
-                    </div>
+                    </a>
+
+                    <a
+                        href="${imageUrl}"
+                        download
+                    >
+
+                        <button>
+
+                            Download
+
+                        </button>
+
+                    </a>
+
+                    <button
+
+                        onclick="window.location.href='/studio'"
+
+                    >
+
+                        ✨ Animate
+
+                    </button>
 
                 </div>
+
+            </div>
+
             `;
 
         }
 
-        /* TEXT */
+        /* ------------------------------
+           TEXT RESPONSE
+        ------------------------------ */
 
-        else {
+        else{
 
             aiMsg.innerHTML = `
-                <div class="ai-content">
-                    ${reply.replace(/\n/g, "<br>")}
-                </div>
+
+            <div class="ai-content">
+
+                ${reply.replace(/\n/g,"<br>")}
+
+            </div>
+
             `;
 
         }
 
-    } catch (error) {
+    }
+
+    catch(error){
 
         console.error(error);
 
         aiMsg.innerHTML = `
-            <div class="error-msg">
-                ⚠️ Failed to generate response.
-            </div>
+
+        <div class="error-msg">
+
+            ⚠️ Failed to generate response.
+
+        </div>
+
         `;
 
     }
 
-    messages.scrollTop = messages.scrollHeight;
+    messages.scrollTop =
+    messages.scrollHeight;
 
-    try {
+    try{
 
         await loadChats();
 
-    } catch (e) {
+    }
+
+    catch(e){
 
         console.log(e);
 
     }
 
 }
-
 
 async function deleteChat(id, e) {
     e.stopPropagation();
