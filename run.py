@@ -1242,6 +1242,18 @@ def my_ai():
         feed=feed
     )
 
+
+# ================= MY AI STUDIO =================
+@app.route("/studio")
+def my_ai_studio():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    return render_template(
+        "my_ai_studio.html",
+        user=session["user"]
+    )
 # ================== CHATGPT (4-o)=============================
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
