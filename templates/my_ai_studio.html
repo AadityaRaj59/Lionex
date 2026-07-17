@@ -149,58 +149,477 @@
     <!-- ==========================================
          WORKSPACE
     ========================================== -->
+<main class="workspace">
 
-    <main class="workspace">
+    <!-- ==========================================
+         HEADER
+    ========================================== -->
 
-        <!-- Header -->
+    <header class="workspace-header">
 
-        <header class="workspace-header">
+        <div class="header-search">
 
-            <div>
+            <i class="fa-solid fa-magnifying-glass"></i>
 
-                <h1>Welcome to MyStudio</h1>
+            <input
+                type="text"
+                placeholder="Search anything...">
 
-                <p>Create images, videos, music and more using AI.</p>
+        </div>
 
-            </div>
+        <div class="header-actions">
 
-            <button class="upgrade-btn">
+            <button class="credit-btn">
 
-                <i class="fa-solid fa-crown"></i>
+                <i class="fa-solid fa-bolt"></i>
 
-                <span>Go Premium</span>
+                <span>120</span>
 
             </button>
 
-        </header>
+            <button class="icon-btn">
 
-        <!-- Hero -->
+                <i class="fa-solid fa-plus"></i>
 
-        <section class="studio-hero">
+            </button>
 
-            <div class="hero-card">
+            <button class="icon-btn">
 
-                <h2>What do you want to create today?</h2>
+                <i class="fa-regular fa-bell"></i>
 
-                <p>
-                    Turn your ideas into images, videos,
-                    music, voice or complete creative projects.
-                </p>
+            </button>
 
-                <button class="hero-btn">
+            <img
+                class="profile-avatar"
+                src="{{ url_for('static', filename='images/lionex_favicon.png') }}"
+                alt="Profile">
 
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
 
-                    <span>Start Creating</span>
+    </header>
 
-                </button>
 
-            </div>
 
-        </section>
+    <!-- ==========================================
+         HERO
+    ========================================== -->
 
-    </main>
+    <section class="hero-section">
 
+        <div class="hero-left">
+
+            <span class="hero-tag">
+
+                ✨ MyStudio
+
+            </span>
+
+            <h1>
+
+                Create anything.
+                <br>
+                Imagine everything.
+
+            </h1>
+
+            <p>
+
+                Generate stunning AI images, videos,
+                music and intelligent documents
+                in one workspace.
+
+            </p>
+
+        </div>
+
+        <div class="hero-right">
+
+            <img
+                src="{{ url_for('static', filename='images/blackhole.png') }}"
+                alt="Hero Artwork">
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ==========================================
+         AI TOOLS
+    ========================================== -->
+
+    <section class="tools-section">
+
+        <h2>
+
+            What do you want to create today?
+
+        </h2>
+
+<!-- ==========================================
+     AI TOOLS GRID
+========================================== -->
+
+<div class="tool-grid">
+
+    <div class="tool-card active">
+
+        <div class="tool-icon">
+            <i class="fa-regular fa-image"></i>
+        </div>
+
+        <h3>Images</h3>
+
+        <p>
+            Generate stunning AI images from text prompts.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="tool-card">
+
+        <div class="tool-icon">
+            <i class="fa-solid fa-video"></i>
+        </div>
+
+        <h3>Videos</h3>
+
+        <p>
+            Create cinematic AI videos in seconds.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="tool-card popular">
+
+        <span class="popular-badge">
+
+            Popular
+
+        </span>
+
+        <div class="tool-icon">
+            <i class="fa-solid fa-film"></i>
+        </div>
+
+        <h3>Image → Video</h3>
+
+        <p>
+            Animate your images with realistic motion.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="tool-card">
+
+        <div class="tool-icon">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+
+        <h3>AI Effects</h3>
+
+        <p>
+            Apply cinematic AI effects to your creations.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="tool-card">
+
+        <div class="tool-icon">
+            <i class="fa-regular fa-file-lines"></i>
+        </div>
+
+        <h3>Documents</h3>
+
+        <p>
+            Summarize, analyze and generate documents.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="tool-card">
+
+        <div class="tool-icon">
+            <i class="fa-solid fa-globe"></i>
+        </div>
+
+        <h3>Research</h3>
+
+        <p>
+            Explore topics with AI-powered research.
+        </p>
+
+        <button class="tool-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
+    </section>
+
+<section class="recent-section">
+
+    <div class="section-title">
+
+        <h2>Featured Creations</h2>
+
+        <button>View All</button>
+
+    </div>
+
+    <div class="recent-grid">
+
+<!-- Morning Forest -->
+
+<div class="creation-card">
+
+    <img
+        src="{{ url_for('static', filename='images/morning.png') }}"
+        alt="Morning Forest">
+
+    <div class="creation-info">
+
+        <span class="creation-type">
+
+            <i class="fa-regular fa-image"></i>
+
+            Image
+
+        </span>
+
+        <h3>Morning Forest</h3>
+
+    </div>
+
+</div>
+
+
+
+<!-- Cyber -->
+
+<div class="creation-card">
+
+    <img
+        src="{{ url_for('static', filename='images/cyber.png') }}"
+        alt="Cyber Future">
+
+    <div class="creation-info">
+
+        <span class="creation-type">
+
+            <i class="fa-regular fa-image"></i>
+
+            Image
+
+        </span>
+
+        <h3>Tron Sentinel</h3>
+
+    </div>
+
+</div>
+
+
+
+<!-- Whale -->
+
+<div class="creation-card video-card">
+
+    <video
+        muted
+        loop
+        playsinline
+        preload="metadata">
+
+        <source
+            src="{{ url_for('static', filename='videos/whalevideo.mp4') }}"
+            type="video/mp4">
+
+    </video>
+
+    <span class="video-duration">00:07</span>
+
+    <button class="play-btn">
+
+        <i class="fa-solid fa-play"></i>
+
+    </button>
+
+    <div class="creation-info">
+
+        <span class="creation-type">
+
+            <i class="fa-solid fa-video"></i>
+
+            Video
+
+        </span>
+
+        <h3>Ocean Giant</h3>
+
+    </div>
+
+</div>
+
+
+
+<!-- Japan -->
+
+<div class="creation-card video-card">
+
+    <video
+        muted
+        loop
+        playsinline
+        preload="metadata">
+
+        <source
+            src="{{ url_for('static', filename='videos/japan.mp4') }}"
+            type="video/mp4">
+
+    </video>
+
+    <span class="video-duration">00:07</span>
+
+    <button class="play-btn">
+
+        <i class="fa-solid fa-play"></i>
+
+    </button>
+
+    <div class="creation-info">
+
+        <span class="creation-type">
+
+            <i class="fa-solid fa-video"></i>
+
+            Video
+
+        </span>
+
+        <h3>Japan Nights</h3>
+
+    </div>
+
+</div>
+
+
+
+<!-- Mars -->
+
+<div class="creation-card video-card">
+
+    <video
+        muted
+        loop
+        playsinline
+        preload="metadata">
+
+        <source
+            src="{{ url_for('static', filename='videos/mars.mp4') }}"
+            type="video/mp4">
+
+    </video>
+
+    <span class="video-duration">00:07</span>
+
+    <button class="play-btn">
+
+        <i class="fa-solid fa-play"></i>
+
+    </button>
+
+    <div class="creation-info">
+
+        <span class="creation-type">
+
+            <i class="fa-solid fa-video"></i>
+
+            Video
+
+        </span>
+
+        <h3>Beyond the Stars</h3>
+
+    </div>
+
+</div>
+
+    </div> 
+
+</section>
+
+    <!-- ==========================================
+         CREDITS
+    ========================================== -->
+
+    <section class="credits-section">
+
+    </section>
+
+
+
+    <!-- ==========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="studio-footer">
+
+        <p>
+
+            © 2026 Lionex.
+            All rights reserved.
+
+        </p>
+
+    </footer>
+
+</main>
 </div>
 
 <script src="{{ url_for('static', filename='js/my_ai_studio.js') }}"></script>
