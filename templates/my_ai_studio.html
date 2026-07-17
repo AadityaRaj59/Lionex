@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MyStudio • Lionex</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/my_ai_studio.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="studio">
+
+    <!-- ==========================================
+         SIDEBAR
+    ========================================== -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+
+            <img src="{{ url_for('static', filename='images/lionex_favicon.png') }}" alt="Lionex Logo">
+
+            <div class="logo-text">
+
+                <h2>MyStudio</h2>
+
+                <p>Create with AI</p>
+
+            </div>
+
+        </div>
+
+        <button class="new-project">
+
+            <i class="fa-solid fa-plus"></i>
+
+            <span>New Project</span>
+
+        </button>
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="nav-item active">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Home</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-regular fa-image"></i>
+
+                <span>Images</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-video"></i>
+
+                <span>Videos</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-film"></i>
+
+                <span>Image → Video</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-music"></i>
+
+                <span>Music</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-microphone"></i>
+
+                <span>Voice</span>
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-regular fa-clock"></i>
+
+                <span>History</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-regular fa-star"></i>
+
+                <span>Favorites</span>
+
+            </a>
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-folder"></i>
+
+                <span>Projects</span>
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="#" class="nav-item">
+
+                <i class="fa-solid fa-gear"></i>
+
+                <span>Settings</span>
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- ==========================================
+         WORKSPACE
+    ========================================== -->
+
+    <main class="workspace">
+
+        <!-- Header -->
+
+        <header class="workspace-header">
+
+            <div>
+
+                <h1>Welcome to MyStudio</h1>
+
+                <p>Create images, videos, music and more using AI.</p>
+
+            </div>
+
+            <button class="upgrade-btn">
+
+                <i class="fa-solid fa-crown"></i>
+
+                <span>Go Premium</span>
+
+            </button>
+
+        </header>
+
+        <!-- Hero -->
+
+        <section class="studio-hero">
+
+            <div class="hero-card">
+
+                <h2>What do you want to create today?</h2>
+
+                <p>
+                    Turn your ideas into images, videos,
+                    music, voice or complete creative projects.
+                </p>
+
+                <button class="hero-btn">
+
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                    <span>Start Creating</span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/my_ai_studio.js') }}"></script>
+
+</body>
+
+</html>
