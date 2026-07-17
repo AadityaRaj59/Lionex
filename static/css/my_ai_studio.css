@@ -583,44 +583,94 @@ body{
 }
 
 
-
 /* ==========================================
    HERO
 ========================================== */
 
 .hero-section{
 
-    display:flex;
+    position:relative;
 
-    align-items:center;
-
-    justify-content:space-between;
-
-    gap:80px;
-
-    padding:60px;
-
-    border-radius:30px;
-
-    background:linear-gradient(
-        135deg,
-        #171717,
-        #101010
-    );
-
-    border:1px solid rgba(255,255,255,.06);
-
-    overflow:hidden;
+    height:420px;
 
     margin-bottom:70px;
 
+    border-radius:30px;
+
+    overflow:hidden;
+
+    border:1px solid rgba(255,255,255,.06);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(10,10,10,.96) 0%,
+            rgba(10,10,10,.80) 35%,
+            rgba(10,10,10,.35) 65%,
+            rgba(10,10,10,.10) 100%
+        ),
+        url("../images/blackhole.png");
+
+    background-size:cover;
+
+    background-position:center;
+
+    background-repeat:no-repeat;
+
 }
 
-.hero-left{
 
-    flex:1;
+/* ==========================================
+   HERO OVERLAY
+========================================== */
+
+.hero-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+        radial-gradient(
+            circle at center,
+            transparent 15%,
+            rgba(0,0,0,.18) 70%,
+            rgba(0,0,0,.55) 100%
+        );
+
+    pointer-events:none;
 
 }
+
+
+/* ==========================================
+   HERO CONTENT
+========================================== */
+
+.hero-content{
+
+    position:relative;
+
+    z-index:2;
+
+    width:52%;
+
+    height:100%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    padding-left:65px;
+
+}
+
+
+/* ==========================================
+   HERO TAG
+========================================== */
 
 .hero-tag{
 
@@ -630,92 +680,129 @@ body{
 
     gap:8px;
 
-    padding:8px 18px;
+    width:max-content;
+
+    padding:10px 18px;
 
     border-radius:999px;
 
-    background:#ffffff12;
+    background:rgba(255,255,255,.08);
 
     border:1px solid rgba(255,255,255,.08);
 
-    font-size:13px;
+    backdrop-filter:blur(20px);
+
+    font-size:14px;
 
     font-weight:600;
+
+    margin-bottom:28px;
+
+}
+
+
+/* ==========================================
+   HERO TITLE
+========================================== */
+
+.hero-content h1{
+
+    font-size:74px;
+
+    line-height:0.98;
+
+    letter-spacing:-3px;
+
+    font-weight:900;
+
+    color:#fff;
 
     margin-bottom:26px;
 
 }
 
-.hero-left h1{
 
-    font-size:64px;
+/* ==========================================
+   HERO DESCRIPTION
+========================================== */
 
-    line-height:1.05;
+.hero-content p{
 
-    font-weight:800;
+    max-width:520px;
 
-    letter-spacing:-2px;
-
-    margin-bottom:24px;
-
-}
-
-.hero-left p{
-
-    max-width:560px;
-
-    color:#a5a5a5;
+    font-size:18px;
 
     line-height:1.8;
 
-    font-size:17px;
+    color:#b7b7b7;
 
 }
 
-.hero-right{
 
-    width:470px;
+/* ==========================================
+   TABLET
+========================================== */
 
-    display:flex;
+@media (max-width:1100px){
 
-    justify-content:center;
+    .hero-section{
+
+        height:360px;
+
+    }
+
+    .hero-content{
+
+        width:65%;
+
+        padding-left:45px;
+
+    }
+
+    .hero-content h1{
+
+        font-size:58px;
+
+    }
 
 }
 
-.hero-right img{
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width:768px){
+
+.hero-section{
+
+    height:auto;
+
+    padding:60px 0;
+
+    background-position:70% center;
+
+}
+
+.hero-content{
 
     width:100%;
 
-    max-width:430px;
-
-    object-fit:contain;
-
-    animation:floatHero 8s ease-in-out infinite;
-
-    filter:drop-shadow(0 0 80px rgba(255,255,255,.08));
+    padding:30px;
 
 }
 
-@keyframes floatHero{
+.hero-content h1{
 
-    0%{
+    font-size:46px;
 
-        transform:translateY(0);
+}
 
-    }
+.hero-content p{
 
-    50%{
+    font-size:15px;
 
-        transform:translateY(-16px);
-
-    }
-
-    100%{
-
-        transform:translateY(0);
-
-    }
-
+}
 }
 
 /* ==========================================
@@ -1244,18 +1331,6 @@ body{
 
     }
 
-    .hero-left p{
-
-        margin:auto;
-
-    }
-
-    .hero-right{
-
-        width:100%;
-
-    }
-
 }
 
 
@@ -1319,23 +1394,7 @@ body{
 
     }
 
-    .hero-left h1{
 
-        font-size:40px;
-
-    }
-
-    .hero-left p{
-
-        font-size:15px;
-
-    }
-
-    .hero-right img{
-
-        max-width:280px;
-
-    }
 
     .tool-grid{
 
