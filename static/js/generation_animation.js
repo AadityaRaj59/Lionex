@@ -1426,260 +1426,882 @@ this.ctx =
             }
         }
 
+/* =====================================================
+   CAT — PIXEL STORM COMPANION
 
-        /* =====================================================
-           GIRL — PIXEL SILHOUETTE
-        ====================================================== */
+   A calm cat sitting in the grass, facing the storm.
+   Animated:
+   - breathing
+   - tail movement
+   - ear twitch
+   - subtle head reaction during lightning
+===================================================== */
 
-        drawGirl(time) {
+drawCat(time) {
 
-            const ctx =
-                this.ctx;
+    const ctx = this.ctx;
 
-            const scale =
-                Math.max(
-                    .7,
+    const scale = Math.max(
+        0.72,
+        Math.min(
+            1.18,
+            this.width / 1050
+        )
+    );
+
+    /*
+     * Position the cat slightly left of center.
+     */
+    const x =
+        this.width * 0.35;
+
+    const ground =
+        this.height * 0.81;
+
+
+    /* =================================================
+       MOTION
+    ================================================= */
+
+    const breathe =
+        Math.sin(
+            time * 1.8
+        ) * 1.2;
+
+    const tailWave =
+        Math.sin(
+            time * 1.15
+        );
+
+    const tailWave2 =
+        Math.sin(
+            time * 1.55 + 1.2
+        );
+
+    /*
+     * Occasional ear twitch.
+     */
+    const twitchCycle =
+        time % 8;
+
+    const earTwitch =
+        twitchCycle > 6.9 &&
+        twitchCycle < 7.25
+            ? Math.sin(
+                twitchCycle * 45
+            ) * 3
+            : 0;
+
+    /*
+     * Tiny reaction during lightning.
+     */
+    const lightningReaction =
+        this.lightning > 0.35
+            ? -1.5
+            : 0;
+
+
+    ctx.save();
+
+    ctx.translate(
+        Math.round(x),
+        Math.round(
+            ground +
+            lightningReaction
+        )
+    );
+
+    ctx.scale(
+        scale,
+        scale
+    );
+
+    ctx.lineJoin =
+        "miter";
+
+    ctx.lineCap =
+        "square";
+
+
+    /* =================================================
+       TAIL — DRAW FIRST SO IT SITS BEHIND BODY
+    ================================================= */
+
+    ctx.strokeStyle =
+        "#101010";
+
+    ctx.lineWidth = 18;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        31,
+        15
+    );
+
+    ctx.bezierCurveTo(
+
+        70,
+        25,
+
+        91 +
+        tailWave * 10,
+
+        19,
+
+        103 +
+        tailWave * 14,
+
+        1
+
+    );
+
+    ctx.bezierCurveTo(
+
+        113 +
+        tailWave2 * 8,
+
+        -13,
+
+        102 +
+        tailWave * 7,
+
+        -22,
+
+        91 +
+        tailWave2 * 5,
+
+        -16
+
+    );
+
+    ctx.stroke();
+
+
+    /*
+     * Tail edge highlight.
+     */
+    ctx.strokeStyle =
+        "#555";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        38,
+        10
+    );
+
+    ctx.bezierCurveTo(
+
+        72,
+        18,
+
+        91 +
+        tailWave * 10,
+
+        12,
+
+        101 +
+        tailWave * 13,
+
+        -2
+
+    );
+
+    ctx.stroke();
+
+
+    /* =================================================
+       BODY
+
+       Pear-shaped sitting silhouette.
+    ================================================= */
+
+    ctx.fillStyle =
+        "#0b0b0b";
+
+    ctx.beginPath();
+
+    /*
+     * Neck / upper body.
+     */
+    ctx.moveTo(
+        -19,
+        -69 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -35,
+        -51,
+        -39,
+        -23
+    );
+
+    /*
+     * Left haunch.
+     */
+    ctx.quadraticCurveTo(
+        -45,
+        4,
+        -53,
+        24
+    );
+
+    ctx.quadraticCurveTo(
+        -48,
+        39,
+        -27,
+        42
+    );
+
+    /*
+     * Bottom.
+     */
+    ctx.lineTo(
+        28,
+        42
+    );
+
+    /*
+     * Right haunch.
+     */
+    ctx.quadraticCurveTo(
+        47,
+        37,
+        46,
+        20
+    );
+
+    ctx.quadraticCurveTo(
+        41,
+        -7,
+        34,
+        -31
+    );
+
+    /*
+     * Shoulder.
+     */
+    ctx.quadraticCurveTo(
+        29,
+        -56,
+        17,
+        -69 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       CHEST / SHOULDER SHADOW
+    ================================================= */
+
+    ctx.fillStyle =
+        "#151515";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -8,
+        -63 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -20,
+        -34,
+        -17,
+        -4
+    );
+
+    ctx.quadraticCurveTo(
+        -15,
+        20,
+        -23,
+        37
+    );
+
+    ctx.lineTo(
+        3,
+        39
+    );
+
+    ctx.quadraticCurveTo(
+        12,
+        5,
+        8,
+        -28
+    );
+
+    ctx.quadraticCurveTo(
+        6,
+        -50,
+        -8,
+        -63 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       HEAD
+
+       Cat faces away toward the horizon.
+    ================================================= */
+
+    ctx.fillStyle =
+        "#101010";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -27,
+        -102 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -24,
+        -120,
+        -8,
+        -126 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        10,
+        -131,
+        27,
+        -119
+    );
+
+    ctx.quadraticCurveTo(
+        35,
+        -108,
+        31,
+        -91
+    );
+
+    ctx.quadraticCurveTo(
+        27,
+        -76,
+        14,
+        -68 + breathe
+    );
+
+    ctx.lineTo(
+        -15,
+        -69 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -29,
+        -80,
+        -27,
+        -102 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       LEFT EAR
+    ================================================= */
+
+    ctx.fillStyle =
+        "#101010";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -24,
+        -113 + breathe
+    );
+
+    ctx.lineTo(
+        -29,
+        -151 +
+        breathe +
+        earTwitch
+    );
+
+    ctx.lineTo(
+        -4,
+        -128 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       RIGHT EAR
+    ================================================= */
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        10,
+        -128 + breathe
+    );
+
+    ctx.lineTo(
+        32,
+        -151 + breathe
+    );
+
+    ctx.lineTo(
+        29,
+        -111 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       INNER EAR HIGHLIGHTS
+    ================================================= */
+
+    ctx.fillStyle =
+        "#444";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -23,
+        -121 + breathe
+    );
+
+    ctx.lineTo(
+        -26,
+        -142 +
+        breathe +
+        earTwitch * 0.7
+    );
+
+    ctx.lineTo(
+        -10,
+        -127 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        16,
+        -127 + breathe
+    );
+
+    ctx.lineTo(
+        28,
+        -142 + breathe
+    );
+
+    ctx.lineTo(
+        26,
+        -119 + breathe
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* =================================================
+       BACK-OF-HEAD PIXEL HIGHLIGHTS
+
+       No face/eyes because cat is looking away.
+    ================================================= */
+
+    ctx.strokeStyle =
+        "#626262";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -19,
+        -111 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -4,
+        -121,
+        13,
+        -116 + breathe
+    );
+
+    ctx.stroke();
+
+
+    ctx.fillStyle =
+        "#777";
+
+    ctx.fillRect(
+        22,
+        -106 + breathe,
+        3,
+        12
+    );
+
+
+    /* =================================================
+       BACK HIGHLIGHT
+    ================================================= */
+
+    ctx.strokeStyle =
+        "#555";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        18,
+        -66 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        31,
+        -42,
+        33,
+        -15
+    );
+
+    ctx.quadraticCurveTo(
+        37,
+        10,
+        29,
+        31
+    );
+
+    ctx.stroke();
+
+
+    /* =================================================
+       LEFT BODY RIM LIGHT
+    ================================================= */
+
+    ctx.strokeStyle =
+        "#363636";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -18,
+        -64 + breathe
+    );
+
+    ctx.quadraticCurveTo(
+        -34,
+        -43,
+        -35,
+        -19
+    );
+
+    ctx.quadraticCurveTo(
+        -39,
+        8,
+        -45,
+        23
+    );
+
+    ctx.stroke();
+
+
+    /* =================================================
+       FRONT PAWS
+
+       Two simple paws visible beneath sitting body.
+    ================================================= */
+
+    ctx.fillStyle =
+        "#111";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        -17,
+        30
+    );
+
+    ctx.lineTo(
+        -5,
+        30
+    );
+
+    ctx.lineTo(
+        -3,
+        48
+    );
+
+    ctx.lineTo(
+        -22,
+        48
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        8,
+        29
+    );
+
+    ctx.lineTo(
+        20,
+        29
+    );
+
+    ctx.lineTo(
+        24,
+        48
+    );
+
+    ctx.lineTo(
+        4,
+        48
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /*
+     * Paw highlights.
+     */
+    ctx.fillStyle =
+        "#555";
+
+    ctx.fillRect(
+        -19,
+        45,
+        15,
+        2
+    );
+
+    ctx.fillRect(
+        7,
+        45,
+        15,
+        2
+    );
+
+
+    /* =================================================
+       SMALL PIXEL FUR DETAILS
+    ================================================= */
+
+    ctx.fillStyle =
+        "#484848";
+
+    ctx.fillRect(
+        -28,
+        -48,
+        3,
+        9
+    );
+
+    ctx.fillRect(
+        29,
+        -29,
+        3,
+        7
+    );
+
+    ctx.fillRect(
+        -39,
+        12,
+        5,
+        2
+    );
+
+    ctx.fillRect(
+        34,
+        17,
+        5,
+        2
+    );
+
+
+    /* =================================================
+       GRASS OVERLAP
+
+       Makes cat feel seated inside the field rather
+       than pasted over it.
+    ================================================= */
+
+    ctx.strokeStyle =
+        "#626262";
+
+    ctx.lineWidth = 2;
+
+    for (
+        let i = 0;
+        i < 17;
+        i++
+    ) {
+
+        const gx =
+            -62 +
+            i * 9;
+
+        const gh =
+            8 +
+            (
+                (i * 11) % 20
+            );
+
+        const sway =
+            Math.sin(
+                time * 1.5 +
+                i * 0.62
+            ) * 3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            gx,
+            52
+        );
+
+        ctx.quadraticCurveTo(
+            gx + sway * 0.5,
+            41,
+            gx + sway,
+            52 - gh
+        );
+
+        ctx.stroke();
+
+    }
+
+
+    /* =================================================
+       LIGHTNING RIM
+
+       Briefly outlines the cat when lightning flashes.
+    ================================================= */
+
+    if (
+        this.lightning > 0.15
+    ) {
+
+        ctx.strokeStyle =
+            `rgba(
+                255,
+                255,
+                255,
+                ${
                     Math.min(
-                        1.35,
-                        this.width /
-                        1100
+                        0.75,
+                        this.lightning * 0.7
                     )
-                );
-
-            const x =
-                this.width * .34;
-
-            const ground =
-                this.height * .78;
-
-            const wind =
-                Math.sin(
-                    time * 2.1
-                );
-
-
-            ctx.save();
-
-            ctx.translate(
-                x,
-                ground
-            );
-
-            ctx.scale(
-                scale,
-                scale
-            );
-
-
-            /* Scarf */
-
-            ctx.strokeStyle =
-                "#a8a8a8";
-
-            ctx.lineWidth = 5;
-
-            ctx.lineCap =
-                "square";
-
-            ctx.beginPath();
-
-            ctx.moveTo(
-                -13,
-                -79
-            );
-
-            ctx.bezierCurveTo(
-
-                -45 -
-                wind * 7,
-
-                -74,
-
-                -67 -
-                wind * 12,
-
-                -60,
-
-                -94 -
-                wind * 17,
-
-                -68
-
-            );
-
-            ctx.stroke();
-
-
-            /* Hair mass */
-
-            ctx.fillStyle =
-                "#111";
-
-            ctx.fillRect(
-                -25,
-                -119,
-                40,
-                44
-            );
-
-            ctx.fillRect(
-                -34,
-                -106,
-                55,
-                34
-            );
-
-
-            /* Hair wind strands */
-
-            ctx.strokeStyle =
-                "#8b8b8b";
-
-            ctx.lineWidth = 2;
-
-            for (
-                let i = 0;
-                i < 6;
-                i++
-            ) {
-
-                const yy =
-                    -107 +
-                    i * 6;
-
-                ctx.beginPath();
-
-                ctx.moveTo(
-                    -18,
-                    yy
-                );
-
-                ctx.quadraticCurveTo(
-
-                    -45 -
-                    wind * 8,
-
-                    yy - 5,
-
-                    -62 -
-                    wind *
-                    (
-                        11 + i
-                    ),
-
-                    yy +
-                    i * 2
-
-                );
-
-                ctx.stroke();
-
-            }
-
-
-            /* Head */
-
-            ctx.fillStyle =
-                "#2a2a2a";
-
-            ctx.fillRect(
-                -10,
-                -107,
-                25,
-                30
-            );
-
-
-            /* Torso */
-
-            ctx.fillStyle =
-                "#151515";
-
-            ctx.fillRect(
-                -19,
-                -78,
-                43,
-                63
-            );
-
-            ctx.fillStyle =
-                "#373737";
-
-            ctx.fillRect(
-                -13,
-                -73,
-                5,
-                50
-            );
-
-
-            /* Sitting legs */
-
-            ctx.fillStyle =
-                "#171717";
-
-            ctx.beginPath();
-
-            ctx.moveTo(
-                8,
-                -25
-            );
-
-            ctx.lineTo(
-                52,
-                -2
-            );
-
-            ctx.lineTo(
-                72,
-                0
-            );
-
-            ctx.lineTo(
-                37,
-                9
-            );
-
-            ctx.lineTo(
-                -1,
-                -7
-            );
-
-            ctx.closePath();
-
-            ctx.fill();
-
-
-            /* Highlight edges */
-
-            ctx.strokeStyle =
-                "#858585";
-
-            ctx.lineWidth = 2;
-
-            ctx.beginPath();
-
-            ctx.moveTo(
-                17,
-                -74
-            );
-
-            ctx.lineTo(
-                24,
-                -23
-            );
-
-            ctx.lineTo(
-                52,
-                -2
-            );
-
-            ctx.stroke();
-
-
-            ctx.restore();
-        }
-
+                }
+            )`;
+
+        ctx.lineWidth = 2;
+
+        /*
+         * Head outline.
+         */
+        ctx.beginPath();
+
+        ctx.moveTo(
+            -27,
+            -104 + breathe
+        );
+
+        ctx.lineTo(
+            -29,
+            -151 +
+            breathe +
+            earTwitch
+        );
+
+        ctx.lineTo(
+            -4,
+            -128 + breathe
+        );
+
+        ctx.quadraticCurveTo(
+            8,
+            -133,
+            15,
+            -128 + breathe
+        );
+
+        ctx.lineTo(
+            32,
+            -151 + breathe
+        );
+
+        ctx.lineTo(
+            29,
+            -111 + breathe
+        );
+
+        ctx.quadraticCurveTo(
+            37,
+            -91,
+            17,
+            -69 + breathe
+        );
+
+        ctx.stroke();
+
+
+        /*
+         * Right body rim.
+         */
+        ctx.beginPath();
+
+        ctx.moveTo(
+            18,
+            -68 + breathe
+        );
+
+        ctx.quadraticCurveTo(
+            40,
+            -37,
+            45,
+            11
+        );
+
+        ctx.quadraticCurveTo(
+            48,
+            33,
+            28,
+            42
+        );
+
+        ctx.stroke();
+
+    }
+
+
+    ctx.restore();
+}
 
         /* =====================================================
            GRASS
