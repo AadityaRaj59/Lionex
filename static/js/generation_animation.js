@@ -1023,7 +1023,7 @@ this.ctx =
 
             /* Girl */
 
-            this.drawGirl(
+            this.drawCat(
                 time
             );
 
