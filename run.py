@@ -91,6 +91,8 @@ from routes.call import register_call_events
 # =====================================================
 
 from routes.video import video_bp
+from routes.studio import studio_bp
+# Future blueprints
 # from routes.reels import reels_bp
 # from routes.posts import posts_bp
 # from routes.chat import chat_bp
@@ -98,7 +100,6 @@ from routes.video import video_bp
 # from routes.dashboard import dashboard_bp
 # from routes.notifications import notifications_bp
 # from routes.search import search_bp
-
 # =====================================================
 # APP CONFIG
 # =====================================================
@@ -132,6 +133,7 @@ init_oauth(app)
 
 app.register_blueprint(root_bp)
 app.register_blueprint(video_bp)
+app.register_blueprint(studio_bp)
 
 # Future blueprints
 # app.register_blueprint(reels_bp)

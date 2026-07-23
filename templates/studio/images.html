@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Images • MyStudio</title>
+
+    <!-- =====================================================
+         FONT
+    ====================================================== -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- =====================================================
+         ICONS
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
+
+    <!-- =====================================================
+         STYLES
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='studio/css/images.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     APPLICATION
+========================================================== -->
+
+<div class="studio-app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="studio-sidebar">
+
+
+        <!-- BRAND -->
+
+        <a
+            href="/studio"
+            class="studio-brand"
+        >
+
+            <div class="brand-mark">
+
+                <i class="fa-regular fa-gem"></i>
+
+            </div>
+
+            <div class="brand-copy">
+
+                <strong>MyStudio</strong>
+
+                <span>Create with AI</span>
+
+            </div>
+
+        </a>
+
+
+        <!-- PRIMARY NAV -->
+
+        <nav class="studio-nav">
+
+            <a
+                href="/studio"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Home</span>
+
+            </a>
+
+
+            <a
+                href="/studio/images"
+                class="nav-item active"
+            >
+
+                <i class="fa-regular fa-image"></i>
+
+                <span>Images</span>
+
+            </a>
+
+
+            <a
+                href="/studio/videos"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-video"></i>
+
+                <span>Videos</span>
+
+            </a>
+
+
+            <a
+                href="/studio/image-to-video"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-film"></i>
+
+                <span>Image → Video</span>
+
+            </a>
+
+
+            <a
+                href="/studio/music"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-music"></i>
+
+                <span>Music</span>
+
+            </a>
+
+
+            <a
+                href="/studio/voice"
+                class="nav-item"
+            >
+
+                <i class="fa-solid fa-microphone"></i>
+
+                <span>Voice</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- SECONDARY NAV -->
+
+        <nav class="studio-nav secondary-nav">
+
+            <a
+                href="/studio/history"
+                class="nav-item"
+            >
+
+                <i class="fa-regular fa-clock"></i>
+
+                <span>History</span>
+
+            </a>
+
+
+            <a
+                href="/studio/favorites"
+                class="nav-item"
+            >
+
+                <i class="fa-regular fa-star"></i>
+
+                <span>Favorites</span>
+
+            </a>
+
+
+            <a
+                href="/studio/projects"
+                class="nav-item"
+            >
+
+                <i class="fa-regular fa-folder"></i>
+
+                <span>Projects</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-credit">
+
+                <div>
+
+                    <span>Credits</span>
+
+                    <strong id="sidebarCreditCount">
+                        120
+                    </strong>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="small-add-button"
+                    aria-label="Add credits"
+                >
+
+                    <i class="fa-solid fa-plus"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="studio-main">
+
+
+        <!-- =================================================
+             TOPBAR
+        ================================================== -->
+
+        <header class="studio-topbar">
+
+
+            <div class="page-heading">
+
+                <span class="eyebrow">
+                    MyStudio Images
+                </span>
+
+                <h1>
+                    Create images
+                </h1>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+
+                <button
+                    type="button"
+                    class="credit-button"
+                >
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    <strong id="creditCount">
+                        120
+                    </strong>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Notifications"
+                >
+
+                    <i class="fa-regular fa-bell"></i>
+
+                </button>
+
+
+                <a
+                    href="/profile"
+                    class="profile-button"
+                    aria-label="Profile"
+                >
+
+                    <i class="fa-regular fa-gem"></i>
+
+                </a>
+
+
+            </div>
+
+
+        </header>
+
+
+        <!-- =================================================
+             WORKSPACE
+        ================================================== -->
+
+        <section class="image-workspace">
+
+
+            <!-- =============================================
+                 CREATION PANEL
+            ============================================== -->
+
+            <section class="creation-panel">
+
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            IMAGE GENERATION
+                        </span>
+
+                        <h2>
+                            What do you want to create?
+                        </h2>
+
+                        <p>
+                            Describe your idea. MyStudio will choose
+                            the best generation path for your request.
+                        </p>
+
+                    </div>
+
+
+                    <div class="auto-badge">
+
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                        Smart generation
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================================
+                     PROMPT
+                ========================================== -->
+
+                <div class="prompt-shell">
+
+
+                    <textarea
+                        id="imagePrompt"
+                        class="prompt-input"
+                        maxlength="4000"
+                        placeholder="Describe anything you can imagine..."
+                    ></textarea>
+
+
+                    <div class="prompt-footer">
+
+
+                        <div class="prompt-actions">
+
+
+                            <label
+                                for="referenceImage"
+                                class="reference-button"
+                            >
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                <span>
+                                    Add reference
+                                </span>
+
+                            </label>
+
+
+                            <input
+                                id="referenceImage"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                hidden
+                            >
+
+
+                            <button
+                                type="button"
+                                class="prompt-tool-button"
+                                id="enhancePromptButton"
+                            >
+
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                                Enhance prompt
+
+                            </button>
+
+
+                        </div>
+
+
+                        <span
+                            class="character-count"
+                            id="characterCount"
+                        >
+                            0 / 4000
+                        </span>
+
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     REFERENCE PREVIEW
+                ========================================== -->
+
+                <div
+                    class="reference-preview hidden"
+                    id="referencePreview"
+                >
+
+                    <div class="reference-thumbnail">
+
+                        <img
+                            id="referencePreviewImage"
+                            alt="Reference preview"
+                        >
+
+                    </div>
+
+
+                    <div class="reference-info">
+
+                        <strong id="referenceFileName">
+                            Reference image
+                        </strong>
+
+                        <span>
+                            Used to guide your generation
+                        </span>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="remove-reference"
+                        id="removeReferenceButton"
+                        aria-label="Remove reference image"
+                    >
+
+                        <i class="fa-solid fa-xmark"></i>
+
+                    </button>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     GENERATION SETTINGS
+                ========================================== -->
+
+                <div class="generation-settings">
+
+
+                    <!-- MODE -->
+
+                    <div class="setting-group">
+
+                        <label for="generationMode">
+                            Mode
+                        </label>
+
+                        <div class="select-wrapper">
+
+                            <select id="generationMode">
+
+                                <option value="auto">
+                                    Auto
+                                </option>
+
+                                <option value="fast">
+                                    Fast
+                                </option>
+
+                                <option value="quality">
+                                    Quality
+                                </option>
+
+                                <option value="photoreal">
+                                    Photoreal
+                                </option>
+
+                                <option value="design">
+                                    Design & Text
+                                </option>
+
+                            </select>
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ASPECT RATIO -->
+
+                    <div class="setting-group">
+
+                        <label for="aspectRatio">
+                            Aspect ratio
+                        </label>
+
+                        <div class="select-wrapper">
+
+                            <select id="aspectRatio">
+
+                                <option value="1:1">
+                                    1:1 · Square
+                                </option>
+
+                                <option value="16:9">
+                                    16:9 · Landscape
+                                </option>
+
+                                <option value="9:16">
+                                    9:16 · Portrait
+                                </option>
+
+                                <option value="4:3">
+                                    4:3 · Standard
+                                </option>
+
+                                <option value="3:4">
+                                    3:4 · Portrait
+                                </option>
+
+                            </select>
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- NUMBER OF IMAGES -->
+
+                    <div class="setting-group">
+
+                        <label for="imageCount">
+                            Images
+                        </label>
+
+                        <div class="select-wrapper">
+
+                            <select id="imageCount">
+
+                                <option value="1">
+                                    1 image
+                                </option>
+
+                                <option value="2">
+                                    2 images
+                                </option>
+
+                                <option value="4">
+                                    4 images
+                                </option>
+
+                            </select>
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     QUALITY
+                ========================================== -->
+
+                <div class="quality-section">
+
+
+                    <div class="quality-heading">
+
+                        <div>
+
+                            <strong>
+                                Output
+                            </strong>
+
+                            <span>
+                                Generate efficiently first.
+                                Enhance only the images you want to keep.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quality-options">
+
+
+                        <label class="quality-card active">
+
+                            <input
+                                type="radio"
+                                name="quality"
+                                value="preview"
+                                checked
+                            >
+
+                            <span class="quality-radio"></span>
+
+
+                            <div>
+
+                                <strong>
+                                    Preview
+                                </strong>
+
+                                <span>
+                                    1K generation
+                                </span>
+
+                            </div>
+
+
+                            <small>
+                                1 credit
+                            </small>
+
+                        </label>
+
+
+                        <div class="quality-card locked-quality">
+
+                            <span class="quality-icon">
+
+                                <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+
+                            </span>
+
+
+                            <div>
+
+                                <strong>
+                                    2K Enhance
+                                </strong>
+
+                                <span>
+                                    Available after generation
+                                </span>
+
+                            </div>
+
+
+                            <small>
+                                Finalize
+                            </small>
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     GENERATE
+                ========================================== -->
+
+                <div class="generate-row">
+
+
+                    <div class="generation-cost">
+
+                        <span>
+                            Estimated cost
+                        </span>
+
+                        <strong>
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            <span id="generationCost">
+                                1
+                            </span>
+
+                            credit
+
+                        </strong>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="generate-button"
+                        id="generateButton"
+                    >
+
+                        <span class="generate-default">
+
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                            Generate
+
+                        </span>
+
+
+                        <span class="generate-loading hidden">
+
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+                            Creating...
+
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+            <!-- =============================================
+                 OUTPUT PANEL
+            ============================================== -->
+
+            <section class="output-panel">
+
+
+                <!-- EMPTY STATE -->
+
+                <div
+                    class="output-empty"
+                    id="outputEmpty"
+                >
+
+                    <div class="empty-visual">
+
+                        <div class="empty-orbit orbit-one"></div>
+
+                        <div class="empty-orbit orbit-two"></div>
+
+                        <div class="empty-core">
+
+                            <i class="fa-regular fa-image"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <h3>
+                        Your creation will appear here
+                    </h3>
+
+                    <p>
+                        Write a prompt and generate your first
+                        MyStudio image.
+                    </p>
+
+
+                    <div class="empty-hints">
+
+                        <span>
+                            Photoreal
+                        </span>
+
+                        <span>
+                            Product
+                        </span>
+
+                        <span>
+                            Concept art
+                        </span>
+
+                        <span>
+                            Design
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- LOADING STATE -->
+
+                <div
+                    class="output-loading hidden"
+                    id="outputLoading"
+                >
+
+                    <div class="generation-loader">
+
+                        <div class="loader-glow"></div>
+
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                    </div>
+
+
+                    <h3>
+                        Creating your image
+                    </h3>
+
+                    <p id="generationStatus">
+                        Preparing generation...
+                    </p>
+
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill"
+                            id="progressFill"
+                        ></div>
+
+                    </div>
+
+
+                    <span
+                        class="progress-value"
+                        id="progressValue"
+                    >
+                        0%
+                    </span>
+
+
+                </div>
+
+
+                <!-- RESULT STATE -->
+
+                <div
+                    class="output-result hidden"
+                    id="outputResult"
+                >
+
+
+                    <div class="result-header">
+
+
+                        <div>
+
+                            <span class="section-label">
+                                GENERATED
+                            </span>
+
+                            <h3>
+                                Your image
+                            </h3>
+
+                        </div>
+
+
+                        <div class="result-header-actions">
+
+
+                            <button
+                                type="button"
+                                class="result-icon-button"
+                                id="favoriteButton"
+                                aria-label="Favorite"
+                            >
+
+                                <i class="fa-regular fa-star"></i>
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="result-icon-button"
+                                id="downloadButton"
+                                aria-label="Download"
+                            >
+
+                                <i class="fa-solid fa-arrow-down"></i>
+
+                            </button>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="generated-image-shell">
+
+                        <img
+                            id="generatedImage"
+                            alt="Generated image"
+                        >
+
+
+                        <div class="image-quality-badge">
+
+                            <span id="resultResolution">
+                                1K Preview
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-actions">
+
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="regenerateButton"
+                        >
+
+                            <i class="fa-solid fa-rotate"></i>
+
+                            Regenerate
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="editButton"
+                        >
+
+                            <i class="fa-solid fa-sliders"></i>
+
+                            Edit
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="enhance-button"
+                            id="enhance2kButton"
+                        >
+
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+
+                            Enhance to 2K
+
+                        </button>
+
+
+                    </div>
+
+
+                    <div class="post-generation-actions">
+
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+
+                            <i class="fa-solid fa-film"></i>
+
+                            Animate
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+
+                            <i class="fa-solid fa-share-nodes"></i>
+
+                            Publish to Lionex
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+
+                            <i class="fa-regular fa-folder"></i>
+
+                            Add to project
+
+                        </button>
+
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- ERROR STATE -->
+
+                <div
+                    class="output-error hidden"
+                    id="outputError"
+                >
+
+                    <div class="error-icon">
+
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    </div>
+
+
+                    <h3>
+                        Generation failed
+                    </h3>
+
+                    <p id="errorMessage">
+                        Something went wrong while creating your image.
+                    </p>
+
+
+                    <button
+                        type="button"
+                        class="secondary-action"
+                        id="tryAgainButton"
+                    >
+
+                        Try again
+
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+        </section>
+
+
+        <!-- =================================================
+             RECENT CREATIONS
+        ================================================== -->
+
+        <section class="recent-section">
+
+
+            <div class="recent-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        YOUR WORK
+                    </span>
+
+                    <h2>
+                        Recent creations
+                    </h2>
+
+                </div>
+
+
+                <a href="/studio/history">
+
+                    View history
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            <div
+                class="recent-grid"
+                id="recentGrid"
+            >
+
+
+                <div class="recent-empty">
+
+                    <i class="fa-regular fa-images"></i>
+
+                    <span>
+                        Your generated images will appear here.
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+<!-- =========================================================
+     SCRIPT
+========================================================== -->
+
+<script
+    src="{{ url_for('static', filename='studio/js/images.js') }}"
+></script>
+
+
+</body>
+
+</html>
