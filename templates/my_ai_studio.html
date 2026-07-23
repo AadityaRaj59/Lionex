@@ -28,19 +28,22 @@
 
     <aside class="sidebar">
 
-        <div class="sidebar-logo">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-logo">
 
-            <img src="{{ url_for('static', filename='images/lionex_favicon.png') }}" alt="Lionex Logo">
+    <img
+        src="{{ url_for('static', filename='images/lionex_favicon.png') }}"
+        alt="Lionex Logo"
+    >
 
-            <div class="logo-text">
+    <div class="logo-text">
 
-                <h2>MyStudio</h2>
+        <h2>MyStudio</h2>
 
-                <p>Create with AI</p>
+        <p>Create with AI</p>
 
-            </div>
+    </div>
 
-        </div>
+</a>
 
         <button class="new-project">
 
@@ -60,13 +63,13 @@
 
             </a>
 
-            <a href="#" class="nav-item">
+            <a href="/studio/images" class="nav-item">
 
-                <i class="fa-regular fa-image"></i>
+    <i class="fa-regular fa-image"></i>
 
-                <span>Images</span>
+    <span>Images</span>
 
-            </a>
+</a>
 
             <a href="#" class="nav-item">
 
@@ -244,25 +247,23 @@
 
 <div class="tool-grid">
 
-    <div class="tool-card active">
+<a href="/studio/images" class="tool-card active tool-card-link">
 
-        <div class="tool-icon">
-            <i class="fa-regular fa-image"></i>
-        </div>
-
-        <h3>Images</h3>
-
-        <p>
-            Generate stunning AI images from text prompts.
-        </p>
-
-        <button class="tool-arrow">
-
-            <i class="fa-solid fa-arrow-right"></i>
-
-        </button>
-
+    <div class="tool-icon">
+        <i class="fa-regular fa-image"></i>
     </div>
+
+    <h3>Images</h3>
+
+    <p>
+        Generate stunning AI images from text prompts.
+    </p>
+
+    <span class="tool-arrow">
+        <i class="fa-solid fa-arrow-right"></i>
+    </span>
+
+</a>
 
 
 

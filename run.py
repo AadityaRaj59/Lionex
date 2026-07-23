@@ -1257,6 +1257,23 @@ def my_ai_studio():
     )
     
 # =====================================================
+# MYSTUDIO — VIDEO GENERATION
+# =====================================================
+
+@app.route("/studio/videos")
+def studio_videos():
+
+    if "user" not in session:
+
+        return redirect(
+            url_for("login")
+        )
+
+    return render_template(
+        "studio/videos.html"
+    )
+    
+# =====================================================
 # MYSTUDIO — IMAGE GENERATION
 # =====================================================
 

@@ -71,26 +71,23 @@
 
         <!-- BRAND -->
 
-        <a
-            href="/studio"
-            class="studio-brand"
-        >
+<a href="/studio" class="studio-brand">
 
-            <div class="brand-mark">
+    <img
+        src="{{ url_for('static', filename='images/lionex_favicon.png') }}"
+        alt="Lionex"
+        class="studio-brand-logo"
+    >
 
-                <i class="fa-regular fa-gem"></i>
+    <div class="brand-copy">
 
-            </div>
+        <strong>MyStudio</strong>
 
-            <div class="brand-copy">
+        <span>Create with AI</span>
 
-                <strong>MyStudio</strong>
+    </div>
 
-                <span>Create with AI</span>
-
-            </div>
-
-        </a>
+</a>
 
 
         <!-- PRIMARY NAV -->
@@ -1148,10 +1145,7 @@
      SCRIPT
 ========================================================== -->
 
-<script
-    <script src="{{ url_for('static', filename='js/image.js') }}"></script>
-></script>
-
+<script src="{{ url_for('static', filename='js/image_gen.js') }}"></script>
 
 </body>
 

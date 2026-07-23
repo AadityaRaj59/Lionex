@@ -224,23 +224,20 @@ a {
 }
 
 
-.brand-mark {
+/* =========================================================
+   MYSTUDIO BRAND LOGO
+========================================================= */
 
-    width: 34px;
-    height: 34px;
+.studio-brand-logo {
+
+    width: 40px;
+    height: 40px;
 
     flex-shrink: 0;
 
-    display: grid;
-    place-items: center;
+    object-fit: contain;
 
-    border-radius: 50%;
-
-    background: var(--white);
-
-    color: var(--black);
-
-    font-size: 14px;
+    border-radius: 0;
 
 }
 
