@@ -2,8 +2,8 @@
 # LIONEX MYSTUDIO — GENERATION WORKER
 # =========================================================
 
-import time
 import os
+import time
 
 from utils.database import db
 
@@ -25,19 +25,19 @@ WORKER_SLEEP_SECONDS = 1
 
 def claim_next_job():
     """
-    Atomically claim one queued MyStudio job.
+    Atomically claim one queued MyStudio generation job.
 
     Returns:
         dict -> claimed job
-        None -> no queued jobs
+        None -> no queued jobs available
     """
 
     conn = db()
 
     try:
 
-        # Start an immediate transaction so another worker
-        # cannot claim the same queued job simultaneously.
+        # Prevent multiple workers from claiming
+        # the same queued job.
 
         conn.execute(
             "BEGIN IMMEDIATE"
@@ -46,6 +46,7 @@ def claim_next_job():
         job = conn.execute(
             """
             SELECT
+
                 id,
                 user,
                 type,
@@ -67,13 +68,24 @@ def claim_next_job():
             """
         ).fetchone()
 
+
+        # -------------------------------------------------
+        # No queued jobs
+        # -------------------------------------------------
+
         if not job:
 
             conn.commit()
 
             return None
 
+
         job_id = job["id"]
+
+
+        # -------------------------------------------------
+        # Claim job
+        # -------------------------------------------------
 
         cursor = conn.execute(
             """
@@ -92,8 +104,10 @@ def claim_next_job():
             )
         )
 
-        # Safety check.
-        # If no row changed, another worker got it first.
+
+        # -------------------------------------------------
+        # Safety check
+        # -------------------------------------------------
 
         if cursor.rowcount != 1:
 
@@ -101,9 +115,13 @@ def claim_next_job():
 
             return None
 
+
         conn.commit()
 
-        return dict(job)
+        return dict(
+            job
+        )
+
 
     except Exception:
 
@@ -111,19 +129,26 @@ def claim_next_job():
 
         raise
 
+
     finally:
 
         conn.close()
 
 
 # =========================================================
-# UPDATE PROGRESS
+# UPDATE JOB PROGRESS
 # =========================================================
 
 def update_job_progress(
     job_id,
     progress
 ):
+    """
+    Update progress for a currently processing job.
+
+    Progress is intentionally capped at 99 here.
+    Completion sets it to 100 separately.
+    """
 
     progress = max(
         0,
@@ -154,6 +179,7 @@ def update_job_progress(
 
         conn.commit()
 
+
     finally:
 
         conn.close()
@@ -168,7 +194,8 @@ def complete_image_job(
     result
 ):
     """
-    Save generated image metadata and mark job completed.
+    Store generated image metadata in studio_outputs
+    and mark the MyStudio job as completed.
     """
 
     conn = db()
@@ -179,24 +206,49 @@ def complete_image_job(
             "BEGIN"
         )
 
+
+        # =================================================
+        # FILE INFORMATION
+        # =================================================
+
         output_path = result.get(
             "output_path"
         )
 
+        output_url = result.get(
+            "output_url"
+        )
+
         file_size = None
+
 
         if (
             output_path
-            and os.path.exists(output_path)
+            and os.path.exists(
+                output_path
+            )
         ):
 
             file_size = os.path.getsize(
                 output_path
             )
 
-        # -----------------------------------------
-        # Save generated asset
-        # -----------------------------------------
+
+        # =================================================
+        # VALIDATE RESULT
+        # =================================================
+
+        if not output_url:
+
+            raise RuntimeError(
+                "Image generation completed "
+                "without an output URL."
+            )
+
+
+        # =================================================
+        # SAVE GENERATED OUTPUT
+        # =================================================
 
         cursor = conn.execute(
             """
@@ -212,25 +264,49 @@ def complete_image_job(
                 file_size
             )
 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?
+            )
             """,
             (
                 job_id,
+
                 "image",
-                result.get("output_url"),
-                result.get("output_url"),
+
+                output_url,
+
+                output_url,
+
+                result.get(
+                    "width"
+                ),
+
+                result.get(
+                    "height"
+                ),
+
                 None,
-                None,
-                None,
+
                 file_size
             )
         )
 
-        output_id = cursor.lastrowid
 
-        # -----------------------------------------
-        # Complete job
-        # -----------------------------------------
+        output_id = (
+            cursor.lastrowid
+        )
+
+
+        # =================================================
+        # COMPLETE JOB
+        # =================================================
 
         conn.execute(
             """
@@ -247,24 +323,35 @@ def complete_image_job(
             WHERE id = ?
             """,
             (
-                result.get("provider"),
-                result.get("model"),
+                result.get(
+                    "provider"
+                ),
+
+                result.get(
+                    "model"
+                ),
+
                 job_id
             )
         )
 
+
         conn.commit()
 
+
         print(
-            f"✅ MyStudio job {job_id} completed "
+            f"✅ MyStudio job "
+            f"{job_id} completed "
             f"(output {output_id})."
         )
+
 
     except Exception:
 
         conn.rollback()
 
         raise
+
 
     finally:
 
@@ -279,17 +366,27 @@ def fail_job(
     job_id,
     error
 ):
+    """
+    Mark a generation job as failed and save
+    a bounded error message for debugging.
+    """
 
-    # Never expose arbitrary provider internals directly
-    # to the frontend. Store a bounded message for debugging.
+    error_message = str(
+        error
+    )
 
-    error_message = str(error)
 
-    if len(error_message) > 1000:
+    # Prevent huge provider responses from being
+    # dumped into the database.
+
+    if len(
+        error_message
+    ) > 1000:
 
         error_message = (
             error_message[:1000]
         )
+
 
     conn = db()
 
@@ -315,12 +412,15 @@ def fail_job(
 
         conn.commit()
 
+
     finally:
 
         conn.close()
 
+
     print(
-        f"❌ MyStudio job {job_id} failed:",
+        f"❌ MyStudio job "
+        f"{job_id} failed:",
         error_message
     )
 
@@ -332,44 +432,92 @@ def fail_job(
 def process_image_job(
     job
 ):
+    """
+    Process a MyStudio image generation job.
 
-    job_id = job["id"]
+    The authenticated job owner is passed to the image
+    service so the result is stored under:
+
+        static/uploads/<user>/gen_photo/
+    """
+
+    job_id = job[
+        "id"
+    ]
+
+
+    # =====================================================
+    # INITIAL PROCESSING PROGRESS
+    # =====================================================
 
     update_job_progress(
         job_id,
         20
     )
 
+
+    # =====================================================
+    # GENERATE IMAGE
+    # =====================================================
+
     result = generate_image(
+
+        # CRITICAL:
+        # Required for per-user generation storage.
+        user=
+            job["user"],
 
         prompt=
             job["prompt"],
 
         negative_prompt=
-            job.get("negative_prompt"),
+            job.get(
+                "negative_prompt"
+            ),
 
         model=
-            job.get("model")
+            job.get(
+                "model"
+            )
             or "auto",
 
         resolution=
-            job.get("resolution")
+            job.get(
+                "resolution"
+            )
             or "1K",
 
         aspect_ratio=
-            job.get("aspect_ratio")
+            job.get(
+                "aspect_ratio"
+            )
             or "1:1"
 
     )
+
+
+    # =====================================================
+    # GENERATION FINISHED
+    # =====================================================
 
     update_job_progress(
         job_id,
         90
     )
 
+
+    # =====================================================
+    # SAVE OUTPUT + COMPLETE
+    # =====================================================
+
     complete_image_job(
-        job_id=job_id,
-        result=result
+
+        job_id=
+            job_id,
+
+        result=
+            result
+
     )
 
 
@@ -380,11 +528,28 @@ def process_image_job(
 def process_job(
     job
 ):
+    """
+    Route a claimed MyStudio job to the correct
+    generation processor.
+    """
 
     generation_type = (
-        job.get("type")
+        job.get(
+            "type"
+        )
         or ""
-    ).strip().lower()
+    )
+
+    generation_type = (
+        generation_type
+        .strip()
+        .lower()
+    )
+
+
+    # =====================================================
+    # IMAGE GENERATION
+    # =====================================================
 
     if generation_type == "image":
 
@@ -394,19 +559,35 @@ def process_job(
 
         return
 
-    # Video support will be routed here later
-    # through Runway.
+
+    # =====================================================
+    # VIDEO GENERATION
+    # =====================================================
+
+    # Video generation will later be routed to the
+    # video provider and stored in:
+    #
+    # static/uploads/<user>/gen_video/
 
     if generation_type in {
+
         "video",
+
         "image_to_video",
+
         "effect"
+
     }:
 
         raise RuntimeError(
             f"{generation_type} generation "
             "is not connected yet."
         )
+
+
+    # =====================================================
+    # UNKNOWN TYPE
+    # =====================================================
 
     raise RuntimeError(
         f"Unsupported generation type: "
@@ -422,20 +603,31 @@ def studio_generation_worker():
     """
     Continuously process queued MyStudio jobs.
 
-    Designed to run as a daemon thread.
+    Designed to run as a daemon thread from run.py.
     """
 
     print(
         "🎨 MyStudio generation worker started."
     )
 
+
     while True:
 
         job = None
 
+
         try:
 
+            # =============================================
+            # CLAIM NEXT JOB
+            # =============================================
+
             job = claim_next_job()
+
+
+            # =============================================
+            # NOTHING QUEUED
+            # =============================================
 
             if not job:
 
@@ -445,17 +637,29 @@ def studio_generation_worker():
 
                 continue
 
+
+            # =============================================
+            # PROCESS CLAIMED JOB
+            # =============================================
+
             print(
                 f"🎨 Processing MyStudio job "
                 f"{job['id']} "
-                f"({job['type']})"
+                f"({job['type']}) "
+                f"for user {job['user']}"
             )
+
 
             process_job(
                 job
             )
 
+
         except Exception as error:
+
+            # =============================================
+            # JOB-SPECIFIC FAILURE
+            # =============================================
 
             if job:
 
@@ -472,6 +676,11 @@ def studio_generation_worker():
                         "MYSTUDIO FAILURE UPDATE ERROR:",
                         fail_error
                     )
+
+
+            # =============================================
+            # GENERAL WORKER FAILURE
+            # =============================================
 
             else:
 

@@ -29,12 +29,13 @@ def create_generation_job(
     """
     Create a new MyStudio generation job.
 
-    The worker will later claim this queued job
-    and route it to the correct generation provider.
+    Jobs are created with status "queued".
+    The MyStudio background worker later claims
+    and processes them.
     """
 
     # =====================================================
-    # VALIDATION
+    # USER VALIDATION
     # =====================================================
 
     if not user:
@@ -43,33 +44,52 @@ def create_generation_job(
             "User is required."
         )
 
+
+    # =====================================================
+    # GENERATION TYPE
+    # =====================================================
+
     generation_type = (
-        str(generation_type)
+        str(
+            generation_type
+            or ""
+        )
         .strip()
         .lower()
     )
 
-    if generation_type not in ALLOWED_GENERATION_TYPES:
+    if (
+        generation_type
+        not in ALLOWED_GENERATION_TYPES
+    ):
 
         raise ValueError(
             f"Unsupported generation type: "
             f"{generation_type}"
         )
 
-    if not prompt or not str(prompt).strip():
+
+    # =====================================================
+    # PROMPT
+    # =====================================================
+
+    prompt = (
+        str(
+            prompt
+            or ""
+        )
+        .strip()
+    )
+
+    if not prompt:
 
         raise ValueError(
             "Prompt is required."
         )
 
-    prompt = (
-        str(prompt)
-        .strip()
-    )
-
 
     # =====================================================
-    # OPTIONAL VALUES
+    # MODEL
     # =====================================================
 
     if model:
@@ -84,6 +104,10 @@ def create_generation_job(
         model = "auto"
 
 
+    # =====================================================
+    # NEGATIVE PROMPT
+    # =====================================================
+
     if negative_prompt:
 
         negative_prompt = (
@@ -91,10 +115,18 @@ def create_generation_job(
             .strip()
         )
 
+        if not negative_prompt:
+
+            negative_prompt = None
+
     else:
 
         negative_prompt = None
 
+
+    # =====================================================
+    # RESOLUTION
+    # =====================================================
 
     resolution = (
         str(
@@ -105,6 +137,10 @@ def create_generation_job(
         .upper()
     )
 
+
+    # =====================================================
+    # ASPECT RATIO
+    # =====================================================
 
     aspect_ratio = (
         str(
@@ -138,10 +174,25 @@ def create_generation_job(
                 progress,
                 credits_used,
                 error_message,
-                provider
+                provider,
+                provider_job_id
             )
 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?,
+                ?
+            )
             """,
             (
                 user,
@@ -155,17 +206,20 @@ def create_generation_job(
                 0,
                 0,
                 None,
+                None,
                 None
             )
         )
 
-        job_id = cursor.lastrowid
+        job_id = (
+            cursor.lastrowid
+        )
 
         conn.commit()
 
 
         # =================================================
-        # RESPONSE
+        # CREATED JOB RESPONSE
         # =================================================
 
         return {
@@ -203,6 +257,15 @@ def create_generation_job(
             "credits_used":
                 0,
 
+            "error_message":
+                None,
+
+            "provider":
+                None,
+
+            "provider_job_id":
+                None,
+
             "output":
                 None
 
@@ -230,11 +293,22 @@ def get_generation_job(
     user
 ):
     """
-    Get a MyStudio job belonging to the logged-in user.
+    Get a MyStudio generation job belonging to
+    the authenticated Lionex user.
 
-    If generation has produced an output, the newest
-    studio_outputs record is included under `output`.
+    If generation has produced an output,
+    the latest studio_outputs row is included
+    under the "output" key.
     """
+
+    if not user:
+
+        return None
+
+
+    # =====================================================
+    # DATABASE
+    # =====================================================
 
     conn = db()
 
@@ -249,31 +323,44 @@ def get_generation_job(
             SELECT
 
                 id,
+
                 user,
+
                 type,
+
                 model,
+
                 prompt,
+
                 negative_prompt,
 
                 resolution,
+
                 aspect_ratio,
 
                 status,
+
                 progress,
 
                 credits_used,
 
                 error_message,
+
                 provider,
+
                 provider_job_id,
 
                 created_at,
+
                 completed_at
 
             FROM studio_jobs
 
             WHERE id = ?
+
             AND user = ?
+
+            LIMIT 1
             """,
             (
                 job_id,
@@ -293,7 +380,7 @@ def get_generation_job(
 
 
         # =================================================
-        # FETCH GENERATED OUTPUT
+        # FETCH LATEST GENERATED OUTPUT
         # =================================================
 
         output = conn.execute(
@@ -301,17 +388,21 @@ def get_generation_job(
             SELECT
 
                 id,
+
                 job_id,
 
                 output_type,
 
                 file_url,
+
                 thumbnail_url,
 
                 width,
+
                 height,
 
                 duration,
+
                 file_size,
 
                 created_at
@@ -330,6 +421,10 @@ def get_generation_job(
         ).fetchone()
 
 
+        # =================================================
+        # ATTACH OUTPUT
+        # =================================================
+
         if output:
 
             result[
@@ -346,6 +441,187 @@ def get_generation_job(
 
 
         return result
+
+
+    finally:
+
+        conn.close()
+
+
+# =========================================================
+# GET LATEST USER GENERATIONS
+# =========================================================
+
+def get_user_generation_jobs(
+    user,
+    generation_type=None,
+    limit=50
+):
+    """
+    Fetch recent MyStudio generation jobs
+    belonging to a user.
+
+    Useful later for:
+        - generation history
+        - MyStudio library
+        - recent generations
+    """
+
+    if not user:
+
+        return []
+
+
+    # =====================================================
+    # SAFE LIMIT
+    # =====================================================
+
+    try:
+
+        limit = int(
+            limit
+        )
+
+    except (
+        TypeError,
+        ValueError
+    ):
+
+        limit = 50
+
+
+    limit = max(
+        1,
+        min(
+            limit,
+            100
+        )
+    )
+
+
+    # =====================================================
+    # DATABASE
+    # =====================================================
+
+    conn = db()
+
+    try:
+
+        if generation_type:
+
+            generation_type = (
+                str(
+                    generation_type
+                )
+                .strip()
+                .lower()
+            )
+
+            rows = conn.execute(
+                """
+                SELECT
+
+                    id,
+
+                    user,
+
+                    type,
+
+                    model,
+
+                    prompt,
+
+                    resolution,
+
+                    aspect_ratio,
+
+                    status,
+
+                    progress,
+
+                    credits_used,
+
+                    provider,
+
+                    error_message,
+
+                    created_at,
+
+                    completed_at
+
+                FROM studio_jobs
+
+                WHERE user = ?
+
+                AND type = ?
+
+                ORDER BY id DESC
+
+                LIMIT ?
+                """,
+                (
+                    user,
+                    generation_type,
+                    limit
+                )
+            ).fetchall()
+
+        else:
+
+            rows = conn.execute(
+                """
+                SELECT
+
+                    id,
+
+                    user,
+
+                    type,
+
+                    model,
+
+                    prompt,
+
+                    resolution,
+
+                    aspect_ratio,
+
+                    status,
+
+                    progress,
+
+                    credits_used,
+
+                    provider,
+
+                    error_message,
+
+                    created_at,
+
+                    completed_at
+
+                FROM studio_jobs
+
+                WHERE user = ?
+
+                ORDER BY id DESC
+
+                LIMIT ?
+                """,
+                (
+                    user,
+                    limit
+                )
+            ).fetchall()
+
+
+        return [
+
+            dict(row)
+
+            for row in rows
+
+        ]
 
 
     finally:
