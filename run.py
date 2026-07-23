@@ -51,6 +51,11 @@ from utils.database import db
 
 # MyStudio database initialization
 from models.studio import create_studio_tables
+
+# MyStudio generation worker
+from services.studio_worker import (
+    studio_generation_worker
+)
 # =====================================================
 # AUTH
 # =====================================================
@@ -3552,16 +3557,24 @@ if __name__ == "__main__":
         create_studio_tables()
 
     # =================================================
-    # BACKGROUND AI WORKERS
+    # BACKGROUND WORKERS
     # =================================================
 
+    # Lionex AI citizen worker
     threading.Thread(
         target=lionex_ai_worker,
         daemon=True
     ).start()
 
+    # AI post generation worker
     threading.Thread(
         target=ai_post_worker,
+        daemon=True
+    ).start()
+
+    # MyStudio image/video generation worker
+    threading.Thread(
+        target=studio_generation_worker,
         daemon=True
     ).start()
 
