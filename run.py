@@ -43,12 +43,14 @@ from werkzeug.security import (
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 # =====================================================
-# CONFIG
+# CONFIG & DATABASE
 # =====================================================
 
 from config.settings import Config
 from utils.database import db
 
+# MyStudio database initialization
+from models.studio import create_studio_tables
 # =====================================================
 # AUTH
 # =====================================================
@@ -109,9 +111,6 @@ app.wsgi_app = ProxyFix(
     x_proto=1,
     x_host=1
 )
-print("=" * 50)
-print("SECRET KEY:", app.config.get("SECRET_KEY"))
-print("=" * 50)
 
 app.secret_key = app.config["SECRET_KEY"]
 
@@ -3498,40 +3497,46 @@ def search_gifs():
     return r.json()
     
     
-# ================= MAIN =================
+# =====================================================
+# MAIN
+# =====================================================
 
 if __name__ == "__main__":
 
+    # =================================================
+    # DATABASE INITIALIZATION
+    # =================================================
+
     with app.app_context():
 
+        # Initialize core Lionex database tables
         init_db()
 
-    threading.Thread(
+        # Initialize MyStudio database tables
+        create_studio_tables()
 
+    # =================================================
+    # BACKGROUND AI WORKERS
+    # =================================================
+
+    threading.Thread(
         target=lionex_ai_worker,
-
         daemon=True
-
     ).start()
 
     threading.Thread(
-
         target=ai_post_worker,
-
         daemon=True
-
     ).start()
+
+    # =================================================
+    # START LIONEX SERVER
+    # =================================================
 
     socketio.run(
-
         app,
-
         host="0.0.0.0",
-
         port=5000,
-
         debug=False,
-
         use_reloader=False
-
     )
