@@ -1255,6 +1255,23 @@ def my_ai_studio():
         "my_ai_studio.html",
         user=session["user"]
     )
+    
+# =====================================================
+# MYSTUDIO — IMAGE GENERATION
+# =====================================================
+
+@app.route("/studio/images")
+def studio_images():
+
+    if "user" not in session:
+
+        return redirect(
+            url_for("login")
+        )
+
+    return render_template(
+        "studio/images.html"
+    )
 # ================== CHATGPT (4-o)=============================
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
