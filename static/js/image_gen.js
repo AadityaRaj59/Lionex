@@ -573,44 +573,54 @@ document.addEventListener("DOMContentLoaded", () => {
        BUILD PAYLOAD
     ====================================================== */
 
-    function buildPayload() {
+function buildPayload() {
 
-        return {
+    const prompt =
+        promptInput?.value.trim() || "";
 
-            prompt:
-                promptInput?.value.trim() ||
-                "",
+    const model =
+        modelSelect?.value || "auto";
 
-            model:
-                modelSelect?.value ||
-                "auto",
+    const aspectRatio =
+        aspectRatioSelect?.value || "1:1";
 
-            aspect_ratio:
-                aspectRatioSelect?.value ||
-                "1:1",
+    const resolution =
+        qualitySelect?.value || "1K";
 
-            quality:
-                qualitySelect?.value ||
-                "1K",
+    const style =
+        styleSelect?.value || "auto";
 
-            style:
-                styleSelect?.value ||
-                "auto",
+    const negativePromptValue =
+        negativePrompt?.value.trim() || "";
 
-            negative_prompt:
-                negativePrompt?.value.trim() ||
-                "",
+    const seed =
+        seedInput?.value
+            ? Number(seedInput.value)
+            : null;
 
-            seed:
-                seedInput?.value
-                    ? Number(
-                        seedInput.value
-                    )
-                    : null
 
-        };
+    return {
 
-    }
+        type: "image",
+
+        prompt: prompt,
+
+        model: model,
+
+        resolution: resolution,
+
+        aspect_ratio: aspectRatio,
+
+        style: style,
+
+        negative_prompt:
+            negativePromptValue,
+
+        seed: seed
+
+    };
+
+}
 
 
     /* =====================================================

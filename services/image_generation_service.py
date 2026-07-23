@@ -34,15 +34,13 @@ load_dotenv(
 
 
 # =========================================================
-# OUTPUT DIRECTORY
+# UPLOAD ROOT
 # =========================================================
 
-OUTPUT_DIRECTORY = (
+UPLOAD_ROOT = (
     BASE_DIR
     / "static"
     / "uploads"
-    / "studio"
-    / "images"
 )
 
 
@@ -69,18 +67,13 @@ MODEL_NANO_BANANA_LEGACY = (
 
 # =========================================================
 # PUBLIC MODEL ALIASES
-#
-# These are the names Lionex frontend/backend can use
-# without exposing Google's internal naming everywhere.
 # =========================================================
 
 MODEL_ALIASES = {
 
-    # Automatic routing
     "auto":
         "auto",
 
-    # Lionex-friendly modes
     "fast":
         MODEL_NANO_BANANA_2_LITE,
 
@@ -102,7 +95,6 @@ MODEL_ALIASES = {
     "legacy":
         MODEL_NANO_BANANA_LEGACY,
 
-    # Nano Banana names
     "nano-banana-2-lite":
         MODEL_NANO_BANANA_2_LITE,
 
@@ -115,7 +107,6 @@ MODEL_ALIASES = {
     "nano-banana":
         MODEL_NANO_BANANA_LEGACY,
 
-    # Exact Google model IDs
     MODEL_NANO_BANANA_2_LITE:
         MODEL_NANO_BANANA_2_LITE,
 
@@ -135,10 +126,15 @@ MODEL_ALIASES = {
 # =========================================================
 
 VALID_RESOLUTIONS = {
+
     "512",
+
     "1K",
+
     "2K",
+
     "4K"
+
 }
 
 
@@ -179,7 +175,6 @@ VALID_ASPECT_RATIOS = {
 
 def get_api_key():
 
-
     api_key = os.getenv(
         "GEMINI_IMAGE"
     )
@@ -202,6 +197,114 @@ def get_gemini_client():
     return genai.Client(
         api_key=get_api_key()
     )
+
+
+# =========================================================
+# SAFE USER FOLDER
+# =========================================================
+
+def safe_user_folder(
+    user
+):
+    """
+    Convert the authenticated Lionex username into
+    a safe filesystem directory name.
+    """
+
+    if not user:
+
+        raise ValueError(
+            "User is required for generation storage."
+        )
+
+    safe_name = "".join(
+
+        character
+
+        if (
+            character.isalnum()
+            or character in {
+                "_",
+                "-"
+            }
+        )
+
+        else "_"
+
+        for character in str(user)
+
+    )
+
+    safe_name = (
+        safe_name
+        .strip("._")
+    )
+
+    if not safe_name:
+
+        raise ValueError(
+            "Invalid user folder."
+        )
+
+    return safe_name
+
+
+# =========================================================
+# USER GENERATION DIRECTORY
+# =========================================================
+
+def get_generation_directory(
+    user,
+    generation_type="image"
+):
+    """
+    Automatically create and return:
+
+    Images:
+        static/uploads/<user>/gen_photo/
+
+    Videos:
+        static/uploads/<user>/gen_video/
+    """
+
+    user_folder = safe_user_folder(
+        user
+    )
+
+    if generation_type == "image":
+
+        media_folder = (
+            "gen_photo"
+        )
+
+    elif generation_type == "video":
+
+        media_folder = (
+            "gen_video"
+        )
+
+    else:
+
+        raise ValueError(
+            "Unsupported generation storage type."
+        )
+
+    directory = (
+
+        UPLOAD_ROOT
+
+        / user_folder
+
+        / media_folder
+
+    )
+
+    directory.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    return directory
 
 
 # =========================================================
@@ -307,24 +410,15 @@ def choose_auto_model(
     resolution
 ):
 
-    """
-    Lionex automatic routing.
-
-    1K / 2K:
-        Nano Banana 2 provides the best general balance.
-
-    4K:
-        Nano Banana Pro is used for premium final output.
-
-    512:
-        Nano Banana 2 supports 0.5K output.
-    """
-
     if resolution == "4K":
 
-        return MODEL_NANO_BANANA_PRO
+        return (
+            MODEL_NANO_BANANA_PRO
+        )
 
-    return MODEL_NANO_BANANA_2
+    return (
+        MODEL_NANO_BANANA_2
+    )
 
 
 # =========================================================
@@ -337,9 +431,13 @@ def resolve_model(
 ):
 
     requested = (
+
         str(model).strip()
+
         if model
+
         else "auto"
+
     )
 
     requested_lower = (
@@ -352,7 +450,6 @@ def resolve_model(
 
     if not selected:
 
-        # Allow exact model IDs if already valid.
         selected = MODEL_ALIASES.get(
             requested
         )
@@ -381,23 +478,10 @@ def validate_model_resolution(
     resolution
 ):
 
-    
- #   Nano Banana 2 Lite:
-  #      1K only.
-
-   # Legacy Nano Banana:
-    #    1024 / 1K generation.
-
-   # Nano Banana 2:
-    #    512, 1K, 2K, 4K.
-
-   # Nano Banana Pro:
-    #    1K, 2K, 4K.
-   # */
-
     if (
         model
         == MODEL_NANO_BANANA_2_LITE
+
         and resolution != "1K"
     ):
 
@@ -408,6 +492,7 @@ def validate_model_resolution(
     if (
         model
         == MODEL_NANO_BANANA_LEGACY
+
         and resolution != "1K"
     ):
 
@@ -418,6 +503,7 @@ def validate_model_resolution(
     if (
         model
         == MODEL_NANO_BANANA_PRO
+
         and resolution == "512"
     ):
 
@@ -454,6 +540,7 @@ def build_prompt(
 
     if (
         negative_prompt
+
         and str(
             negative_prompt
         ).strip()
@@ -483,8 +570,6 @@ def create_generation_config(
     aspect_ratio
 ):
 
-  
-
     image_config = {
 
         "aspect_ratio":
@@ -495,6 +580,7 @@ def create_generation_config(
     if model in {
 
         MODEL_NANO_BANANA_2,
+
         MODEL_NANO_BANANA_PRO
 
     }:
@@ -502,24 +588,6 @@ def create_generation_config(
         image_config[
             "image_size"
         ] = resolution
-
-    elif (
-        model
-        == MODEL_NANO_BANANA_2_LITE
-    ):
-
-        # Lite currently uses 1K only.
-        # No higher-resolution request is sent.
-        pass
-
-    elif (
-        model
-        == MODEL_NANO_BANANA_LEGACY
-    ):
-
-        # Gemini 2.5 Flash Image:
-        # native 1K output.
-        pass
 
     return types.GenerateContentConfig(
 
@@ -658,13 +726,21 @@ def get_extension(
 # =========================================================
 
 def save_generated_image(
+    user,
     image_bytes,
     mime_type
 ):
+    """
+    Save a generated image inside:
 
-    OUTPUT_DIRECTORY.mkdir(
-        parents=True,
-        exist_ok=True
+    static/uploads/<user>/gen_photo/
+    """
+
+    output_directory = (
+        get_generation_directory(
+            user=user,
+            generation_type="image"
+        )
     )
 
     extension = get_extension(
@@ -672,13 +748,19 @@ def save_generated_image(
     )
 
     filename = (
+
         f"{uuid.uuid4().hex}"
+
         f"{extension}"
+
     )
 
     output_path = (
-        OUTPUT_DIRECTORY
+
+        output_directory
+
         / filename
+
     )
 
     with open(
@@ -690,11 +772,19 @@ def save_generated_image(
             image_bytes
         )
 
+    user_folder = safe_user_folder(
+        user
+    )
+
     output_url = (
 
-        "/static/uploads/"
-        "studio/images/"
-        + filename
+        f"/static/uploads/"
+
+        f"{user_folder}/"
+
+        f"gen_photo/"
+
+        f"{filename}"
 
     )
 
@@ -709,46 +799,38 @@ def save_generated_image(
 # =========================================================
 
 def generate_image(
+    user,
     prompt,
     negative_prompt=None,
     model="auto",
     resolution="1K",
     aspect_ratio="1:1"
 ):
-
     """
     Generate one image through Google's Gemini /
     Nano Banana image family.
 
-    Supported Lionex modes:
+    The generated image is automatically stored at:
 
-        auto
-        fast
-        economy
-        standard
-        quality
-        pro
-        ultra
+        static/uploads/<user>/gen_photo/
 
-    Direct model aliases are also supported:
-
-        nano-banana-2-lite
-        nano-banana-2
-        nano-banana-pro
-        nano-banana
-
-    Resolution:
-
-        512
-        1K
-        2K
-        4K
-
-    Returns metadata ready to store in studio_jobs.
+    The user's folder and gen_photo folder are created
+    automatically when required.
     """
 
     # -----------------------------------------------------
-    # Normalize request
+    # USER VALIDATION
+    # -----------------------------------------------------
+
+    if not user:
+
+        raise ValueError(
+            "User is required for image generation."
+        )
+
+
+    # -----------------------------------------------------
+    # NORMALIZE REQUEST
     # -----------------------------------------------------
 
     resolution = normalize_resolution(
@@ -776,64 +858,74 @@ def generate_image(
 
 
     # -----------------------------------------------------
-    # Client
+    # GEMINI CLIENT
     # -----------------------------------------------------
 
     client = get_gemini_client()
 
 
     # -----------------------------------------------------
-    # Generation configuration
+    # GENERATION CONFIG
     # -----------------------------------------------------
 
     config = create_generation_config(
 
-        model=selected_model,
+        model=
+            selected_model,
 
-        resolution=resolution,
+        resolution=
+            resolution,
 
-        aspect_ratio=aspect_ratio
+        aspect_ratio=
+            aspect_ratio
 
     )
 
 
     # -----------------------------------------------------
-    # Google generation request
+    # GOOGLE GENERATION REQUEST
     # -----------------------------------------------------
 
     response = client.models.generate_content(
 
-        model=selected_model,
+        model=
+            selected_model,
 
         contents=[
             final_prompt
         ],
 
-        config=config
+        config=
+            config
 
     )
 
 
     # -----------------------------------------------------
-    # Extract image
+    # EXTRACT GENERATED IMAGE
     # -----------------------------------------------------
 
     (
         generated_bytes,
         mime_type
+
     ) = extract_generated_image(
         response
     )
 
 
     # -----------------------------------------------------
-    # Save image
+    # SAVE TO USER FOLDER
     # -----------------------------------------------------
 
     (
         output_path,
         output_url
+
     ) = save_generated_image(
+
+        user=
+            user,
 
         image_bytes=
             generated_bytes,
@@ -845,7 +937,7 @@ def generate_image(
 
 
     # -----------------------------------------------------
-    # Result
+    # RESULT
     # -----------------------------------------------------
 
     return {
