@@ -648,8 +648,6 @@ a {
 .creation-panel,
 .output-panel {
 
-    min-height: 690px;
-
     border: 1px solid var(--border);
 
     border-radius: var(--radius-lg);
@@ -665,25 +663,38 @@ a {
 }
 
 
+/* LEFT — CREATION CONTROLS */
+
 .creation-panel {
+
+    min-height: 690px;
 
     padding: 27px;
 
 }
 
+
+/* RIGHT — OUTPUT / GENERATION */
 
 .output-panel {
 
     position: relative;
 
+    width: 100%;
+
+    height: 540px;
+
+    min-height: 0;
+
     overflow: hidden;
 
-    padding: 27px;
+    padding: 18px;
 
     display: flex;
 
-}
+    align-self: start;
 
+}
 
 /* =========================================================
    PANEL HEADING
