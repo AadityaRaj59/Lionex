@@ -28,9 +28,7 @@ document.addEventListener(
         // =================================================
 
         const packageCards =
-            document.querySelectorAll(
-                ".package-card"
-            );
+            document.querySelectorAll(".package-card");
 
 
         // =================================================
@@ -144,45 +142,39 @@ document.addEventListener(
 
 
         // =================================================
-        // LOCAL CHECKOUT STATE
+        // LOCAL STATE
         // =================================================
 
-        let selectedPackage =
-            null;
+        let selectedPackage = null;
 
+        let orderCreationInProgress = false;
 
-        let orderCreationInProgress =
-            false;
+        let verificationSubmissionInProgress = false;
 
 
         // =================================================
-        // SHOW CHECKOUT STATE
+        // SHOW STATE
         // =================================================
 
-        function showState(
-            state
-        ) {
+        function showState(state) {
 
             [
-
                 packageState,
                 paymentState,
                 verificationState,
                 pendingState
 
-            ].forEach(
-                element => {
+            ].forEach(element => {
 
-                    if (element) {
+                if (element) {
 
-                        element.classList.add(
-                            "hidden"
-                        );
-
-                    }
+                    element.classList.add(
+                        "hidden"
+                    );
 
                 }
-            );
+
+            });
 
 
             if (state) {
@@ -209,18 +201,40 @@ document.addEventListener(
         // FORMAT RUPEES
         // =================================================
 
-        function formatRupees(
-            amount
-        ) {
+        function formatRupees(amount) {
 
             return (
                 "₹" +
-                Number(
-                    amount
-                ).toLocaleString(
-                    "en-IN"
-                )
+                Number(amount || 0)
+                    .toLocaleString(
+                        "en-IN"
+                    )
             );
+
+        }
+
+
+        // =================================================
+        // READ JSON RESPONSE SAFELY
+        // =================================================
+
+        async function readJsonResponse(
+            response
+        ) {
+
+            try {
+
+                return await response.json();
+
+            }
+
+            catch {
+
+                throw new Error(
+                    "Lionex returned an invalid server response."
+                );
+
+            }
 
         }
 
@@ -240,8 +254,7 @@ document.addEventListener(
 
                     {
 
-                        method:
-                            "POST",
+                        method: "POST",
 
                         headers: {
 
@@ -253,10 +266,21 @@ document.addEventListener(
 
                         },
 
+                        /*
+                         * IMPORTANT:
+                         *
+                         * Backend expects:
+                         *
+                         * data.get("package_code")
+                         *
+                         * Therefore this key must remain
+                         * package_code.
+                         */
+
                         body:
                             JSON.stringify({
 
-                                package:
+                                package_code:
                                     packageCode
 
                             })
@@ -266,23 +290,10 @@ document.addEventListener(
                 );
 
 
-            let data;
-
-
-            try {
-
-                data =
-                    await response.json();
-
-            }
-
-            catch {
-
-                throw new Error(
-                    "Lionex returned an invalid payment response."
+            const data =
+                await readJsonResponse(
+                    response
                 );
-
-            }
 
 
             if (
@@ -316,9 +327,10 @@ document.addEventListener(
 
                 card.addEventListener(
                     "click",
-                    async () => {
+                    async event => {
 
-                        // Prevent accidental duplicate orders.
+                        event.preventDefault();
+
 
                         if (
                             orderCreationInProgress
@@ -348,6 +360,18 @@ document.addEventListener(
                             true;
 
 
+                        // Disable all package cards while
+                        // the server creates the order.
+
+                        packageCards.forEach(
+                            item => {
+
+                                item.disabled = true;
+
+                            }
+                        );
+
+
                         card.classList.add(
                             "loading"
                         );
@@ -355,14 +379,26 @@ document.addEventListener(
 
                         try {
 
+                            console.log(
+                                "Creating Lionex payment order:",
+                                packageCode
+                            );
+
+
                             // =================================
-                            // ASK SERVER TO CREATE THE ORDER
+                            // CREATE SERVER ORDER
                             // =================================
 
                             const order =
                                 await createOrder(
                                     packageCode
                                 );
+
+
+                            console.log(
+                                "Lionex payment order created:",
+                                order
+                            );
 
 
                             // =================================
@@ -477,7 +513,7 @@ document.addEventListener(
 
 
                             // =================================
-                            // OPEN PAYMENT STATE
+                            // OPEN PAYMENT SCREEN
                             // =================================
 
                             showState(
@@ -514,6 +550,16 @@ document.addEventListener(
                                 "loading"
                             );
 
+
+                            packageCards.forEach(
+                                item => {
+
+                                    item.disabled =
+                                        false;
+
+                                }
+                            );
+
                         }
 
                     }
@@ -530,18 +576,35 @@ document.addEventListener(
         backToPackages
             ?.addEventListener(
                 "click",
-                () => {
+                event => {
+
+                    event.preventDefault();
+
 
                     /*
-                     * The existing server order remains
-                     * stored as status "created".
+                     * Existing server order remains stored
+                     * with status "created".
                      *
-                     * Later we can add expiry/cancellation
-                     * cleanup for abandoned orders.
+                     * Abandoned-order cleanup can be added
+                     * later without affecting checkout.
                      */
 
                     selectedPackage =
                         null;
+
+
+                    if (utrInput) {
+
+                        utrInput.value =
+                            "";
+
+                    }
+
+
+                    utrError
+                        ?.classList.add(
+                            "hidden"
+                        );
 
 
                     showState(
@@ -559,7 +622,10 @@ document.addEventListener(
         paymentCompletedButton
             ?.addEventListener(
                 "click",
-                () => {
+                event => {
+
+                    event.preventDefault();
+
 
                     if (
                         !selectedPackage
@@ -569,9 +635,11 @@ document.addEventListener(
                             "No active payment order."
                         );
 
+
                         showState(
                             packageState
                         );
+
 
                         return;
 
@@ -619,13 +687,16 @@ document.addEventListener(
 
 
         // =================================================
-        // BACK TO QR
+        // BACK TO PAYMENT QR
         // =================================================
 
         backToPayment
             ?.addEventListener(
                 "click",
-                () => {
+                event => {
+
+                    event.preventDefault();
+
 
                     if (
                         !selectedPackage
@@ -634,6 +705,7 @@ document.addEventListener(
                         showState(
                             packageState
                         );
+
 
                         return;
 
@@ -667,27 +739,16 @@ document.addEventListener(
 
 
         // =================================================
-        // SUBMIT PAYMENT FOR VERIFICATION
-        //
-        // IMPORTANT:
-        //
-        // For now this only updates the UI.
-        //
-        // The NEXT backend endpoint will:
-        //
-        // created
-        //    ↓
-        // save UTR
-        //    ↓
-        // pending
-        //
-        // It will NOT add credits.
+        // SUBMIT PAYMENT FOR MANUAL VERIFICATION
         // =================================================
 
         submitVerificationButton
             ?.addEventListener(
                 "click",
-                async () => {
+                async event => {
+
+                    event.preventDefault();
+
 
                     if (
                         !selectedPackage
@@ -697,9 +758,20 @@ document.addEventListener(
                             "No active payment order."
                         );
 
+
                         showState(
                             packageState
                         );
+
+
+                        return;
+
+                    }
+
+
+                    if (
+                        verificationSubmissionInProgress
+                    ) {
 
                         return;
 
@@ -738,17 +810,8 @@ document.addEventListener(
                         );
 
 
-                    // =====================================
-                    // PREVENT DOUBLE SUBMISSION
-                    // =====================================
-
-                    if (
-                        submitVerificationButton.disabled
-                    ) {
-
-                        return;
-
-                    }
+                    verificationSubmissionInProgress =
+                        true;
 
 
                     submitVerificationButton.disabled =
@@ -756,7 +819,8 @@ document.addEventListener(
 
 
                     const originalButtonHTML =
-                        submitVerificationButton.innerHTML;
+                        submitVerificationButton
+                            .innerHTML;
 
 
                     submitVerificationButton.innerHTML =
@@ -769,7 +833,7 @@ document.addEventListener(
                     try {
 
                         // =================================
-                        // SUBMIT REAL UTR TO BACKEND
+                        // SUBMIT UTR TO BACKEND
                         // =================================
 
                         const response =
@@ -809,23 +873,10 @@ document.addEventListener(
                             );
 
 
-                        let data;
-
-
-                        try {
-
-                            data =
-                                await response.json();
-
-                        }
-
-                        catch {
-
-                            throw new Error(
-                                "Lionex returned an invalid payment response."
+                        const data =
+                            await readJsonResponse(
+                                response
                             );
-
-                        }
 
 
                         if (
@@ -846,7 +897,7 @@ document.addEventListener(
 
 
                         // =================================
-                        // USE CONFIRMED SERVER VALUES
+                        // CONFIRMED SERVER ORDER
                         // =================================
 
                         const submittedOrder =
@@ -910,7 +961,7 @@ document.addEventListener(
 
 
                         // =================================
-                        // ONLY NOW SHOW "PAYMENT SUBMITTED"
+                        // SHOW PAYMENT SUBMITTED
                         // =================================
 
                         showState(
@@ -939,6 +990,10 @@ document.addEventListener(
 
                     finally {
 
+                        verificationSubmissionInProgress =
+                            false;
+
+
                         submitVerificationButton.disabled =
                             false;
 
@@ -950,3 +1005,42 @@ document.addEventListener(
 
                 }
             );
+
+
+        // =================================================
+        // INITIAL STATE
+        // =================================================
+
+        /*
+         * Do not forcibly switch screens if HTML already
+         * controls initial visibility.
+         *
+         * Only ensure package state exists.
+         */
+
+        if (!packageState) {
+
+            console.error(
+                "MyStudio credits initialization failed: packageState missing."
+            );
+
+        }
+
+
+        if (
+            packageCards.length === 0
+        ) {
+
+            console.error(
+                "MyStudio credits initialization failed: no package cards found."
+            );
+
+        }
+
+
+        console.log(
+            `MyStudio Credits initialized — ${packageCards.length} packages ready.`
+        );
+
+    }
+);
