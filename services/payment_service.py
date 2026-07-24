@@ -2,7 +2,9 @@
 # LIONEX MYSTUDIO — PAYMENT & CREDIT SERVICE
 # =========================================================
 
+import re
 import secrets
+import sqlite3
 
 from utils.database import db
 
@@ -50,6 +52,92 @@ def generate_order_code():
         "LNX-"
         + secrets.token_hex(4).upper()
     )
+
+
+# =========================================================
+# NORMALIZE UTR / TRANSACTION REFERENCE
+# =========================================================
+
+def normalize_utr(
+    utr
+):
+    """
+    Normalize a submitted UPI transaction reference.
+
+    Different UPI/bank apps can expose references in
+    different formats, so we accept letters and numbers
+    rather than assuming every reference is exactly
+    12 numeric digits.
+
+    Spaces and common separators are removed.
+    """
+
+    utr = (
+        str(
+            utr
+            or ""
+        )
+        .strip()
+        .upper()
+    )
+
+    utr = re.sub(
+        r"[\s\-_]+",
+        "",
+        utr
+    )
+
+    return utr
+
+
+# =========================================================
+# VALIDATE UTR / TRANSACTION REFERENCE
+# =========================================================
+
+def validate_utr(
+    utr
+):
+    """
+    Validate a payment reference conservatively.
+
+    This validation only checks whether the reference is
+    structurally acceptable for manual verification.
+
+    It does NOT prove that payment was received.
+    """
+
+    utr = normalize_utr(
+        utr
+    )
+
+    if not utr:
+
+        raise ValueError(
+            "Transaction reference is required."
+        )
+
+    if len(utr) < 6:
+
+        raise ValueError(
+            "Transaction reference is too short."
+        )
+
+    if len(utr) > 40:
+
+        raise ValueError(
+            "Transaction reference is too long."
+        )
+
+    if not re.fullmatch(
+        r"[A-Z0-9]+",
+        utr
+    ):
+
+        raise ValueError(
+            "Transaction reference contains invalid characters."
+        )
+
+    return utr
 
 
 # =========================================================
@@ -170,7 +258,9 @@ def create_payment_order(
 
     try:
 
-        # Make sure the user exists.
+        # =================================================
+        # VERIFY USER EXISTS
+        # =================================================
 
         existing_user = conn.execute(
             """
@@ -179,6 +269,7 @@ def create_payment_order(
             FROM users
 
             WHERE username = ?
+
             LIMIT 1
             """,
             (
@@ -192,7 +283,10 @@ def create_payment_order(
                 "User does not exist."
             )
 
-        # Generate a collision-safe public order code.
+
+        # =================================================
+        # GENERATE UNIQUE ORDER CODE
+        # =================================================
 
         order_code = None
 
@@ -227,6 +321,11 @@ def create_payment_order(
                 "Unable to generate unique order code."
             )
 
+
+        # =================================================
+        # CREATE ORDER
+        # =================================================
+
         cursor = conn.execute(
             """
             INSERT INTO studio_payment_orders
@@ -254,6 +353,7 @@ def create_payment_order(
         order_id = cursor.lastrowid
 
         conn.commit()
+
 
         return {
 
@@ -286,11 +386,13 @@ def create_payment_order(
 
         }
 
+
     except Exception:
 
         conn.rollback()
 
         raise
+
 
     finally:
 
@@ -305,6 +407,14 @@ def get_payment_order(
     order_code,
     user
 ):
+
+    if not order_code:
+
+        return None
+
+    if not user:
+
+        return None
 
     conn = db()
 
@@ -348,6 +458,296 @@ def get_payment_order(
         return dict(
             order
         )
+
+
+    finally:
+
+        conn.close()
+
+
+# =========================================================
+# SUBMIT PAYMENT FOR VERIFICATION
+# =========================================================
+
+def submit_payment_for_verification(
+    user,
+    order_code,
+    utr
+):
+    """
+    Submit a payment order for manual verification.
+
+    Security rules:
+
+        - User must own the order.
+        - Order must still be in "created" state.
+        - UTR/reference must be structurally valid.
+        - UTR/reference must not already be used.
+        - No credits are granted here.
+
+    Successful transition:
+
+        created
+            ↓
+        pending
+    """
+
+    if not user:
+
+        raise ValueError(
+            "User is required."
+        )
+
+    order_code = (
+        str(
+            order_code
+            or ""
+        )
+        .strip()
+        .upper()
+    )
+
+    if not order_code:
+
+        raise ValueError(
+            "Order ID is required."
+        )
+
+    utr = validate_utr(
+        utr
+    )
+
+    conn = db()
+
+    try:
+
+        # =================================================
+        # BEGIN WRITE TRANSACTION
+        # =================================================
+
+        conn.execute(
+            "BEGIN IMMEDIATE"
+        )
+
+
+        # =================================================
+        # FETCH ORDER OWNED BY CURRENT USER
+        # =================================================
+
+        order = conn.execute(
+            """
+            SELECT
+
+                id,
+                order_code,
+                user,
+                package_code,
+                amount_paise,
+                credits,
+                utr,
+                status
+
+            FROM studio_payment_orders
+
+            WHERE order_code = ?
+            AND user = ?
+
+            LIMIT 1
+            """,
+            (
+                order_code,
+                user
+            )
+        ).fetchone()
+
+
+        if not order:
+
+            raise ValueError(
+                "Payment order was not found."
+            )
+
+
+        # =================================================
+        # ORDER STATE VALIDATION
+        # =================================================
+
+        if order["status"] != "created":
+
+            if (
+                order["status"] == "pending"
+                and order["utr"] == utr
+            ):
+
+                # Idempotent retry:
+                # browser/network may have repeated the
+                # exact same successful request.
+
+                conn.commit()
+
+                return {
+
+                    "id":
+                        order["id"],
+
+                    "order_code":
+                        order["order_code"],
+
+                    "package_code":
+                        order["package_code"],
+
+                    "amount_paise":
+                        order["amount_paise"],
+
+                    "amount_rupees":
+                        order["amount_paise"] // 100,
+
+                    "credits":
+                        order["credits"],
+
+                    "utr":
+                        order["utr"],
+
+                    "status":
+                        "pending"
+
+                }
+
+
+            raise ValueError(
+                "This payment order has already been submitted or closed."
+            )
+
+
+        # =================================================
+        # CHECK DUPLICATE TRANSACTION REFERENCE
+        # =================================================
+
+        duplicate = conn.execute(
+            """
+            SELECT
+
+                id,
+                order_code
+
+            FROM studio_payment_orders
+
+            WHERE utr = ?
+            AND id != ?
+
+            LIMIT 1
+            """,
+            (
+                utr,
+                order["id"]
+            )
+        ).fetchone()
+
+
+        if duplicate:
+
+            raise ValueError(
+                "This transaction reference has already been submitted."
+            )
+
+
+        # =================================================
+        # MOVE ORDER TO PENDING
+        # =================================================
+
+        cursor = conn.execute(
+            """
+            UPDATE studio_payment_orders
+
+            SET
+
+                utr = ?,
+
+                status = 'pending',
+
+                submitted_at = CURRENT_TIMESTAMP,
+
+                rejection_reason = NULL
+
+            WHERE id = ?
+            AND user = ?
+            AND status = 'created'
+            """,
+            (
+                utr,
+                order["id"],
+                user
+            )
+        )
+
+
+        if cursor.rowcount != 1:
+
+            raise RuntimeError(
+                "Payment order could not be submitted."
+            )
+
+
+        conn.commit()
+
+
+        # =================================================
+        # RETURN PENDING ORDER
+        # =================================================
+
+        return {
+
+            "id":
+                order["id"],
+
+            "order_code":
+                order["order_code"],
+
+            "package_code":
+                order["package_code"],
+
+            "amount_paise":
+                order["amount_paise"],
+
+            "amount_rupees":
+                order["amount_paise"] // 100,
+
+            "credits":
+                order["credits"],
+
+            "utr":
+                utr,
+
+            "status":
+                "pending"
+
+        }
+
+
+    except sqlite3.IntegrityError as error:
+
+        conn.rollback()
+
+        # UNIQUE(utr) is the final database-level
+        # protection against duplicate references.
+
+        if (
+            "utr" in str(error).lower()
+        ):
+
+            raise ValueError(
+                "This transaction reference has already been submitted."
+            )
+
+        raise
+
+
+    except Exception:
+
+        conn.rollback()
+
+        raise
+
 
     finally:
 

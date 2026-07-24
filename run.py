@@ -25,7 +25,8 @@ from email.mime.text import MIMEText
 from services.payment_service import (
     create_payment_order,
     get_payment_order,
-    get_or_create_wallet
+    get_or_create_wallet,
+    submit_payment_for_verification
 )
 
 # =====================================================
@@ -1449,6 +1450,145 @@ def studio_create_payment_order():
 
         }, 500
 
+
+# =====================================================
+# MYSTUDIO — SUBMIT PAYMENT FOR VERIFICATION
+# =====================================================
+
+@app.route(
+    "/studio/api/payments/<order_code>/submit",
+    methods=["POST"]
+)
+def studio_submit_payment():
+
+    # =================================================
+    # AUTHENTICATION
+    # =================================================
+
+    if "user" not in session:
+
+        return {
+
+            "success": False,
+
+            "error":
+                "Unauthorized."
+
+        }, 401
+
+
+    # =================================================
+    # REQUEST DATA
+    # =================================================
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+
+    utr = (
+        str(
+            data.get("utr")
+            or ""
+        )
+        .strip()
+    )
+
+
+    if not utr:
+
+        return {
+
+            "success": False,
+
+            "error":
+                "Transaction reference is required."
+
+        }, 400
+
+
+    # =================================================
+    # SUBMIT PAYMENT
+    # =================================================
+
+    try:
+
+        order = (
+            submit_payment_for_verification(
+
+                user=
+                    session["user"],
+
+                order_code=
+                    order_code,
+
+                utr=
+                    utr
+
+            )
+        )
+
+
+        return {
+
+            "success": True,
+
+            "order": {
+
+                "order_code":
+                    order["order_code"],
+
+                "package_code":
+                    order["package_code"],
+
+                "amount_paise":
+                    order["amount_paise"],
+
+                "amount_rupees":
+                    order["amount_rupees"],
+
+                "credits":
+                    order["credits"],
+
+                "utr":
+                    order["utr"],
+
+                "status":
+                    order["status"]
+
+            }
+
+        }, 200
+
+
+    except ValueError as error:
+
+        return {
+
+            "success": False,
+
+            "error":
+                str(error)
+
+        }, 400
+
+
+    except Exception as error:
+
+        print(
+            "MYSTUDIO PAYMENT SUBMISSION ERROR:",
+            error
+        )
+
+
+        return {
+
+            "success": False,
+
+            "error":
+                "Unable to submit payment for verification."
+
+        }, 500
 
 # ================== CHATGPT (4-o)=============================
 @app.route("/api/chat", methods=["POST"])
