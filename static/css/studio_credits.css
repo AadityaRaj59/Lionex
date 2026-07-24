@@ -1733,3 +1733,354 @@ a {
     }
 
 }
+
+/* =========================================================
+   CREDITS — AMBIENT AI BACKGROUND
+========================================================= */
+
+.credits-ambient-bg {
+
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    z-index: 0;
+
+}
+
+
+/* Keep application above animation */
+
+.studio-app {
+
+    position: relative;
+
+    z-index: 1;
+
+}
+
+
+/* =========================================================
+   SOFT ENERGY ORBS
+========================================================= */
+
+.ambient-orb {
+
+    position: absolute;
+
+    border-radius: 50%;
+
+    filter: blur(120px);
+
+    opacity: 0.13;
+
+    will-change: transform;
+
+}
+
+
+.ambient-orb-one {
+
+    width: 650px;
+    height: 650px;
+
+    top: -260px;
+    left: 28%;
+
+    background:
+
+        radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.38) 0%,
+            rgba(255, 255, 255, 0.08) 38%,
+            transparent 70%
+        );
+
+    animation:
+
+        ambientDriftOne
+        20s
+        ease-in-out
+        infinite
+        alternate;
+
+}
+
+
+.ambient-orb-two {
+
+    width: 700px;
+    height: 700px;
+
+    right: -280px;
+    bottom: -330px;
+
+    background:
+
+        radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.22) 0%,
+            rgba(255, 255, 255, 0.05) 40%,
+            transparent 72%
+        );
+
+    animation:
+
+        ambientDriftTwo
+        26s
+        ease-in-out
+        infinite
+        alternate;
+
+}
+
+
+/* =========================================================
+   SUBTLE DIGITAL GRID
+========================================================= */
+
+.ambient-grid {
+
+    position: absolute;
+
+    inset: -50%;
+
+    opacity: 0.12;
+
+    background-image:
+
+        linear-gradient(
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px
+        );
+
+    background-size:
+
+        70px 70px;
+
+    mask-image:
+
+        radial-gradient(
+            ellipse at center,
+            black 0%,
+            transparent 68%
+        );
+
+    -webkit-mask-image:
+
+        radial-gradient(
+            ellipse at center,
+            black 0%,
+            transparent 68%
+        );
+
+    animation:
+
+        ambientGridMove
+        35s
+        linear
+        infinite;
+
+}
+
+
+/* =========================================================
+   EDGE VIGNETTE
+========================================================= */
+
+.ambient-vignette {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        radial-gradient(
+            ellipse at 55% 45%,
+            transparent 20%,
+            rgba(0, 0, 0, 0.12) 55%,
+            rgba(0, 0, 0, 0.72) 100%
+        );
+
+}
+
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes ambientDriftOne {
+
+    0% {
+
+        transform:
+            translate3d(-40px, -20px, 0)
+            scale(1);
+
+    }
+
+    50% {
+
+        transform:
+            translate3d(130px, 100px, 0)
+            scale(1.12);
+
+    }
+
+    100% {
+
+        transform:
+            translate3d(-20px, 180px, 0)
+            scale(0.95);
+
+    }
+
+}
+
+
+@keyframes ambientDriftTwo {
+
+    0% {
+
+        transform:
+            translate3d(0, 0, 0)
+            scale(1);
+
+    }
+
+    50% {
+
+        transform:
+            translate3d(-180px, -100px, 0)
+            scale(1.15);
+
+    }
+
+    100% {
+
+        transform:
+            translate3d(-80px, -210px, 0)
+            scale(0.92);
+
+    }
+
+}
+
+
+@keyframes ambientGridMove {
+
+    from {
+
+        transform:
+            translate3d(0, 0, 0);
+
+    }
+
+    to {
+
+        transform:
+            translate3d(70px, 70px, 0);
+
+    }
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (
+    prefers-reduced-motion:
+    reduce
+) {
+
+    .ambient-orb,
+    .ambient-grid {
+
+        animation: none;
+
+    }
+
+}
+
+.credits-workspace::before {
+
+    content: "";
+
+    position: fixed;
+
+    width: 520px;
+    height: 520px;
+
+    left: 35%;
+    top: 25%;
+
+    border-radius: 50%;
+
+    background:
+
+        radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.045),
+            transparent 68%
+        );
+
+    filter: blur(30px);
+
+    pointer-events: none;
+
+    animation:
+
+        pricingLight
+        14s
+        ease-in-out
+        infinite
+        alternate;
+
+}
+
+.credits-workspace {
+    position: relative;
+}
+
+.credits-workspace::before {
+    z-index: -1;
+}
+
+
+@keyframes pricingLight {
+
+    0% {
+
+        transform:
+            translate(-180px, 40px);
+
+    }
+
+    50% {
+
+        transform:
+            translate(280px, -80px);
+
+    }
+
+    100% {
+
+        transform:
+            translate(600px, 100px);
+
+    }
+
+}
