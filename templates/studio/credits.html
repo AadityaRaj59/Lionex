@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Credits • MyStudio</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/studio_credits.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<div class="studio-app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="studio-sidebar">
+
+
+        <a href="/studio" class="studio-brand">
+
+            <img
+                src="{{ url_for('static', filename='images/lionex_favicon.png') }}"
+                alt="Lionex"
+                class="studio-brand-logo"
+            >
+
+            <div class="brand-copy">
+
+                <strong>MyStudio</strong>
+
+                <span>Create with AI</span>
+
+            </div>
+
+        </a>
+
+
+        <nav class="studio-nav">
+
+            <a href="/studio" class="nav-item">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Home</span>
+
+            </a>
+
+
+            <a href="/studio/images" class="nav-item">
+
+                <i class="fa-regular fa-image"></i>
+
+                <span>Images</span>
+
+            </a>
+
+
+            <a href="/studio/videos" class="nav-item">
+
+                <i class="fa-solid fa-video"></i>
+
+                <span>Videos</span>
+
+            </a>
+
+
+            <a href="/studio/image-to-video" class="nav-item">
+
+                <i class="fa-solid fa-film"></i>
+
+                <span>Image → Video</span>
+
+            </a>
+
+
+            <a href="/studio/music" class="nav-item">
+
+                <i class="fa-solid fa-music"></i>
+
+                <span>Music</span>
+
+            </a>
+
+
+            <a href="/studio/voice" class="nav-item">
+
+                <i class="fa-solid fa-microphone"></i>
+
+                <span>Voice</span>
+
+            </a>
+
+        </nav>
+
+
+        <nav class="studio-nav secondary-nav">
+
+            <a href="/studio/history" class="nav-item">
+
+                <i class="fa-regular fa-clock"></i>
+
+                <span>History</span>
+
+            </a>
+
+
+            <a href="/studio/favorites" class="nav-item">
+
+                <i class="fa-regular fa-star"></i>
+
+                <span>Favorites</span>
+
+            </a>
+
+
+            <a href="/studio/projects" class="nav-item">
+
+                <i class="fa-regular fa-folder"></i>
+
+                <span>Projects</span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-credit">
+
+                <div>
+
+                    <span>Credits</span>
+
+                    <strong id="sidebarCreditCount">
+                        120
+                    </strong>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="small-add-button"
+                    aria-label="Add credits"
+                >
+
+                    <i class="fa-solid fa-plus"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="studio-main">
+
+
+        <!-- =================================================
+             TOPBAR
+        ================================================== -->
+
+        <header class="studio-topbar">
+
+
+            <div class="page-heading">
+
+                <span class="eyebrow">
+                    MyStudio Credits
+                </span>
+
+                <h1>
+                    Add credits
+                </h1>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+                <div class="balance-pill">
+
+                    <span>Balance</span>
+
+                    <strong>
+                        <i class="fa-solid fa-bolt"></i>
+
+                        <span id="creditCount">
+                            120
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Notifications"
+                >
+
+                    <i class="fa-regular fa-bell"></i>
+
+                </button>
+
+
+                <a
+                    href="/profile"
+                    class="profile-button"
+                    aria-label="Profile"
+                >
+
+                    <i class="fa-regular fa-gem"></i>
+
+                </a>
+
+            </div>
+
+
+        </header>
+
+
+        <!-- =================================================
+             CREDIT WORKSPACE
+        ================================================== -->
+
+        <section class="credits-workspace">
+
+
+            <!-- =============================================
+                 INTRO
+            ============================================== -->
+
+            <section class="credits-intro">
+
+                <div>
+
+                    <span class="section-label">
+                        LIONEX CREDITS
+                    </span>
+
+                    <h2>
+                        Choose your credits
+                    </h2>
+
+                    <p>
+                        Credits are used for AI generation across
+                        MyStudio. Choose a package to continue.
+                    </p>
+
+                </div>
+
+
+                <div class="secure-note">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <div>
+
+                        <strong>
+                            Payment verification
+                        </strong>
+
+                        <span>
+                            Credits are added only after your
+                            payment has been verified.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =============================================
+                 STEP 1 — PACKAGES
+            ============================================== -->
+
+            <section
+                class="checkout-state"
+                id="packageState"
+            >
+
+
+                <div class="package-grid">
+
+
+                    <!-- STARTER -->
+
+                    <button
+                        type="button"
+                        class="package-card"
+                        data-package="starter"
+                        data-name="Starter"
+                        data-price="99"
+                        data-credits="100"
+                    >
+
+                        <div class="package-top">
+
+                            <span class="package-name">
+                                Starter
+                            </span>
+
+                            <span class="package-tag">
+                                Get started
+                            </span>
+
+                        </div>
+
+
+                        <div class="package-price">
+
+                            <span>₹</span>
+
+                            <strong>99</strong>
+
+                        </div>
+
+
+                        <div class="package-credits">
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            <strong>
+                                100 credits
+                            </strong>
+
+                        </div>
+
+
+                        <p>
+                            For trying MyStudio generations
+                            and smaller creative projects.
+                        </p>
+
+
+                        <div class="package-select">
+
+                            Select Starter
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </div>
+
+                    </button>
+
+
+                    <!-- CREATOR -->
+
+                    <button
+                        type="button"
+                        class="package-card featured"
+                        data-package="creator"
+                        data-name="Creator"
+                        data-price="299"
+                        data-credits="350"
+                    >
+
+                        <div class="featured-label">
+                            RECOMMENDED
+                        </div>
+
+
+                        <div class="package-top">
+
+                            <span class="package-name">
+                                Creator
+                            </span>
+
+                            <span class="package-tag">
+                                More credits
+                            </span>
+
+                        </div>
+
+
+                        <div class="package-price">
+
+                            <span>₹</span>
+
+                            <strong>299</strong>
+
+                        </div>
+
+
+                        <div class="package-credits">
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            <strong>
+                                350 credits
+                            </strong>
+
+                        </div>
+
+
+                        <p>
+                            For regular image generation
+                            and creative experimentation.
+                        </p>
+
+
+                        <div class="package-select">
+
+                            Select Creator
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </div>
+
+                    </button>
+
+
+                    <!-- PRO -->
+
+                    <button
+                        type="button"
+                        class="package-card"
+                        data-package="pro"
+                        data-name="Pro"
+                        data-price="999"
+                        data-credits="1300"
+                    >
+
+                        <div class="package-top">
+
+                            <span class="package-name">
+                                Pro
+                            </span>
+
+                            <span class="package-tag">
+                                High usage
+                            </span>
+
+                        </div>
+
+
+                        <div class="package-price">
+
+                            <span>₹</span>
+
+                            <strong>999</strong>
+
+                        </div>
+
+
+                        <div class="package-credits">
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            <strong>
+                                1,300 credits
+                            </strong>
+
+                        </div>
+
+
+                        <p>
+                            For heavier generation workflows
+                            across MyStudio.
+                        </p>
+
+
+                        <div class="package-select">
+
+                            Select Pro
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </div>
+
+                    </button>
+
+
+                </div>
+
+
+                <p class="pricing-footnote">
+
+                    Generation costs may vary by model,
+                    quality, resolution and generation type.
+
+                </p>
+
+
+            </section>
+
+
+            <!-- =============================================
+                 STEP 2 — CHECKOUT
+            ============================================== -->
+
+            <section
+                class="checkout-state hidden"
+                id="paymentState"
+            >
+
+
+                <div class="checkout-layout">
+
+
+                    <!-- ORDER SUMMARY -->
+
+                    <div class="order-panel">
+
+
+                        <button
+                            type="button"
+                            class="back-button"
+                            id="backToPackages"
+                        >
+
+                            <i class="fa-solid fa-arrow-left"></i>
+
+                            Change package
+
+                        </button>
+
+
+                        <span class="section-label">
+                            ORDER SUMMARY
+                        </span>
+
+
+                        <h2 id="selectedPackageName">
+                            Creator
+                        </h2>
+
+
+                        <div class="summary-credits">
+
+                            <div class="summary-credit-icon">
+
+                                <i class="fa-solid fa-bolt"></i>
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    You receive
+                                </span>
+
+                                <strong id="selectedCredits">
+                                    350 credits
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="summary-lines">
+
+
+                            <div>
+
+                                <span>
+                                    Package
+                                </span>
+
+                                <strong id="summaryPackage">
+                                    Creator
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <span>
+                                    Order ID
+                                </span>
+
+                                <strong id="orderId">
+                                    Created at checkout
+                                </strong>
+
+                            </div>
+
+
+                            <div class="summary-total">
+
+                                <span>
+                                    Amount to pay
+                                </span>
+
+                                <strong id="summaryAmount">
+                                    ₹299
+                                </strong>
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="payment-warning">
+
+                            <i class="fa-solid fa-circle-info"></i>
+
+                            <p>
+                                Pay only using the QR shown for this
+                                order. Credits will be issued after
+                                payment verification.
+                            </p>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- PAYMENT PANEL -->
+
+                    <div class="payment-panel">
+
+
+                        <div class="payment-heading">
+
+                            <span class="section-label">
+                                PAY WITH UPI
+                            </span>
+
+                            <h2>
+                                Scan to pay
+                            </h2>
+
+                            <p>
+                                Scan the QR using your preferred
+                                UPI application.
+                            </p>
+
+                        </div>
+
+
+                        <div class="qr-shell">
+
+                            <div
+                                class="qr-placeholder"
+                                id="qrPlaceholder"
+                            >
+
+                                <i class="fa-solid fa-qrcode"></i>
+
+                                <span>
+                                    Payment QR
+                                </span>
+
+                            </div>
+
+
+                            <div class="exact-amount">
+
+                                <span>
+                                    Exact amount
+                                </span>
+
+                                <strong id="qrAmount">
+                                    ₹299
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="upi-apps">
+
+                            <span>
+                                Pay using any UPI app
+                            </span>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="primary-button"
+                            id="paymentCompletedButton"
+                        >
+
+                            I've completed the payment
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </button>
+
+
+                        <p class="payment-disclaimer">
+
+                            Do not close this page until you have
+                            saved your UPI transaction reference.
+
+                        </p>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </section>
+
+
+            <!-- =============================================
+                 STEP 3 — UTR
+            ============================================== -->
+
+            <section
+                class="checkout-state hidden"
+                id="verificationState"
+            >
+
+
+                <div class="verification-card">
+
+
+                    <button
+                        type="button"
+                        class="back-button"
+                        id="backToPayment"
+                    >
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Back to payment
+
+                    </button>
+
+
+                    <div class="verification-icon">
+
+                        <i class="fa-solid fa-receipt"></i>
+
+                    </div>
+
+
+                    <span class="section-label">
+                        PAYMENT VERIFICATION
+                    </span>
+
+
+                    <h2>
+                        Enter your transaction reference
+                    </h2>
+
+
+                    <p class="verification-copy">
+
+                        Enter the UPI transaction ID or UTR shown
+                        in your payment app after the payment was
+                        completed.
+
+                    </p>
+
+
+                    <div class="verification-order">
+
+                        <div>
+
+                            <span>
+                                Order
+                            </span>
+
+                            <strong id="verificationOrderId">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Amount
+                            </span>
+
+                            <strong id="verificationAmount">
+                                ₹299
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <label
+                        class="input-label"
+                        for="utrInput"
+                    >
+
+                        UPI Transaction ID / UTR
+
+                    </label>
+
+
+                    <div class="utr-input-shell">
+
+                        <i class="fa-solid fa-hashtag"></i>
+
+                        <input
+                            type="text"
+                            id="utrInput"
+                            placeholder="Enter transaction reference"
+                            autocomplete="off"
+                            maxlength="40"
+                        >
+
+                    </div>
+
+
+                    <p
+                        class="input-error hidden"
+                        id="utrError"
+                    >
+
+                        Enter a valid transaction reference.
+
+                    </p>
+
+
+                    <button
+                        type="button"
+                        class="primary-button"
+                        id="submitVerificationButton"
+                    >
+
+                        Submit for verification
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+
+                    <div class="verification-note">
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        <span>
+                            Submitting a transaction reference does
+                            not automatically add credits. The payment
+                            must first be verified.
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+            </section>
+
+
+            <!-- =============================================
+                 STEP 4 — PENDING
+            ============================================== -->
+
+            <section
+                class="checkout-state hidden"
+                id="pendingState"
+            >
+
+
+                <div class="pending-card">
+
+
+                    <div class="pending-symbol">
+
+                        <div class="pending-ring"></div>
+
+                        <i class="fa-regular fa-clock"></i>
+
+                    </div>
+
+
+                    <span class="status-badge">
+                        VERIFICATION PENDING
+                    </span>
+
+
+                    <h2>
+                        Payment submitted
+                    </h2>
+
+
+                    <p>
+                        Your payment details have been submitted.
+                        Credits will be added after the payment
+                        is verified.
+                    </p>
+
+
+                    <div class="pending-details">
+
+
+                        <div>
+
+                            <span>
+                                Order ID
+                            </span>
+
+                            <strong id="pendingOrderId">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Amount
+                            </span>
+
+                            <strong id="pendingAmount">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Credits
+                            </span>
+
+                            <strong id="pendingCredits">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Transaction reference
+                            </span>
+
+                            <strong id="pendingUtr">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <a
+                        href="/studio"
+                        class="secondary-button"
+                    >
+
+                        Return to MyStudio
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+
+                </div>
+
+
+            </section>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+<script
+    src="{{ url_for('static', filename='js/studio_credits.js') }}"
+></script>
+
+
+</body>
+
+</html>
