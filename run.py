@@ -1294,6 +1294,27 @@ def studio_images():
     return render_template(
         "studio/images.html"
     )
+    
+
+# =====================================================
+# MYSTUDIO — CREDITS & PAYMENTS
+# =====================================================
+
+@app.route("/studio/credits")
+def studio_credits():
+
+    if "user" not in session:
+
+        return redirect(
+            url_for("login")
+        )
+
+    return render_template(
+        "studio/credits.html",
+        user=session["user"]
+    )
+
+
 # ================== CHATGPT (4-o)=============================
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
