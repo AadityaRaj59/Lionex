@@ -2,12 +2,20 @@ from flask import (
     Blueprint,
     request,
     session,
-    jsonify
+    jsonify,
+    render_template,
+    redirect,
+    url_for
 )
 
 from services.studio_service import (
     create_generation_job,
     get_generation_job
+)
+
+from services.payment_service import (
+    create_payment_order,
+    submit_payment_for_verification
 )
 
 
@@ -18,23 +26,110 @@ from services.studio_service import (
 studio_bp = Blueprint(
     "studio",
     __name__,
-    url_prefix="/studio/api"
+    url_prefix="/studio"
 )
 
 
 # =====================================================
-# CREATE GENERATION
+# AUTH HELPER
+# =====================================================
+
+def _require_login_page():
+
+    if "user" not in session:
+
+        return redirect(
+            url_for("login")
+        )
+
+    return None
+
+
+# =====================================================
+# MYSTUDIO — HOME
+# =====================================================
+
+@studio_bp.route("")
+@studio_bp.route("/")
+def home():
+
+    auth_response = _require_login_page()
+
+    if auth_response:
+        return auth_response
+
+    return render_template(
+        "my_ai_studio.html",
+        user=session["user"]
+    )
+
+
+# =====================================================
+# MYSTUDIO — VIDEO GENERATION PAGE
+# =====================================================
+
+@studio_bp.route("/videos")
+def videos():
+
+    auth_response = _require_login_page()
+
+    if auth_response:
+        return auth_response
+
+    return render_template(
+        "studio/videos.html",
+        user=session["user"]
+    )
+
+
+# =====================================================
+# MYSTUDIO — IMAGE GENERATION PAGE
+# =====================================================
+
+@studio_bp.route("/images")
+def images():
+
+    auth_response = _require_login_page()
+
+    if auth_response:
+        return auth_response
+
+    return render_template(
+        "studio/images.html",
+        user=session["user"]
+    )
+
+
+# =====================================================
+# MYSTUDIO — CREDITS PAGE
+# =====================================================
+
+@studio_bp.route("/credits")
+def credits():
+
+    auth_response = _require_login_page()
+
+    if auth_response:
+        return auth_response
+
+    return render_template(
+        "studio/credits.html",
+        user=session["user"]
+    )
+
+
+# =====================================================
+# CREATE GENERATION JOB
+#
+# URL:
+# /studio/api/generate
 # =====================================================
 
 @studio_bp.route(
-    "/generate",
+    "/api/generate",
     methods=["POST"]
 )
 def generate():
-
-    # ==========================================
-    # LOGIN CHECK
-    # ==========================================
 
     if "user" not in session:
 
@@ -42,10 +137,6 @@ def generate():
             "success": False,
             "error": "Login required."
         }), 401
-
-    # ==========================================
-    # JSON CHECK
-    # ==========================================
 
     data = request.get_json(
         silent=True
@@ -58,18 +149,12 @@ def generate():
             "error": "JSON body required."
         }), 400
 
-    # ==========================================
-    # REQUEST DATA
-    # ==========================================
-
-    generation_type = data.get(
-        "type",
-        ""
+    generation_type = str(
+        data.get("type") or ""
     ).strip()
 
-    prompt = data.get(
-        "prompt",
-        ""
+    prompt = str(
+        data.get("prompt") or ""
     ).strip()
 
     model = data.get(
@@ -79,10 +164,6 @@ def generate():
     negative_prompt = data.get(
         "negative_prompt"
     )
-
-    # ==========================================
-    # CREATE JOB
-    # ==========================================
 
     try:
 
@@ -101,55 +182,64 @@ def generate():
             "message":
                 "Generation job created.",
 
-            "job": job
+            "job":
+                job
 
         }), 201
 
-    except ValueError as e:
+    except ValueError as error:
 
         return jsonify({
+
             "success": False,
-            "error": str(e)
+
+            "error":
+                str(error)
+
         }), 400
 
-    except Exception as e:
+    except Exception as error:
 
         print(
             "STUDIO GENERATE ERROR:",
-            e
+            error
         )
 
         return jsonify({
+
             "success": False,
+
             "error":
                 "Unable to create generation job."
+
         }), 500
 
 
 # =====================================================
-# GET JOB STATUS
+# GET GENERATION JOB
+#
+# URL:
+# /studio/api/jobs/<job_id>
 # =====================================================
 
 @studio_bp.route(
-    "/jobs/<int:job_id>",
+    "/api/jobs/<int:job_id>",
     methods=["GET"]
 )
-def get_job(job_id):
-
-    # ==========================================
-    # LOGIN CHECK
-    # ==========================================
+def get_job(
+    job_id
+):
 
     if "user" not in session:
 
         return jsonify({
-            "success": False,
-            "error": "Login required."
-        }), 401
 
-    # ==========================================
-    # FETCH JOB
-    # ==========================================
+            "success": False,
+
+            "error":
+                "Login required."
+
+        }), 401
 
     try:
 
@@ -161,24 +251,258 @@ def get_job(job_id):
         if not job:
 
             return jsonify({
+
                 "success": False,
-                "error": "Job not found."
+
+                "error":
+                    "Job not found."
+
             }), 404
 
         return jsonify({
+
             "success": True,
-            "job": job
+
+            "job":
+                job
+
         })
 
-    except Exception as e:
+    except Exception as error:
 
         print(
             "STUDIO JOB ERROR:",
-            e
+            error
         )
 
         return jsonify({
+
             "success": False,
+
             "error":
                 "Unable to retrieve generation job."
+
+        }), 500
+
+
+# =====================================================
+# CREATE PAYMENT ORDER
+#
+# URL:
+# /studio/api/payments/orders
+# =====================================================
+
+@studio_bp.route(
+    "/api/payments/orders",
+    methods=["POST"]
+)
+def create_payment():
+
+    if "user" not in session:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Unauthorized."
+
+        }), 401
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+    package_code = str(
+        data.get("package_code")
+        or ""
+    ).strip().lower()
+
+    if not package_code:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Package is required."
+
+        }), 400
+
+    try:
+
+        order = create_payment_order(
+            user=session["user"],
+            package_code=package_code
+        )
+
+        return jsonify({
+
+            "success": True,
+
+            "order": {
+
+                "order_code":
+                    order["order_code"],
+
+                "package_code":
+                    order["package_code"],
+
+                "package_name":
+                    order["package_name"],
+
+                "amount_paise":
+                    order["amount_paise"],
+
+                "amount_rupees":
+                    order["amount_rupees"],
+
+                "credits":
+                    order["credits"],
+
+                "status":
+                    order["status"]
+
+            }
+
+        }), 201
+
+    except ValueError as error:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                str(error)
+
+        }), 400
+
+    except Exception as error:
+
+        print(
+            "MYSTUDIO PAYMENT ORDER ERROR:",
+            error
+        )
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Unable to create payment order."
+
+        }), 500
+
+
+# =====================================================
+# SUBMIT PAYMENT FOR VERIFICATION
+#
+# URL:
+# /studio/api/payments/<order_code>/submit
+# =====================================================
+
+@studio_bp.route(
+    "/api/payments/<order_code>/submit",
+    methods=["POST"]
+)
+def submit_payment(
+    order_code
+):
+
+    if "user" not in session:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Unauthorized."
+
+        }), 401
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+    utr = str(
+        data.get("utr")
+        or ""
+    ).strip()
+
+    if not utr:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Transaction reference is required."
+
+        }), 400
+
+    try:
+
+        order = submit_payment_for_verification(
+            user=session["user"],
+            order_code=order_code,
+            utr=utr
+        )
+
+        return jsonify({
+
+            "success": True,
+
+            "order": {
+
+                "order_code":
+                    order["order_code"],
+
+                "package_code":
+                    order["package_code"],
+
+                "amount_paise":
+                    order["amount_paise"],
+
+                "amount_rupees":
+                    order["amount_rupees"],
+
+                "credits":
+                    order["credits"],
+
+                "utr":
+                    order["utr"],
+
+                "status":
+                    order["status"]
+
+            }
+
+        }), 200
+
+    except ValueError as error:
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                str(error)
+
+        }), 400
+
+    except Exception as error:
+
+        print(
+            "MYSTUDIO PAYMENT SUBMISSION ERROR:",
+            error
+        )
+
+        return jsonify({
+
+            "success": False,
+
+            "error":
+                "Unable to submit payment for verification."
+
         }), 500

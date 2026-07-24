@@ -64,6 +64,17 @@ def dashboard():
 
 from root.users import register_user_routes
 from root.moderation import register_moderation_routes
+from root.payments import register_payment_routes
 
-register_user_routes(root_bp)
-register_moderation_routes(root_bp)
+
+register_user_routes(
+    root_bp
+)
+
+register_moderation_routes(
+    root_bp
+)
+
+register_payment_routes(
+    root_bp
+)
