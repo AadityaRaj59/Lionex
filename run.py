@@ -19,6 +19,15 @@ import requests
 from datetime import datetime, timedelta
 from email.mime.text import MIMEText
 
+# ==============================================
+# Payments
+#=============================
+from services.payment_service import (
+    create_payment_order,
+    get_payment_order,
+    get_or_create_wallet
+)
+
 # =====================================================
 # FLASK
 # =====================================================
@@ -1313,6 +1322,132 @@ def studio_credits():
         "studio/credits.html",
         user=session["user"]
     )
+    
+    
+# =====================================================
+# MYSTUDIO — CREATE PAYMENT ORDER
+# =====================================================
+
+@app.route(
+    "/studio/api/payments/orders",
+    methods=["POST"]
+)
+def studio_create_payment_order():
+
+    # =================================================
+    # AUTHENTICATION
+    # =================================================
+
+    if "user" not in session:
+
+        return {
+            "success": False,
+            "error": "Unauthorized."
+        }, 401
+
+
+    # =================================================
+    # REQUEST DATA
+    # =================================================
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+
+    package_code = (
+        str(
+            data.get("package")
+            or ""
+        )
+        .strip()
+        .lower()
+    )
+
+
+    if not package_code:
+
+        return {
+            "success": False,
+            "error": "Package is required."
+        }, 400
+
+
+    # =================================================
+    # CREATE SERVER-SIDE ORDER
+    # =================================================
+
+    try:
+
+        order = create_payment_order(
+
+            user=session["user"],
+
+            package_code=package_code
+
+        )
+
+
+        return {
+
+            "success": True,
+
+            "order": {
+
+                "order_code":
+                    order["order_code"],
+
+                "package_code":
+                    order["package_code"],
+
+                "package_name":
+                    order["package_name"],
+
+                "amount_paise":
+                    order["amount_paise"],
+
+                "amount_rupees":
+                    order["amount_rupees"],
+
+                "credits":
+                    order["credits"],
+
+                "status":
+                    order["status"]
+
+            }
+
+        }, 201
+
+
+    except ValueError as error:
+
+        return {
+
+            "success": False,
+
+            "error":
+                str(error)
+
+        }, 400
+
+
+    except Exception as error:
+
+        print(
+            "MYSTUDIO PAYMENT ORDER ERROR:",
+            error
+        )
+
+
+        return {
+
+            "success": False,
+
+            "error":
+                "Unable to create payment order."
+
+        }, 500
 
 
 # ================== CHATGPT (4-o)=============================
