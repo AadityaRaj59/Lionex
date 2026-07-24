@@ -133,7 +133,7 @@ def register_payment_routes(
         "/root/api/payments/<order_code>/approve",
         methods=["POST"]
     )
-    def root_approve_payment():
+    def root_approve_payment(order_code):
 
         admin_user = session.get(
             "user"
@@ -541,8 +541,7 @@ def register_payment_routes(
         "/root/api/payments/<order_code>/reject",
         methods=["POST"]
     )
-    def root_reject_payment():
-
+    def root_reject_payment(order_code):
         admin_user = session.get(
             "user"
         )
