@@ -8,6 +8,12 @@ from flask import (
     url_for
 )
 
+from services.payment_service import (
+    create_payment_order,
+    submit_payment_for_verification,
+    get_or_create_wallet
+)
+
 from services.studio_service import (
     create_generation_job,
     get_generation_job
@@ -44,7 +50,37 @@ def _require_login_page():
 
     return None
 
+# =====================================================
+# CREDIT WALLET HELPER
+# =====================================================
 
+def _get_credit_balance():
+
+    if "user" not in session:
+        return 0
+
+    try:
+
+        wallet = get_or_create_wallet(
+            session["user"]
+        )
+
+        return int(
+            wallet.get(
+                "balance",
+                0
+            )
+            or 0
+        )
+
+    except Exception as error:
+
+        print(
+            "MYSTUDIO WALLET ERROR:",
+            error
+        )
+
+        return 0
 # =====================================================
 # MYSTUDIO — HOME
 # =====================================================
@@ -59,8 +95,9 @@ def home():
         return auth_response
 
     return render_template(
-        "my_ai_studio.html",
-        user=session["user"]
+        "studio/credits.html",
+        user=session["user"],
+        credit_balance=_get_credit_balance()
     )
 
 

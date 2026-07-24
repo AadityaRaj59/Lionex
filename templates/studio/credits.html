@@ -185,9 +185,9 @@
 
                     <span>Credits</span>
 
-                    <strong id="sidebarCreditCount">
-                        120
-                    </strong>
+<strong id="sidebarCreditCount">
+    {{ credit_balance | default(0) }}
+</strong>
 
                 </div>
 
@@ -245,9 +245,9 @@
                     <strong>
                         <i class="fa-solid fa-bolt"></i>
 
-                        <span id="creditCount">
-                            120
-                        </span>
+<span id="creditCount">
+    {{ credit_balance | default(0) }}
+</span>
                     </strong>
 
                 </div>
