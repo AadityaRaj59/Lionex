@@ -421,45 +421,107 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function showLoading() {
+function showLoading() {
 
-        hideAllStates();
+    hideAllStates();
 
-        loadingState?.classList.remove(
-            "hidden"
-        );
-
-    }
+    loadingState?.classList.remove(
+        "hidden"
+    );
 
 
-    function showResult() {
+    // ==========================================
+    // START LIONEX GENERATION ANIMATION
+    // ==========================================
 
-        hideAllStates();
+    if (
+        window.LionexGeneration &&
+        typeof window.LionexGeneration.startImage === "function"
+    ) {
 
-        resultState?.classList.remove(
-            "hidden"
-        );
+        try {
 
-    }
+            window.LionexGeneration.startImage(
+                ".output-panel"
+            );
 
+        }
+        catch (error) {
 
-    function showError(message) {
-
-        hideAllStates();
-
-        if (errorMessage) {
-
-            errorMessage.textContent =
-                message ||
-                "Image generation failed.";
+            console.error(
+                "Unable to start generation animation:",
+                error
+            );
 
         }
 
-        errorState?.classList.remove(
-            "hidden"
+    }
+
+}
+
+function stopGenerationAnimation() {
+
+    if (!window.LionexGeneration) {
+        return;
+    }
+
+
+    try {
+
+        if (
+            typeof window.LionexGeneration.stop ===
+            "function"
+        ) {
+
+            window.LionexGeneration.stop();
+
+        }
+
+    }
+    catch (error) {
+
+        console.error(
+            "Unable to stop generation animation:",
+            error
         );
 
     }
+
+}
+
+
+function showResult() {
+
+    stopGenerationAnimation();
+
+    hideAllStates();
+
+    resultState?.classList.remove(
+        "hidden"
+    );
+
+}
+
+
+function showError(message) {
+
+    stopGenerationAnimation();
+
+    hideAllStates();
+
+    if (errorMessage) {
+
+        errorMessage.textContent =
+            message ||
+            "Image generation failed.";
+
+    }
+
+    errorState?.classList.remove(
+        "hidden"
+    );
+
+}
 
 
     /* =====================================================
@@ -967,17 +1029,25 @@ function buildPayload() {
                 status === "success"
             ) {
 
-                const imageUrl =
+const imageUrl =
 
-                    data.image_url ||
+    data.image_url ||
 
-                    data.output_url ||
+    data.output_url ||
 
-                    data.output?.url ||
+    data.output?.file_url ||
 
-                    data.result?.url ||
+    data.output?.url ||
 
-                    data.url;
+    data.job?.output?.file_url ||
+
+    data.job?.output?.url ||
+
+    data.result?.file_url ||
+
+    data.result?.url ||
+
+    data.url;
 
 
                 if (!imageUrl) {
