@@ -221,7 +221,7 @@
                     <span>Credits</span>
 
                     <strong id="sidebarCreditCount">
-                        120
+                        {{ credit_balance | default(0) }}
                     </strong>
 
                 </div>
@@ -282,7 +282,7 @@
                     <i class="fa-solid fa-bolt"></i>
 
                     <strong id="creditCount">
-                        120
+                        {{ credit_balance | default(0) }}
                     </strong>
 
                 </button>
