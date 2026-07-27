@@ -16,7 +16,8 @@ from services.payment_service import (
 
 from services.studio_service import (
     create_generation_job,
-    get_generation_job
+    get_generation_job,
+    get_user_generation_jobs
 )
 
 
@@ -45,6 +46,53 @@ def _require_login_page():
 
     return None
 
+
+# =====================================================
+# GET USER GENERATION HISTORY
+#
+# URL:
+# /studio/api/history
+# =====================================================
+
+@studio_bp.route(
+    "/api/history",
+    methods=["GET"]
+)
+def generation_history():
+
+    if "user" not in session:
+
+        return jsonify({
+            "success": False,
+            "error": "Login required."
+        }), 401
+
+    try:
+
+        generation_type = request.args.get("type")
+
+        jobs = get_user_generation_jobs(
+            user=session["user"],
+            generation_type=generation_type
+        )
+
+        return jsonify({
+            "success": True,
+            "jobs": jobs
+        })
+
+    except Exception as error:
+
+        print(
+            "STUDIO HISTORY ERROR:",
+            error
+        )
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to fetch generation history."
+        }), 500
+        
 # =====================================================
 # CREDIT WALLET HELPER
 # =====================================================
