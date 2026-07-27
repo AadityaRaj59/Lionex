@@ -19,11 +19,6 @@ from services.studio_service import (
     get_generation_job
 )
 
-from services.payment_service import (
-    create_payment_order,
-    submit_payment_for_verification
-)
-
 
 # =====================================================
 # BLUEPRINT
@@ -81,6 +76,7 @@ def _get_credit_balance():
         )
 
         return 0
+
 # =====================================================
 # MYSTUDIO — HOME
 # =====================================================
@@ -95,11 +91,10 @@ def home():
         return auth_response
 
     return render_template(
-        "studio/credits.html",
+        "my_ai_studio.html",
         user=session["user"],
         credit_balance=_get_credit_balance()
     )
-
 
 # =====================================================
 # MYSTUDIO — VIDEO GENERATION PAGE
@@ -115,9 +110,9 @@ def videos():
 
     return render_template(
         "studio/videos.html",
-        user=session["user"]
+        user=session["user"],
+        credit_balance=_get_credit_balance()
     )
-
 
 # =====================================================
 # MYSTUDIO — IMAGE GENERATION PAGE
@@ -133,7 +128,8 @@ def images():
 
     return render_template(
         "studio/images.html",
-        user=session["user"]
+        user=session["user"],
+        credit_balance=_get_credit_balance()
     )
 
 
@@ -151,10 +147,10 @@ def credits():
 
     return render_template(
         "studio/credits.html",
-        user=session["user"]
+        user=session["user"],
+        credit_balance=_get_credit_balance()
     )
-
-
+    
 # =====================================================
 # CREATE GENERATION JOB
 #
