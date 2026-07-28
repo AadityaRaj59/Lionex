@@ -484,261 +484,56 @@
 
 
 
-<!-- ================= CAMERA ================= -->
+<!-- ================= CAMERA MOTION ================= -->
 
-<div class="camera-panel">
+<div class="setting-group">
 
-    <div class="camera-header">
-        <div>
-            <h3>Camera Movement</h3>
-            <p>Select a cinematic camera style for your video.</p>
-        </div>
+    <label>Camera Motion</label>
 
-        <span class="camera-mode-badge" id="selectedCameraMode">
-            Static
-        </span>
-    </div>
+    <select id="cameraMotion">
 
-    <div class="camera-chip-grid" id="cameraGrid">
+        <option selected>Static</option>
+        <option>Tracking</option>
+        <option>Orbit</option>
+        <option>Drone</option>
+        <option>FPV</option>
+        <option>Handheld</option>
+        <option>Pan Left</option>
+        <option>Pan Right</option>
+        <option>Tilt Up</option>
+        <option>Tilt Down</option>
+        <option>Zoom In</option>
+        <option>Zoom Out</option>
 
-        <button
-            type="button"
-            class="camera-chip active"
-            data-camera="static">
-            <i class="fa-solid fa-camera"></i>
-            <span>Static</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="tracking">
-            <i class="fa-solid fa-person-running"></i>
-            <span>Tracking</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="orbit">
-            <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Orbit</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="drone">
-            <i class="fa-solid fa-helicopter"></i>
-            <span>Drone</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="fpv">
-            <i class="fa-solid fa-vr-cardboard"></i>
-            <span>FPV</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="handheld">
-            <i class="fa-solid fa-hand"></i>
-            <span>Handheld</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="pan-left">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Pan Left</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="pan-right">
-            <i class="fa-solid fa-arrow-right"></i>
-            <span>Pan Right</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="tilt-up">
-            <i class="fa-solid fa-arrow-up"></i>
-            <span>Tilt Up</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="tilt-down">
-            <i class="fa-solid fa-arrow-down"></i>
-            <span>Tilt Down</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="zoom-in">
-            <i class="fa-solid fa-magnifying-glass-plus"></i>
-            <span>Zoom In</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-chip"
-            data-camera="zoom-out">
-            <i class="fa-solid fa-magnifying-glass-minus"></i>
-            <span>Zoom Out</span>
-        </button>
-
-    </div>
+    </select>
 
 </div>
 
-                <!-- ================= QUALITY ================= -->
+<!-- ================= QUALITY ================= -->
 
-                <div class="quality-section">
+<div class="setting-group">
 
-                    <div class="quality-heading">
+    <label>Render Quality</label>
 
-                        <div>
+    <select id="renderQuality">
 
-                            <strong>
-                                Render Quality
-                            </strong>
+        <option>Draft Preview • 1 Credit</option>
 
-                            <span>
-                                Choose rendering quality based on your credits and desired output.
-                            </span>
+        <option selected>
+            HD 1080P • 3 Credits
+        </option>
 
-                        </div>
+        <option>
+            Ultra 2K • 6 Credits
+        </option>
 
-                    </div>
+        <option>
+            Cinema 4K • 10 Credits
+        </option>
 
-                    <div class="quality-options">
+    </select>
 
-                        <label class="quality-card active">
-
-                            <input
-                                type="radio"
-                                name="quality"
-                                value="draft"
-                                checked
-                            >
-
-                            <span class="quality-radio"></span>
-
-                            <div>
-
-                                <strong>
-                                    Draft
-                                </strong>
-
-                                <span>
-                                    Fast Preview
-                                </span>
-
-                            </div>
-
-                            <small>
-                                1 Credit
-                            </small>
-
-                        </label>
-
-                        <label class="quality-card">
-
-                            <input
-                                type="radio"
-                                name="quality"
-                                value="hd"
-                            >
-
-                            <span class="quality-radio"></span>
-
-                            <div>
-
-                                <strong>
-                                    HD
-                                </strong>
-
-                                <span>
-                                    1080P Export
-                                </span>
-
-                            </div>
-
-                            <small>
-                                3 Credits
-                            </small>
-
-                        </label>
-
-                        <label class="quality-card">
-
-                            <input
-                                type="radio"
-                                name="quality"
-                                value="ultra"
-                            >
-
-                            <span class="quality-radio"></span>
-
-                            <div>
-
-                                <strong>
-                                    Ultra
-                                </strong>
-
-                                <span>
-                                    2K Cinematic
-                                </span>
-
-                            </div>
-
-                            <small>
-                                6 Credits
-                            </small>
-
-                        </label>
-
-                        <label class="quality-card">
-
-                            <input
-                                type="radio"
-                                name="quality"
-                                value="cinema"
-                            >
-
-                            <span class="quality-radio"></span>
-
-                            <div>
-
-                                <strong>
-                                    Cinema
-                                </strong>
-
-                                <span>
-                                    4K Maximum
-                                </span>
-
-                            </div>
-
-                            <small>
-                                10 Credits
-                            </small>
-
-                        </label>
-
-                    </div>
-
-                </div>
+</div>
 
                 <!-- ================= ADVANCED ================= -->
 
