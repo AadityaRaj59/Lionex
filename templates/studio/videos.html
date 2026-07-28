@@ -484,12 +484,14 @@
 
 
 
+<!-- ================= CAMERA ================= -->
+
 <div class="camera-panel">
 
     <div class="camera-header">
         <div>
             <h3>Camera Movement</h3>
-            <p>Choose how the AI camera moves throughout the scene.</p>
+            <p>Select a cinematic camera style for your video.</p>
         </div>
 
         <span class="camera-mode-badge" id="selectedCameraMode">
@@ -497,11 +499,11 @@
         </span>
     </div>
 
-    <div class="camera-grid" id="cameraGrid">
+    <div class="camera-chip-grid" id="cameraGrid">
 
         <button
             type="button"
-            class="camera-btn active"
+            class="camera-chip active"
             data-camera="static">
             <i class="fa-solid fa-camera"></i>
             <span>Static</span>
@@ -509,63 +511,7 @@
 
         <button
             type="button"
-            class="camera-btn"
-            data-camera="pan-left">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Pan Left</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="pan-right">
-            <i class="fa-solid fa-arrow-right"></i>
-            <span>Pan Right</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="tilt-up">
-            <i class="fa-solid fa-arrow-up"></i>
-            <span>Tilt Up</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="tilt-down">
-            <i class="fa-solid fa-arrow-down"></i>
-            <span>Tilt Down</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="zoom-in">
-            <i class="fa-solid fa-magnifying-glass-plus"></i>
-            <span>Zoom In</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="zoom-out">
-            <i class="fa-solid fa-magnifying-glass-minus"></i>
-            <span>Zoom Out</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
-            data-camera="orbit">
-            <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Orbit</span>
-        </button>
-
-        <button
-            type="button"
-            class="camera-btn"
+            class="camera-chip"
             data-camera="tracking">
             <i class="fa-solid fa-person-running"></i>
             <span>Tracking</span>
@@ -573,7 +519,15 @@
 
         <button
             type="button"
-            class="camera-btn"
+            class="camera-chip"
+            data-camera="orbit">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Orbit</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
             data-camera="drone">
             <i class="fa-solid fa-helicopter"></i>
             <span>Drone</span>
@@ -581,7 +535,15 @@
 
         <button
             type="button"
-            class="camera-btn"
+            class="camera-chip"
+            data-camera="fpv">
+            <i class="fa-solid fa-vr-cardboard"></i>
+            <span>FPV</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
             data-camera="handheld">
             <i class="fa-solid fa-hand"></i>
             <span>Handheld</span>
@@ -589,10 +551,50 @@
 
         <button
             type="button"
-            class="camera-btn"
-            data-camera="fpv">
-            <i class="fa-solid fa-vr-cardboard"></i>
-            <span>FPV</span>
+            class="camera-chip"
+            data-camera="pan-left">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Pan Left</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
+            data-camera="pan-right">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>Pan Right</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
+            data-camera="tilt-up">
+            <i class="fa-solid fa-arrow-up"></i>
+            <span>Tilt Up</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
+            data-camera="tilt-down">
+            <i class="fa-solid fa-arrow-down"></i>
+            <span>Tilt Down</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
+            data-camera="zoom-in">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+            <span>Zoom In</span>
+        </button>
+
+        <button
+            type="button"
+            class="camera-chip"
+            data-camera="zoom-out">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+            <span>Zoom Out</span>
         </button>
 
     </div>
