@@ -868,20 +868,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function showLoadingState() {
+function showLoadingState() {
 
-        hideAllOutputStates();
+    hideAllOutputStates();
 
+    videoOutputLoading?.classList.remove("hidden");
 
-        videoOutputLoading
-            ?.classList.remove(
-                "hidden"
-            );
-
+    if (
+        window.LionexGeneration &&
+        typeof window.LionexGeneration.startVideo === "function"
+    ) {
+        try {
+            window.LionexGeneration.startVideo(".output-panel");
+        } catch (error) {
+            console.error("Unable to start video generation animation:", error);
+        }
     }
-
+}
 
     function showResultState() {
+    
+        window.LionexGeneration?.stop?.();
 
         hideAllOutputStates();
 
@@ -895,7 +902,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     function showErrorState(message) {
-
+    
+        window.LionexGeneration?.stop?.();
+          
         hideAllOutputStates();
 
 
