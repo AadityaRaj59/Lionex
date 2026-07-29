@@ -460,3 +460,49 @@ body{
     width: 22px;
     height: 22px;
 }
+
+.heart-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    z-index:40;
+
+}
+
+.heart-overlay i{
+
+    width:120px;
+
+    height:120px;
+
+    color:white;
+
+    transform:scale(.3);
+
+    transition:.35s;
+
+}
+
+.heart-overlay.show{
+
+    opacity:1;
+
+}
+
+.heart-overlay.show i{
+
+    transform:scale(1.1);
+
+}
