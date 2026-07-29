@@ -95,3 +95,51 @@ document.querySelectorAll(".reel-video").forEach(video => {
     });
 
 });
+
+// =============================
+// Like Button
+// =============================
+
+document.querySelectorAll(".like-btn").forEach(button => {
+
+    button.addEventListener("click", async (e) => {
+
+        e.stopPropagation();
+
+        const reel = button.closest(".reel");
+
+        const reelId = reel.dataset.reelId;
+
+        try {
+
+            const response = await fetch(`/api/reels/${reelId}/like`, {
+
+                method: "POST"
+
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const icon = button.querySelector("i");
+            const count = button.querySelector("span");
+
+            icon.setAttribute(
+                "data-lucide",
+                data.liked ? "heart-off" : "heart"
+            );
+
+            count.textContent = data.like_count;
+
+            lucide.createIcons();
+
+        } catch(err) {
+
+            console.error(err);
+
+        }
+
+    });
+
+});

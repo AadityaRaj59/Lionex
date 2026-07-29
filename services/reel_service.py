@@ -57,6 +57,19 @@ class ReelService:
             rows = cursor.fetchall()
 
             return [dict(row) for row in rows]
+            
+     def get_user_id(self, username):
+
+        row = self.fetchone(
+            """
+            SELECT id
+            FROM users
+            WHERE username=?
+            """,
+            (username,)
+        )
+
+        return row["id"] if row else None
 
     # =====================================================
     # REELS

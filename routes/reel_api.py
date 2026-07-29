@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, session
 from services.reel_service import ReelService
 
 reels_bp = Blueprint("reels", __name__)
@@ -8,9 +8,7 @@ def reel_service():
     return ReelService(current_app.config["DATABASE"])
 
 
-# =====================================================
 # GET REELS FEED
-# =====================================================
 
 @reels_bp.route("/api/reels", methods=["GET"])
 def get_reels():
@@ -27,9 +25,7 @@ def get_reels():
     })
 
 
-# =====================================================
 # GET SINGLE REEL
-# =====================================================
 
 @reels_bp.route("/api/reels/<int:reel_id>", methods=["GET"])
 def get_reel(reel_id):
@@ -53,9 +49,7 @@ def get_reel(reel_id):
     })
 
 
-# =====================================================
 # ADD VIEW
-# =====================================================
 
 @reels_bp.route("/api/reels/view", methods=["POST"])
 def add_view():
@@ -63,7 +57,14 @@ def add_view():
     data = request.get_json() or {}
 
     reel_id = data.get("reel_id")
-    user_id = data.get("user_id")
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    service.add_view(
+        data["reel_id"],
+        user_id
+     )
 
     reel_service().add_view(reel_id, user_id)
 
@@ -72,81 +73,82 @@ def add_view():
     })
 
 
-# =====================================================
+
 # UPDATE WATCH TIME
-# =====================================================
 
 @reels_bp.route("/api/reels/watch", methods=["POST"])
 def update_watch_time():
 
     data = request.get_json() or {}
 
-    reel_id = data.get("reel_id")
-    user_id = data.get("user_id")
-    seconds = data.get("seconds", 0)
-    completed = data.get("completed", False)
+    service = reel_service()
 
-    reel_service().update_watch_time(
-        reel_id,
+    user_id = service.get_user_id(session["user"])
+
+    service.update_watch_time(
+        data["reel_id"],
         user_id,
-        seconds,
-        completed
+        data.get("seconds", 0),
+        data.get("completed", False)
     )
 
     return jsonify({
         "success": True
     })
-    
-# =====================================================
+
 # LIKE REEL
-# =====================================================
 
 @reels_bp.route("/api/reels/like", methods=["POST"])
 def like_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().like_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.like_reel(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
 
-
-# =====================================================
 # UNLIKE REEL
-# =====================================================
 
 @reels_bp.route("/api/reels/unlike", methods=["POST"])
 def unlike_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().unlike_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.unlike_reel(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
 
-
-# =====================================================
 # SAVE REEL
-# =====================================================
 
 @reels_bp.route("/api/reels/save", methods=["POST"])
 def save_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().save_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.save_reel(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
-
 
 # =====================================================
 # UNSAVE REEL
@@ -157,9 +159,13 @@ def unsave_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().unsave_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.unsave_reel(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
@@ -174,13 +180,16 @@ def repost_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().repost_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.repost_reel(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
-
 
 # =====================================================
 # UNDO REPOST
@@ -191,36 +200,32 @@ def undo_repost():
 
     data = request.get_json() or {}
 
-    result = reel_service().undo_repost(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.undo_repost(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
-    
 
 
 # Comments
-
-@reels_bp.route("/api/reels/comments/<int:reel_id>", methods=["GET"])
-def get_comments(reel_id):
-
-    comments = reel_service().get_comments(reel_id)
-
-    return jsonify({
-        "success": True,
-        "comments": comments
-    })
-
 
 @reels_bp.route("/api/reels/comment", methods=["POST"])
 def add_comment():
 
     data = request.get_json() or {}
 
-    result = reel_service().add_comment(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.add_comment(
         data["reel_id"],
-        data["user_id"],
+        user_id,
         data["comment"],
         data.get("parent_comment")
     )
@@ -233,27 +238,52 @@ def edit_comment(comment_id):
 
     data = request.get_json() or {}
 
-    result = reel_service().edit_comment(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.edit_comment(
         comment_id,
-        data["user_id"],
+        user_id,
         data["comment"]
     )
 
     return jsonify(result)
-
-
+    
+    
 @reels_bp.route("/api/reels/comment/<int:comment_id>", methods=["DELETE"])
 def delete_comment(comment_id):
 
     data = request.get_json() or {}
 
-    result = reel_service().delete_comment(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.delete_comment(
         comment_id,
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
 
+
+def share_reel():
+
+    data = request.get_json() or {}
+
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.share_reel(
+        data["reel_id"],
+        user_id,
+        data.get("shared_to", "external")
+    )
+
+    return jsonify(result)
+    
 
 # Replies
 
@@ -270,27 +300,19 @@ def get_replies(comment_id):
 # Shares
 
 @reels_bp.route("/api/reels/share", methods=["POST"])
-def share_reel():
-
-    data = request.get_json() or {}
-
-    result = reel_service().share_reel(
-        data["reel_id"],
-        data["user_id"],
-        data.get("shared_to", "external")
-    )
-
-    return jsonify(result)
-
 
 @reels_bp.route("/api/reels/copy-link", methods=["POST"])
 def copy_link():
 
     data = request.get_json() or {}
 
-    result = reel_service().copy_link(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.copy_link(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
@@ -314,9 +336,13 @@ def report_reel():
 
     data = request.get_json() or {}
 
-    result = reel_service().report_reel(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.report_reel(
         data["reel_id"],
-        data["user_id"],
+        user_id,
         data["reason"]
     )
 
@@ -330,28 +356,50 @@ def mark_not_interested():
 
     data = request.get_json() or {}
 
-    result = reel_service().mark_not_interested(
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    result = service.mark_not_interested(
         data["reel_id"],
-        data["user_id"]
+        user_id
     )
 
     return jsonify(result)
-
 
 # Reel State
 
 @reels_bp.route("/api/reels/state/<int:reel_id>", methods=["GET"])
 def get_reel_state(reel_id):
 
-    user_id = request.args.get("user_id", type=int)
+    service = reel_service()
 
-    if not user_id:
+    user_id = service.get_user_id(session["user"])
+
+    reel = service.get_reel_state(
+        reel_id,
+        user_id
+    )
+
+    if not reel:
         return jsonify({
             "success": False,
-            "message": "user_id is required."
-        }), 400
+            "message": "Reel not found."
+        }), 404
 
-    reel = reel_service().get_reel_state(
+    return jsonify({
+        "success": True,
+        "reel": reel
+    })
+    
+@reels_bp.route("/api/reels/state/<int:reel_id>", methods=["GET"])
+def get_reel_state(reel_id):
+
+    service = reel_service()
+
+    user_id = service.get_user_id(session["user"])
+
+    reel = service.get_reel_state(
         reel_id,
         user_id
     )
