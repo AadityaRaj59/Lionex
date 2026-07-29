@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>LIONEX • Reels</title>
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/reels.css') }}">
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/mobile.css') }}">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+<div class="main">
+
+    {% include "components/sidebar.html" %}
+
+    <div class="reels-container">
+
+        <!-- Reel goes here -->
+
+    </div>
+
+</div>
+
+{% include "components/mobile_nav.html" %}
+
+<script src="{{ url_for('static', filename='js/reels.js') }}"></script>
+
+</body>
+
+</html>

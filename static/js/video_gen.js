@@ -886,43 +886,44 @@ function showLoadingState() {
     }
 }
 
-    function showResultState() {
-    
-        window.LionexGeneration?.stop?.();
+function showResultState() {
 
-        hideAllOutputStates();
+    unlockGenerationUI();
 
+    window.LionexGeneration?.stop?.();
 
-        videoOutputResult
-            ?.classList.remove(
-                "hidden"
-            );
+    hideAllOutputStates();
 
-    }
+    videoOutputResult
+        ?.classList.remove(
+            "hidden"
+        );
 
-
-    function showErrorState(message) {
-    
-        window.LionexGeneration?.stop?.();
-          
-        hideAllOutputStates();
+}
 
 
-        if (videoErrorMessage) {
+function showErrorState(message) {
 
-            videoErrorMessage.textContent =
-                message ||
-                "Something went wrong while generating your video.";
+    unlockGenerationUI();
 
-        }
+    window.LionexGeneration?.stop?.();
 
+    hideAllOutputStates();
 
-        videoOutputError
-            ?.classList.remove(
-                "hidden"
-            );
+    if (videoErrorMessage) {
+
+        videoErrorMessage.textContent =
+            message ||
+            "Something went wrong while generating your video.";
 
     }
+
+    videoOutputError
+        ?.classList.remove(
+            "hidden"
+        );
+
+}
 
 
     /* =====================================================
@@ -1034,89 +1035,6 @@ function showLoadingState() {
     }
 
 
-    /* =====================================================
-       GENERATE BUTTON
-
-       Backend integration comes next.
-       For now this validates and proves the UI state works.
-    ====================================================== */
-
-    if (generateVideoButton) {
-
-        generateVideoButton.addEventListener(
-            "click",
-            () => {
-
-                if (state.isGenerating) {
-                    return;
-                }
-
-
-                const validation =
-                    validateGeneration();
-
-
-                if (!validation.valid) {
-
-                    showErrorState(
-                        validation.message
-                    );
-
-                    return;
-
-                }
-
-
-                const payload =
-                    buildGenerationPayload();
-
-
-                console.log(
-                    "MyStudio video generation payload:",
-                    payload
-                );
-
-
-                showLoadingState();
-
-
-                if (videoLoadingTitle) {
-
-                    videoLoadingTitle.textContent =
-                        "Ready for generation";
-
-                }
-
-
-                if (videoLoadingMessage) {
-
-                    videoLoadingMessage.textContent =
-                        "The Video Director interface is working. Backend generation will be connected next.";
-
-                }
-
-
-                if (videoProgressFill) {
-
-                    videoProgressFill.style.width =
-                        "0%";
-
-                }
-
-
-                if (videoProgressValue) {
-
-                    videoProgressValue.textContent =
-                        "Ready";
-
-                }
-
-            }
-        );
-
-    }
-
-
 /* =====================================================
    UI LOCK / UNLOCK
 ===================================================== */
@@ -1164,6 +1082,86 @@ function unlockGenerationUI() {
         });
 
 }
+
+
+    /* =====================================================
+       GENERATE BUTTON
+
+       Backend integration comes next.
+       For now this validates and proves the UI state works.
+    ====================================================== */
+
+    if (generateVideoButton) {
+
+        generateVideoButton.addEventListener(
+            "click",
+            () => {
+
+                if (state.isGenerating) {
+                    return;
+                }
+
+
+                const validation =
+                    validateGeneration();
+
+
+                if (!validation.valid) {
+
+                    showErrorState(
+                        validation.message
+                    );
+
+                    return;
+
+                }
+
+
+                const payload =
+                    buildGenerationPayload();
+
+
+                console.log(
+                    "MyStudio video generation payload:",
+                    payload
+                );
+
+
+lockGenerationUI();
+
+showLoadingState();
+
+if (videoLoadingTitle) {
+
+    videoLoadingTitle.textContent =
+        "Preparing Generation";
+
+}
+
+if (videoLoadingMessage) {
+
+    videoLoadingMessage.textContent =
+        "Validating prompt and preparing the AI generation pipeline...";
+
+}
+
+if (videoProgressFill) {
+
+    videoProgressFill.style.width = "0%";
+
+}
+
+if (videoProgressValue) {
+
+    videoProgressValue.textContent = "0%";
+
+}
+            }
+        );
+
+    }
+
+
 
     /* =====================================================
        RETRY
