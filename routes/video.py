@@ -21,9 +21,6 @@ video_bp = Blueprint(
 @video_bp.route("/upload-video", methods=["POST"])
 def upload_video():
 
-    # ==========================================
-    # LOGIN CHECK
-    # ==========================================
 
     if "user" not in session:
         return jsonify({
@@ -31,9 +28,6 @@ def upload_video():
             "message": "Login required."
         }), 401
 
-    # ==========================================
-    # FILE CHECK
-    # ==========================================
 
     if "video" not in request.files:
         return jsonify({
@@ -55,9 +49,6 @@ def upload_video():
             "message": "Unsupported video format."
         }), 400
 
-    # ==========================================
-    # FORM DATA
-    # ==========================================
 
     username = session["user"]
 
@@ -71,9 +62,6 @@ def upload_video():
         "feed"
     )
 
-    # ==========================================
-    # PROCESS
-    # ==========================================
 
     try:
 
@@ -85,65 +73,128 @@ def upload_video():
 
         conn = db()
 
-        conn.execute("""
 
-            INSERT INTO posts(
+        user = conn.execute("""
 
-                author,
+            SELECT id
+            FROM users
+            WHERE username = ?
+
+        """, (username,)).fetchone()
+
+        if not user:
+
+            conn.close()
+
+            return jsonify({
+
+                "success": False,
+                "message": "User not found."
+
+            }), 404
+
+        user_id = user["id"]
+
+
+        if video_type == "feed":
+
+            conn.execute("""
+
+                INSERT INTO posts(
+
+                    author,
+                    username,
+                    content,
+
+                    media_type,
+
+                    video,
+                    thumbnail,
+
+                    duration,
+                    width,
+                    height,
+
+                    file_size,
+
+                    aspect_ratio,
+
+                    codec,
+                    fps,
+
+                    type
+
+                )
+
+                VALUES(
+
+                    ?,?,?,?,?,?,?,?,?,?,?,?,?,?
+
+                )
+
+            """, (
+
                 username,
-                content,
+                username,
+                caption,
 
-                media_type,
+                "video",
 
-                video,
-                thumbnail,
+                result["video"],
+                result["thumbnail"],
 
-                duration,
-                width,
-                height,
+                result["duration"],
+                result["width"],
+                result["height"],
 
-                file_size,
+                result["file_size"],
 
-                aspect_ratio,
+                result["aspect_ratio"],
 
-                codec,
-                fps,
+                result["codec"],
+                result["fps"],
 
-                type
+                "user"
 
-            )
+            ))
 
-            VALUES(
 
-                ?,?,?,?,?,?,?,?,?,?,?,?,?,?
 
-            )
+        elif video_type == "reel":
 
-        """, (
+            conn.execute("""
 
-            username,
-            username,
-            caption,
+                INSERT INTO reels(
 
-            "video",
+                    user_id,
 
-            result["video"],
-            result["thumbnail"],
+                    video_url,
+                    thumbnail_url,
 
-            result["duration"],
-            result["width"],
-            result["height"],
+                    caption,
 
-            result["file_size"],
+                    duration
 
-            result["aspect_ratio"],
+                )
 
-            result["codec"],
-            result["fps"],
+                VALUES(
 
-            "user"
+                    ?,?,?,?,?
 
-        ))
+                )
+
+            """, (
+
+                user_id,
+
+                result["video"],
+                result["thumbnail"],
+
+                caption,
+
+                result["duration"]
+
+            ))
 
         conn.commit()
 

@@ -5,31 +5,37 @@
 
         <video
             class="reel-video"
+            autoplay
+            muted
             playsinline
-            preload="metadata"
+            webkit-playsinline
+            preload="auto"
             loop>
 
             <source
                 src="{{ reel.video_url }}"
                 type="video/mp4">
 
+            Your browser does not support HTML5 video.
+
         </video>
 
-        <!-- Overlay -->
+        <!-- Mute Button -->
+        <button class="mute-btn">
+            <i data-lucide="volume-x"></i>
+        </button>
+
+        <!-- Gradient -->
         <div class="reel-overlay"></div>
 
-        <!-- Buffer Loader -->
+        <!-- Loader -->
         <div class="video-loader">
-
             <div class="loader"></div>
-
         </div>
 
         <!-- Double Tap Heart -->
         <div class="heart-overlay">
-
             <i data-lucide="heart"></i>
-
         </div>
 
     </div>
@@ -38,39 +44,27 @@
     <aside class="reel-actions">
 
         <button class="action like-btn">
-
             <i data-lucide="heart"></i>
-
             <span>{{ reel.like_count }}</span>
-
         </button>
 
         <button class="action comment-btn">
-
             <i data-lucide="message-circle"></i>
-
             <span>{{ reel.comment_count }}</span>
-
         </button>
 
         <button class="action repost-btn">
-
             <i data-lucide="repeat-2"></i>
-
             <span>{{ reel.repost_count }}</span>
-
         </button>
 
         <button class="action share-btn">
-
             <i data-lucide="send"></i>
-
+            <span>{{ reel.share_count }}</span>
         </button>
 
         <button class="action options-btn">
-
             <i data-lucide="ellipsis"></i>
-
         </button>
 
     </aside>
@@ -81,8 +75,9 @@
         <div class="creator-row">
 
             <img
-                src="{{ reel.avatar }}"
-                class="creator-avatar">
+                src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
+                class="creator-avatar"
+                alt="{{ reel.username }}">
 
             <a
                 href="/profile/{{ reel.username }}"
@@ -93,37 +88,35 @@
             </a>
 
             {% if reel.verified %}
-
             <i
                 class="verified"
                 data-lucide="badge-check">
             </i>
-
             {% endif %}
 
             {% if not reel.following %}
-
             <button class="follow-btn">
-
                 Follow
-
             </button>
-
             {% endif %}
 
         </div>
 
+        {% if reel.caption %}
+        <div class="caption-row">
+            {{ reel.caption }}
+        </div>
+        {% endif %}
+
+        {% if reel.audio %}
         <div class="music-row">
 
             <i data-lucide="music-2"></i>
 
-            <span>
-
-                {{ reel.audio }}
-
-            </span>
+            <span>{{ reel.audio }}</span>
 
         </div>
+        {% endif %}
 
     </footer>
 

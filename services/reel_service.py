@@ -66,31 +66,68 @@ class ReelService:
 
         reels = self.fetchall(
             """
-            SELECT *
-            FROM reels
-            ORDER BY created_at DESC
+
+            SELECT
+
+                r.*,
+
+                u.username,
+                u.name,
+                u.profile_pic
+
+            FROM reels r
+
+            JOIN users u
+
+                ON r.user_id = u.id
+
+            WHERE
+
+                r.deleted = 0
+
+                AND r.visibility = 'public'
+
+            ORDER BY
+
+                r.created_at DESC
+
             LIMIT ?
+
             OFFSET ?
+
             """,
+
             (limit, offset),
+
         )
 
         for reel in reels:
 
-            reel["like_count"] = self.get_like_count(reel["id"])
+            reel["like_count"] = self.get_like_count(
+                reel["id"]
+            )
 
-            reel["comment_count"] = self.get_comment_count(reel["id"])
+            reel["comment_count"] = self.get_comment_count(
+                reel["id"]
+            )
 
-            reel["share_count"] = self.get_share_count(reel["id"])
+            reel["share_count"] = self.get_share_count(
+                reel["id"]
+            )
 
-            reel["repost_count"] = self.get_repost_count(reel["id"])
+            reel["repost_count"] = self.get_repost_count(
+                reel["id"]
+            )
 
-            reel["save_count"] = self.get_save_count(reel["id"])
+            reel["save_count"] = self.get_save_count(
+                reel["id"]
+            )
 
-            reel["view_count"] = self.get_view_count(reel["id"])
+            reel["view_count"] = self.get_view_count(
+                reel["id"]
+            )
 
         return reels
-
     # =====================================================
     # SINGLE REEL
     # =====================================================

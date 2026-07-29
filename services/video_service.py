@@ -7,9 +7,7 @@ from pathlib import Path
 from flask import current_app
 
 
-# =====================================================
 # CONFIG
-# =====================================================
 
 ALLOWED_VIDEO_EXTENSIONS = {
     "mp4",
@@ -19,9 +17,7 @@ ALLOWED_VIDEO_EXTENSIONS = {
 }
 
 
-# =====================================================
 # DIRECTORY MANAGEMENT
-# =====================================================
 
 def ensure_video_dirs(username):
     """
@@ -46,9 +42,7 @@ def ensure_video_dirs(username):
     }
 
 
-# =====================================================
 # FILE HELPERS
-# =====================================================
 
 def allowed_video(filename):
     """
@@ -93,9 +87,7 @@ def save_original_video(file, username):
     }
 
 
-# =====================================================
 # VIDEO COMPRESSION
-# =====================================================
 
 def compress_video(input_path, output_path):
     """
@@ -129,9 +121,7 @@ def compress_video(input_path, output_path):
     return output_path
 
 
-# =====================================================
 # THUMBNAIL
-# =====================================================
 
 def generate_thumbnail(video_path, thumbnail_path):
     """
@@ -157,9 +147,7 @@ def generate_thumbnail(video_path, thumbnail_path):
     return thumbnail_path
 
 
-# =====================================================
 # METADATA
-# =====================================================
 
 def get_video_metadata(video_path):
     """
@@ -193,6 +181,7 @@ def get_video_metadata(video_path):
 
     width = stream["width"]
     height = stream["height"]
+    
 
     duration = float(metadata["format"]["duration"])
 
@@ -219,49 +208,48 @@ def get_video_metadata(video_path):
     }
 
 
-# =====================================================
+
 # VALIDATION
-# =====================================================
 
 def validate_aspect_ratio(width, height, video_type):
     """
-    Feed  : 16:9
-    Reels : 9:16
+    Feed:
+        Accept any valid video.
+
+    Reel:
+        Accept any portrait video.
     """
 
-    ratio = round(width / height, 2)
+    if width <= 0 or height <= 0:
+        return False
 
     if video_type == "feed":
-        return abs(ratio - 1.78) <= 0.05
+        return True
 
     if video_type == "reel":
-        return abs(ratio - 0.56) <= 0.05
+        return height > width
 
     return False
 
 
-# =====================================================
-# MAIN PIPELINE
-# =====================================================
 
 def process_video(file, username, video_type="feed"):
     """
     Complete video processing pipeline.
     """
 
-    # ==========================================
+   
     # SAVE ORIGINAL
-    # ==========================================
-
+   
     saved = save_original_video(file, username)
 
     folders = saved["folders"]
 
     original_path = saved["path"]
 
-    # ==========================================
+    
     # OUTPUT PATHS
-    # ==========================================
+   
 
     compressed_path = (
         folders["compressed"] /
@@ -277,35 +265,33 @@ def process_video(file, username, video_type="feed"):
         thumbnail_name
     )
 
-    # ==========================================
-    # COMPRESS
-    # ==========================================
+
 
     compress_video(
         original_path,
         str(compressed_path)
     )
 
-    # ==========================================
-    # THUMBNAIL
-    # ==========================================
+
 
     generate_thumbnail(
         str(compressed_path),
         str(thumbnail_path)
     )
 
-    # ==========================================
-    # METADATA
-    # ==========================================
+
 
     metadata = get_video_metadata(
         str(compressed_path)
     )
+    
+    print("=" * 50)
+    print("Video Type :", video_type)
+    print("Width      :", metadata["width"])
+    print("Height     :", metadata["height"])
+    print("Ratio      :", round(metadata["width"] / metadata["height"], 4))
+    print("=" * 50)
 
-    # ==========================================
-    # VALIDATION
-    # ==========================================
 
     if not validate_aspect_ratio(
         metadata["width"],
@@ -316,9 +302,6 @@ def process_video(file, username, video_type="feed"):
             "Invalid aspect ratio."
         )
 
-    # ==========================================
-    # WEB PATHS
-    # ==========================================
 
     video_web_path = (
         f"/static/uploads/"
@@ -332,9 +315,6 @@ def process_video(file, username, video_type="feed"):
         f"{thumbnail_name}"
     )
 
-    # ==========================================
-    # RETURN
-    # ==========================================
 
     return {
 
