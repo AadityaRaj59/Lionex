@@ -1117,6 +1117,54 @@ function showLoadingState() {
     }
 
 
+/* =====================================================
+   UI LOCK / UNLOCK
+===================================================== */
+
+function lockGenerationUI() {
+
+    state.isGenerating = true;
+
+    generateVideoButton.disabled = true;
+
+    generateVideoButton.classList.add("loading");
+
+    videoPrompt.disabled = true;
+
+    document
+        .querySelectorAll("select, textarea, input, button")
+        .forEach(element => {
+
+            if (element.id !== "generateVideoButton") {
+
+                element.disabled = true;
+
+            }
+
+        });
+
+}
+
+function unlockGenerationUI() {
+
+    state.isGenerating = false;
+
+    generateVideoButton.disabled = false;
+
+    generateVideoButton.classList.remove("loading");
+
+    videoPrompt.disabled = false;
+
+    document
+        .querySelectorAll("select, textarea, input, button")
+        .forEach(element => {
+
+            element.disabled = false;
+
+        });
+
+}
+
     /* =====================================================
        RETRY
     ====================================================== */

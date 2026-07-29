@@ -2545,7 +2545,7 @@ box-shadow:
 
     width:100%;
 
-    min-height:260px;
+    min-height:180px;
 
     display:flex;
 
@@ -2557,25 +2557,21 @@ box-shadow:
 
     text-align:center;
 
-    padding:50px 30px;
+    padding:32px 24px;
 
-    border:1px dashed rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.06);
 
-    border-radius:22px;
+    border-radius:18px;
 
-    background:linear-gradient(
-        180deg,
-        rgba(255,255,255,.02),
-        rgba(255,255,255,.01)
-    );
+    background:rgba(255,255,255,.015);
 
 }
 
 .recent-empty-icon{
 
-    width:82px;
+    width:56px;
 
-    height:82px;
+    height:56px;
 
     display:flex;
 
@@ -2583,74 +2579,44 @@ box-shadow:
 
     align-items:center;
 
-    border-radius:50%;
+    margin-bottom:16px;
 
-    margin-bottom:24px;
+    border-radius:50%;
 
     background:rgba(255,255,255,.04);
 
-    border:1px solid rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.06);
 
     color:#fff;
 
-    font-size:30px;
+    font-size:20px;
 
 }
 
 .recent-empty h3{
 
-    font-size:28px;
+    margin:0 0 10px;
+
+    font-size:20px;
 
     font-weight:700;
 
-    margin-bottom:14px;
+    color:#fff;
 
-    letter-spacing:-0.04em;
+    letter-spacing:-0.02em;
 
 }
 
 .recent-empty p{
 
-    max-width:520px;
+    margin:0;
+
+    max-width:420px;
 
     color:var(--text-muted);
 
-    line-height:1.8;
+    font-size:14px;
 
-    margin-bottom:28px;
-
-}
-
-.create-first-video-btn{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    padding:14px 24px;
-
-    border:none;
-
-    border-radius:14px;
-
-    background:#fff;
-
-    color:#000;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:all .3s ease;
-
-}
-
-.create-first-video-btn:hover{
-
-    transform:translateY(-2px);
-
-    box-shadow:0 12px 35px rgba(255,255,255,.12);
+    line-height:1.7;
 
 }
