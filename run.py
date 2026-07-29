@@ -104,7 +104,7 @@ from routes.call import register_call_events
 from routes.video import video_bp
 from routes.studio import studio_bp
 # Future blueprints
-# from routes.reels import reels_bp
+from routes.reels import reels_bp
 # from routes.posts import posts_bp
 # from routes.chat import chat_bp
 # from routes.profile import profile_bp
@@ -147,7 +147,7 @@ app.register_blueprint(video_bp)
 app.register_blueprint(studio_bp)
 
 # Future blueprints
-# app.register_blueprint(reels_bp)
+app.register_blueprint(reels_bp)
 # app.register_blueprint(posts_bp)
 # app.register_blueprint(chat_bp)
 # app.register_blueprint(profile_bp)

@@ -1,0 +1,24 @@
+body{
+    margin:0;
+    background:#000;
+    overflow:hidden;
+}
+
+.reels-container{
+    height:100vh;
+    width:100%;
+    overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+}
+
+.reels-container::-webkit-scrollbar{
+    display:none;
+}
+
+.reel{
+    position:relative;
+    height:100vh;
+    width:100%;
+    scroll-snap-align:start;
+    background:#000;
+}
