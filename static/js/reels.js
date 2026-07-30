@@ -2,7 +2,9 @@ lucide.createIcons();
 
 console.log("Lionex Reels Loaded");
 
-
+// =============================
+// Autoplay
+// =============================
 
 const observer = new IntersectionObserver((entries) => {
 
@@ -13,28 +15,24 @@ const observer = new IntersectionObserver((entries) => {
         if (!video) return;
 
         if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
-
             video.play().catch(() => {});
-
         } else {
-
             video.pause();
-
         }
 
     });
 
 }, {
-
     threshold: 0.75
-
 });
 
 document.querySelectorAll(".reel").forEach(reel => {
-
     observer.observe(reel);
-
 });
+
+// =============================
+// Add View
+// =============================
 
 document.querySelectorAll(".reel-video").forEach(video => {
 
@@ -48,10 +46,14 @@ document.querySelectorAll(".reel-video").forEach(video => {
 
             viewed = true;
 
-            fetch(`/api/reels/${video.closest(".reel").dataset.reelId}/view`, {
-
-                method: "POST"
-
+            fetch("/api/reels/view", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    reel_id: video.closest(".reel").dataset.reelId
+                })
             });
 
         }
@@ -60,11 +62,15 @@ document.querySelectorAll(".reel-video").forEach(video => {
 
 });
 
+// =============================
+// Double Tap Like
+// =============================
+
 document.querySelectorAll(".reel-video").forEach(video => {
 
     let lastTap = 0;
 
-    video.addEventListener("click", () => {
+    video.addEventListener("click", async () => {
 
         const now = Date.now();
 
@@ -77,16 +83,45 @@ document.querySelectorAll(".reel-video").forEach(video => {
             heart.classList.add("show");
 
             setTimeout(() => {
-
                 heart.classList.remove("show");
-
             }, 800);
 
-            fetch(`/api/reels/${reel.dataset.reelId}/like`, {
+            try {
 
-                method: "POST"
+                const response = await fetch("/api/reels/like", {
 
-            });
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        reel_id: reel.dataset.reelId
+                    })
+
+                });
+
+                const data = await response.json();
+
+                const button = reel.querySelector(".like-btn");
+
+                if (button) {
+
+                    button.classList.add("liked");
+
+                    const count = button.querySelector("span");
+
+                    if (count)
+                        count.textContent = data.likes;
+
+                }
+
+            } catch (err) {
+
+                console.error(err);
+
+            }
 
         }
 
@@ -110,11 +145,25 @@ document.querySelectorAll(".like-btn").forEach(button => {
 
         const reelId = reel.dataset.reelId;
 
+        const liked = button.classList.contains("liked");
+
+        const endpoint = liked
+            ? "/api/reels/unlike"
+            : "/api/reels/like";
+
         try {
 
-            const response = await fetch(`/api/reels/${reelId}/like`, {
+            const response = await fetch(endpoint, {
 
-                method: "POST"
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    reel_id: reelId
+                })
 
             });
 
@@ -122,19 +171,29 @@ document.querySelectorAll(".like-btn").forEach(button => {
 
             const data = await response.json();
 
+            button.classList.toggle("liked", data.liked);
+
             const icon = button.querySelector("i");
             const count = button.querySelector("span");
 
-            icon.setAttribute(
-                "data-lucide",
-                data.liked ? "heart-off" : "heart"
-            );
+            if (icon) {
 
-            count.textContent = data.like_count;
+                icon.setAttribute(
+                    "data-lucide",
+                    data.liked ? "heart" : "heart-off"
+                );
+
+            }
+
+            if (count) {
+
+                count.textContent = data.likes;
+
+            }
 
             lucide.createIcons();
 
-        } catch(err) {
+        } catch (err) {
 
             console.error(err);
 

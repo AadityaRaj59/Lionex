@@ -30,12 +30,13 @@ def get_reels():
 @reels_bp.route("/api/reels/<int:reel_id>", methods=["GET"])
 def get_reel(reel_id):
 
-    user_id = request.args.get("user_id", type=int)
+    service = reel_service()
 
-    if user_id:
-        reel = reel_service().get_reel_state(reel_id, user_id)
+    if "user" in session:
+        user_id = service.get_user_id(session["user"])
+        reel = service.get_reel_state(reel_id, user_id)
     else:
-        reel = reel_service().get_reel(reel_id)
+        reel = service.get_reel(reel_id)
 
     if not reel:
         return jsonify({
@@ -48,7 +49,6 @@ def get_reel(reel_id):
         "reel": reel
     })
 
-
 # ADD VIEW
 
 @reels_bp.route("/api/reels/view", methods=["POST"])
@@ -56,7 +56,6 @@ def add_view():
 
     data = request.get_json() or {}
 
-    reel_id = data.get("reel_id")
     service = reel_service()
 
     user_id = service.get_user_id(session["user"])
@@ -66,7 +65,7 @@ def add_view():
         user_id
      )
 
-    reel_service().add_view(reel_id, user_id)
+    
 
     return jsonify({
         "success": True
@@ -268,6 +267,7 @@ def delete_comment(comment_id):
     return jsonify(result)
 
 
+@reels_bp.route("/api/reels/share", methods=["POST"])
 def share_reel():
 
     data = request.get_json() or {}
@@ -283,7 +283,6 @@ def share_reel():
     )
 
     return jsonify(result)
-    
 
 # Replies
 
@@ -299,7 +298,7 @@ def get_replies(comment_id):
     
 # Shares
 
-@reels_bp.route("/api/reels/share", methods=["POST"])
+
 
 @reels_bp.route("/api/reels/copy-link", methods=["POST"])
 def copy_link():
@@ -392,25 +391,5 @@ def get_reel_state(reel_id):
         "reel": reel
     })
     
-@reels_bp.route("/api/reels/state/<int:reel_id>", methods=["GET"])
-def get_reel_state(reel_id):
 
-    service = reel_service()
 
-    user_id = service.get_user_id(session["user"])
-
-    reel = service.get_reel_state(
-        reel_id,
-        user_id
-    )
-
-    if not reel:
-        return jsonify({
-            "success": False,
-            "message": "Reel not found."
-        }), 404
-
-    return jsonify({
-        "success": True,
-        "reel": reel
-    })
