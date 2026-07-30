@@ -3,10 +3,6 @@ let soundEnabled = true;
 
 console.log("Lionex Reels Loaded");
 
-// =============================
-// Autoplay
-// =============================
-
 const observer = new IntersectionObserver((entries) => {
 
     entries.forEach(entry => {
@@ -15,30 +11,30 @@ const observer = new IntersectionObserver((entries) => {
 
         if (!video) return;
 
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
 
-    video.muted = !soundEnabled;
-    video.play().catch(() => {});
+            video.muted = !soundEnabled;
 
-} else {
+            video.play().catch(console.error);
 
-    video.pause();
+        } else {
 
-}
+            video.pause();
+
+            video.currentTime = 0;
+
+        }
 
     });
 
 }, {
-    threshold: 0.75
+    threshold: 0.6
 });
 
 document.querySelectorAll(".reel").forEach(reel => {
     observer.observe(reel);
 });
 
-// =============================
-// Add View
-// =============================
 
 document.querySelectorAll(".reel-video").forEach(video => {
 
@@ -89,9 +85,7 @@ document.querySelectorAll(".reel-video").forEach(video => {
     });
 
 });
-// =============================
-// Double Tap Like
-// =============================
+
 
 document.querySelectorAll(".reel-video").forEach(video => {
 
@@ -226,8 +220,14 @@ document.querySelectorAll(".mute-btn").forEach(button => {
         soundEnabled = !soundEnabled;
 
         document.querySelectorAll(".reel-video").forEach(video => {
-            video.muted = !soundEnabled;
-        });
+
+    video.muted = !soundEnabled;
+
+    if (!video.paused) {
+        video.play().catch(() => {});
+    }
+
+});
 
         document.querySelectorAll(".mute-btn").forEach(btn => {
 
@@ -292,5 +292,62 @@ commentsSheet?.addEventListener("click", (e) => {
         document.body.style.overflow = "";
 
     }
+
+});
+
+/* ==========================================
+   VIDEO LOADER
+========================================== */
+
+document.querySelectorAll(".reel-video").forEach(video => {
+
+    const loader = video.parentElement.querySelector(".video-loader");
+
+    if (!loader) return;
+
+    const hideLoader = () => {
+        loader.style.display = "none";
+    };
+
+    const showLoader = () => {
+        loader.style.display = "flex";
+    };
+
+    video.addEventListener("loadeddata", hideLoader);
+
+    video.addEventListener("playing", hideLoader);
+
+    video.addEventListener("canplay", hideLoader);
+
+    video.addEventListener("waiting", showLoader);
+
+    video.addEventListener("loadstart", showLoader);
+
+});
+
+document.querySelectorAll(".reel-video").forEach(video => {
+
+    [
+        "loadstart",
+        "loadeddata",
+        "canplay",
+        "playing",
+        "waiting",
+        "pause",
+        "ended",
+        "error"
+    ].forEach(event => {
+
+        video.addEventListener(event, () => {
+
+            console.log(
+                event,
+                "time:",
+                video.currentTime
+            );
+
+        });
+
+    });
 
 });
