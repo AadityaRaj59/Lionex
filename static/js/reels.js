@@ -198,7 +198,10 @@ if (count) {
 
 document.querySelectorAll(".mute-btn").forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (e) => {
+
+        e.preventDefault();
+        e.stopPropagation();
 
         soundEnabled = !soundEnabled;
 
@@ -208,18 +211,14 @@ document.querySelectorAll(".mute-btn").forEach(button => {
 
         document.querySelectorAll(".mute-btn").forEach(btn => {
 
-            document.querySelectorAll(".mute-btn").forEach(btn => {
+            btn.innerHTML = soundEnabled
+                ? '<i data-lucide="volume-2"></i>'
+                : '<i data-lucide="volume-x"></i>';
 
-    btn.innerHTML = soundEnabled
-        ? '<i data-lucide="volume-2"></i>'
-        : '<i data-lucide="volume-x"></i>';
+        });
 
-});
-
-lucide.createIcons();
+        lucide.createIcons();
 
     });
 
 });
-
-
