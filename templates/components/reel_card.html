@@ -1,6 +1,13 @@
-<section class="reel" data-reel-id="{{ reel.id }}">
+<section class="reel"
+         data-reel-id="{{ reel.id }}"
+         data-liked="{{ 'true' if reel.liked else 'false' }}"
+         data-saved="{{ 'true' if reel.saved else 'false' }}"
+         data-reposted="{{ 'true' if reel.reposted else 'false' }}">
 
-    <!-- Video -->
+    <!-- =========================
+         Video
+    ========================== -->
+
     <div class="reel-video-container">
 
         <video
@@ -20,63 +27,123 @@
 
         </video>
 
-        <!-- Mute Button -->
-        <button class="mute-btn">
-            <i data-lucide="volume-x"></i>
-        </button>
-
-        <!-- Gradient -->
-        <div class="reel-overlay"></div>
-
         <!-- Loader -->
+
         <div class="video-loader">
             <div class="loader"></div>
         </div>
 
+        <!-- Overlay -->
+
+        <div class="reel-overlay"></div>
+
         <!-- Double Tap Heart -->
+
         <div class="heart-overlay">
             <i data-lucide="heart"></i>
         </div>
 
+        <!-- Mute -->
+
+        <button
+            class="mute-btn"
+            type="button">
+
+            <i data-lucide="volume-x"></i>
+
+        </button>
+
     </div>
 
-    <!-- Right Actions -->
+    <!-- =========================
+         Right Actions
+    ========================== -->
+
     <aside class="reel-actions">
 
-        <button class="action like-btn">
+        <!-- Like -->
+
+        <button
+            type="button"
+            class="action like-btn {% if reel.liked %}liked{% endif %}">
+
             <i data-lucide="heart"></i>
+
             <span>{{ reel.like_count }}</span>
+
         </button>
 
-        <button class="action comment-btn">
+        <!-- Comment -->
+
+        <button
+            type="button"
+            class="action comment-btn">
+
             <i data-lucide="message-circle"></i>
+
             <span>{{ reel.comment_count }}</span>
+
         </button>
 
-        <button class="action repost-btn">
+        <!-- Repost -->
+
+        <button
+            type="button"
+            class="action repost-btn {% if reel.reposted %}active{% endif %}">
+
             <i data-lucide="repeat-2"></i>
+
             <span>{{ reel.repost_count }}</span>
+
         </button>
 
-        <button class="action share-btn">
+        <!-- Share -->
+
+        <button
+            type="button"
+            class="action share-btn">
+
             <i data-lucide="send"></i>
+
             <span>{{ reel.share_count }}</span>
+
         </button>
 
-        <button class="action options-btn">
+        <!-- Save -->
+
+        <button
+            type="button"
+            class="action save-btn {% if reel.saved %}active{% endif %}">
+
+            <i data-lucide="bookmark"></i>
+
+            <span>{{ reel.save_count }}</span>
+
+        </button>
+
+        <!-- Options -->
+
+        <button
+            type="button"
+            class="action options-btn">
+
             <i data-lucide="ellipsis"></i>
+
         </button>
 
     </aside>
 
-    <!-- Bottom Info -->
+    <!-- =========================
+         Bottom Information
+    ========================== -->
+
     <footer class="reel-info">
 
         <div class="creator-row">
 
             <img
-                src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
                 class="creator-avatar"
+                src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
                 alt="{{ reel.username }}">
 
             <a
@@ -88,27 +155,40 @@
             </a>
 
             {% if reel.verified %}
+
             <i
                 class="verified"
                 data-lucide="badge-check">
             </i>
+
             {% endif %}
 
             {% if not reel.following %}
-            <button class="follow-btn">
+
+            <button
+                class="follow-btn"
+                type="button">
+
                 Follow
+
             </button>
+
             {% endif %}
 
         </div>
 
         {% if reel.caption %}
+
         <div class="caption-row">
+
             {{ reel.caption }}
+
         </div>
+
         {% endif %}
 
         {% if reel.audio %}
+
         <div class="music-row">
 
             <i data-lucide="music-2"></i>
@@ -116,6 +196,7 @@
             <span>{{ reel.audio }}</span>
 
         </div>
+
         {% endif %}
 
     </footer>
