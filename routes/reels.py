@@ -3,6 +3,7 @@ from services.reel_service import ReelService
 
 reels_bp = Blueprint("reels", __name__)
 
+
 @reels_bp.route("/reels")
 def reels():
 
@@ -11,7 +12,12 @@ def reels():
 
     reel_service = ReelService("users.db")
 
+    user_id = reel_service.get_user_id(
+        session["user"]
+    )
+
     reels = reel_service.get_reels(
+        user_id=user_id,
         limit=20,
         offset=0
     )
