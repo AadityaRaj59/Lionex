@@ -17,8 +17,7 @@ const observer = new IntersectionObserver((entries) => {
 
         if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
 
-    video.muted = false;
-    
+    video.muted = !soundEnabled;
     video.play().catch(() => {});
 
 } else {
@@ -45,30 +44,51 @@ document.querySelectorAll(".reel-video").forEach(video => {
 
     let viewed = false;
 
-    video.addEventListener("timeupdate", () => {
+    video.addEventListener("timeupdate", async () => {
 
         if (viewed) return;
 
-        if (video.currentTime >= 3) {
+        if (video.currentTime < 3) return;
 
-            viewed = true;
+        viewed = true;
 
-            fetch("/api/reels/view", {
+        try {
+
+            const response = await fetch("/api/reels/view", {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
+
                     reel_id: video.closest(".reel").dataset.reelId
+
                 })
+
             });
+
+            if (!response.ok) {
+
+                viewed = false;
+
+                return;
+
+            }
+
+        } catch (err) {
+
+            viewed = false;
+
+            console.error("Failed to record reel view:", err);
 
         }
 
     });
 
 });
-
 // =============================
 // Double Tap Like
 // =============================
@@ -243,7 +263,9 @@ document.querySelectorAll(".comment-btn").forEach(button => {
 
         commentsSheet.classList.add("open");
 
-        document.body.style.overflow = "hidden";
+        const reelsFeed = document.querySelector(".reels-feed");
+
+        reelsFeed.style.overflow = "hidden";
 
     });
 

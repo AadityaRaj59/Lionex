@@ -967,11 +967,9 @@ body{
 
 @media(max-width:768px){
 
-    .comments-sheet{
+    .comments-panel{
 
         width:100vw;
-
-        right:-100vw;
 
     }
 
@@ -986,7 +984,5 @@ body{
 .comments-sheet.open{
 
     display:flex;
-
-    right:0;
 
 }
