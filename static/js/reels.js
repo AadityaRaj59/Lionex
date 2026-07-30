@@ -222,3 +222,53 @@ document.querySelectorAll(".mute-btn").forEach(button => {
     });
 
 });
+
+/* ==========================================
+   COMMENTS SHEET
+========================================== */
+
+const commentsSheet = document.getElementById("comments-sheet");
+
+const closeComments = document.getElementById("close-comments");
+
+document.querySelectorAll(".comment-btn").forEach(button => {
+
+    button.addEventListener("click", (e) => {
+
+        e.preventDefault();
+
+        e.stopPropagation();
+
+        commentsSheet.classList.remove("hidden");
+
+        commentsSheet.classList.add("open");
+
+        document.body.style.overflow = "hidden";
+
+    });
+
+});
+
+closeComments?.addEventListener("click", () => {
+
+    commentsSheet.classList.remove("open");
+
+    commentsSheet.classList.add("hidden");
+
+    document.body.style.overflow = "";
+
+});
+
+commentsSheet?.addEventListener("click", (e) => {
+
+    if (e.target === commentsSheet) {
+
+        commentsSheet.classList.remove("open");
+
+        commentsSheet.classList.add("hidden");
+
+        document.body.style.overflow = "";
+
+    }
+
+});
