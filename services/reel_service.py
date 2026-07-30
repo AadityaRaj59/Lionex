@@ -8,9 +8,7 @@ class ReelService:
     def __init__(self, database_path):
         self.database_path = database_path
 
-    # =====================================================
     # DATABASE
-    # =====================================================
 
     def get_connection(self):
         conn = sqlite3.connect(self.database_path)
@@ -18,9 +16,7 @@ class ReelService:
         conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
-    # =====================================================
     # HELPERS
-    # =====================================================
 
     def execute(self, query, params=()):
 
@@ -71,79 +67,104 @@ class ReelService:
 
         return row["id"] if row else None
 
-    # =====================================================
     # REELS
-    # =====================================================
+def get_reels(self, user_id=None, limit=20, offset=0):
 
-    def get_reels(self, limit=20, offset=0):
+    reels = self.fetchall(
+        """
 
-        reels = self.fetchall(
-            """
+        SELECT
 
-            SELECT
+            r.*,
 
-                r.*,
+            u.username,
+            u.name,
+            u.profile_pic
 
-                u.username,
-                u.name,
-                u.profile_pic
+        FROM reels r
 
-            FROM reels r
+        JOIN users u
+            ON r.user_id = u.id
 
-            JOIN users u
+        WHERE
 
-                ON r.user_id = u.id
+            r.deleted = 0
 
-            WHERE
+            AND r.visibility = 'public'
 
-                r.deleted = 0
+        ORDER BY
 
-                AND r.visibility = 'public'
+            r.created_at DESC
 
-            ORDER BY
+        LIMIT ?
 
-                r.created_at DESC
+        OFFSET ?
 
-            LIMIT ?
+        """,
 
-            OFFSET ?
+        (limit, offset),
 
-            """,
+    )
 
-            (limit, offset),
+    for reel in reels:
 
+        reel["like_count"] = self.get_like_count(
+            reel["id"]
         )
 
-        for reel in reels:
+        reel["comment_count"] = self.get_comment_count(
+            reel["id"]
+        )
 
-            reel["like_count"] = self.get_like_count(
-                reel["id"]
+        reel["share_count"] = self.get_share_count(
+            reel["id"]
+        )
+
+        reel["repost_count"] = self.get_repost_count(
+            reel["id"]
+        )
+
+        reel["save_count"] = self.get_save_count(
+            reel["id"]
+        )
+
+        reel["view_count"] = self.get_view_count(
+            reel["id"]
+        )
+
+        if user_id is not None:
+
+            reel["liked"] = self.is_liked(
+                reel["id"],
+                user_id
             )
 
-            reel["comment_count"] = self.get_comment_count(
-                reel["id"]
+            reel["saved"] = self.is_saved(
+                reel["id"],
+                user_id
             )
 
-            reel["share_count"] = self.get_share_count(
-                reel["id"]
+            reel["reposted"] = self.is_reposted(
+                reel["id"],
+                user_id
             )
 
-            reel["repost_count"] = self.get_repost_count(
-                reel["id"]
+            reel["not_interested"] = self.is_not_interested(
+                reel["id"],
+                user_id
             )
 
-            reel["save_count"] = self.get_save_count(
-                reel["id"]
-            )
+        else:
 
-            reel["view_count"] = self.get_view_count(
-                reel["id"]
-            )
+            reel["liked"] = False
+            reel["saved"] = False
+            reel["reposted"] = False
+            reel["not_interested"] = False
 
-        return reels
-    # =====================================================
+    return reels
+    
+    
     # SINGLE REEL
-    # =====================================================
 
     def get_reel(self, reel_id):
 
@@ -176,9 +197,7 @@ class ReelService:
 
         return reel
 
-    # =====================================================
     # VIEWS
-    # =====================================================
 
     def add_view(self, reel_id, user_id):
 
@@ -261,9 +280,7 @@ class ReelService:
 
         )
 
-    # =====================================================
     # COUNTS
-    # =====================================================
 
     def get_like_count(self, reel_id):
 
@@ -578,9 +595,7 @@ class ReelService:
             "count": self.get_repost_count(reel_id),
         }
         
-        # =====================================================
     # COMMENTS
-    # =====================================================
 
     def add_comment(self, reel_id, user_id, comment, parent_comment=None):
 
@@ -693,10 +708,7 @@ class ReelService:
             "success": True
         }
 
-
-    # =====================================================
     # DELETE COMMENT
-    # =====================================================
 
     def delete_comment(self, comment_id, user_id):
 
@@ -728,9 +740,7 @@ class ReelService:
         }
 
 
-    # =====================================================
     # REPLIES
-    # =====================================================
 
     def get_replies(self, parent_comment):
 
@@ -748,10 +758,8 @@ class ReelService:
             """,
             (parent_comment,),
         )
-        
-         # =====================================================
+
     # SHARES
-    # =====================================================
 
     def share_reel(self, reel_id, user_id, shared_to="external"):
 
@@ -802,9 +810,7 @@ class ReelService:
         }
 
 
-    # =====================================================
     # COPY LINK
-    # =====================================================
 
     def copy_link(self, reel_id, user_id):
 
@@ -852,9 +858,7 @@ class ReelService:
         }
 
 
-    # =====================================================
     # GET SHARES
-    # =====================================================
 
     def get_shares(self, reel_id):
 
@@ -881,10 +885,8 @@ class ReelService:
             (reel_id,),
 
         )
-        
-         # =====================================================
-    # REPORT REEL
-    # =====================================================
+  
+      # REPORT REEL
 
     def report_reel(self, reel_id, user_id, reason):
 
@@ -923,9 +925,7 @@ class ReelService:
         }
 
 
-    # =====================================================
     # NOT INTERESTED
-    # =====================================================
 
     def mark_not_interested(self, reel_id, user_id):
 
@@ -971,9 +971,7 @@ class ReelService:
         }
 
 
-    # =====================================================
     # UI HELPERS
-    # =====================================================
 
     def is_liked(self, reel_id, user_id):
 
@@ -1008,10 +1006,8 @@ class ReelService:
         return row is not None
 
 
-    # =====================================================
     # COMPLETE REEL DATA
-    # =====================================================
-
+   
     def get_reel_state(self, reel_id, user_id):
 
         reel = self.get_reel(reel_id)
