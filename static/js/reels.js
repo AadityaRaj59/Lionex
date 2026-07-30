@@ -1,4 +1,5 @@
 lucide.createIcons();
+let soundEnabled = true;
 
 console.log("Lionex Reels Loaded");
 
@@ -15,10 +16,16 @@ const observer = new IntersectionObserver((entries) => {
         if (!video) return;
 
         if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
-            video.play().catch(() => {});
-        } else {
-            video.pause();
-        }
+
+    video.muted = false;
+    
+    video.play().catch(() => {});
+
+} else {
+
+    video.pause();
+
+}
 
     });
 
@@ -173,25 +180,11 @@ document.querySelectorAll(".like-btn").forEach(button => {
 
             button.classList.toggle("liked", data.liked);
 
-            const icon = button.querySelector("i");
-            const count = button.querySelector("span");
+const count = button.querySelector("span");
 
-            if (icon) {
-
-                icon.setAttribute(
-                    "data-lucide",
-                    data.liked ? "heart" : "heart-off"
-                );
-
-            }
-
-            if (count) {
-
-                count.textContent = data.likes;
-
-            }
-
-            lucide.createIcons();
+if (count) {
+    count.textContent = data.likes;
+}
 
         } catch (err) {
 
@@ -202,3 +195,31 @@ document.querySelectorAll(".like-btn").forEach(button => {
     });
 
 });
+
+document.querySelectorAll(".mute-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        soundEnabled = !soundEnabled;
+
+        document.querySelectorAll(".reel-video").forEach(video => {
+            video.muted = !soundEnabled;
+        });
+
+        document.querySelectorAll(".mute-btn").forEach(btn => {
+
+            document.querySelectorAll(".mute-btn").forEach(btn => {
+
+    btn.innerHTML = soundEnabled
+        ? '<i data-lucide="volume-2"></i>'
+        : '<i data-lucide="volume-x"></i>';
+
+});
+
+lucide.createIcons();
+
+    });
+
+});
+
+

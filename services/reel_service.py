@@ -54,7 +54,7 @@ class ReelService:
 
             return [dict(row) for row in rows]
             
-     def get_user_id(self, username):
+    def get_user_id(self, username):
 
         row = self.fetchone(
             """
@@ -66,102 +66,103 @@ class ReelService:
         )
 
         return row["id"] if row else None
+    
+    
+        # REELS
+    def get_reels(self, user_id=None, limit=20, offset=0):
 
-    # REELS
-def get_reels(self, user_id=None, limit=20, offset=0):
+        reels = self.fetchall(
+            """
 
-    reels = self.fetchall(
-        """
+            SELECT
 
-        SELECT
+                r.*,
 
-            r.*,
+                u.username,
+                u.name,
+                u.profile_pic
 
-            u.username,
-            u.name,
-            u.profile_pic
+            FROM reels r
 
-        FROM reels r
+            JOIN users u
+                ON r.user_id = u.id
 
-        JOIN users u
-            ON r.user_id = u.id
+            WHERE
 
-        WHERE
+                r.deleted = 0
 
-            r.deleted = 0
+                AND r.visibility = 'public'
 
-            AND r.visibility = 'public'
+            ORDER BY
 
-        ORDER BY
+                r.created_at DESC
 
-            r.created_at DESC
+            LIMIT ?
 
-        LIMIT ?
+            OFFSET ?
 
-        OFFSET ?
+            """,
 
-        """,
+            (limit, offset),
 
-        (limit, offset),
-
-    )
-
-    for reel in reels:
-
-        reel["like_count"] = self.get_like_count(
-            reel["id"]
         )
 
-        reel["comment_count"] = self.get_comment_count(
-            reel["id"]
-        )
+        for reel in reels:
 
-        reel["share_count"] = self.get_share_count(
-            reel["id"]
-        )
-
-        reel["repost_count"] = self.get_repost_count(
-            reel["id"]
-        )
-
-        reel["save_count"] = self.get_save_count(
-            reel["id"]
-        )
-
-        reel["view_count"] = self.get_view_count(
-            reel["id"]
-        )
-
-        if user_id is not None:
-
-            reel["liked"] = self.is_liked(
-                reel["id"],
-                user_id
+            reel["like_count"] = self.get_like_count(
+                reel["id"]
             )
 
-            reel["saved"] = self.is_saved(
-                reel["id"],
-                user_id
+            reel["comment_count"] = self.get_comment_count(
+            reel["id"]
             )
 
-            reel["reposted"] = self.is_reposted(
-                reel["id"],
-                user_id
+            reel["share_count"] = self.get_share_count(
+                reel["id"]
             )
 
-            reel["not_interested"] = self.is_not_interested(
-                reel["id"],
-                user_id
+            reel["repost_count"] = self.get_repost_count(
+                reel["id"]
             )
 
-        else:
+            reel["save_count"] = self.get_save_count(
+                reel["id"]
+            )
 
-            reel["liked"] = False
-            reel["saved"] = False
-            reel["reposted"] = False
-            reel["not_interested"] = False
+            reel["view_count"] = self.get_view_count(
+                reel["id"]
+            )
 
-    return reels
+            if user_id is not None:
+
+                reel["liked"] = self.is_liked(
+                    reel["id"],
+                    user_id
+                )
+
+                reel["saved"] = self.is_saved(
+                    reel["id"],
+                    user_id
+                )
+
+                reel["reposted"] = self.is_reposted(
+                    reel["id"],
+                    user_id
+                )
+
+                reel["not_interested"] = self.is_not_interested(
+                    reel["id"],
+                    user_id
+                )
+
+            else:
+
+                reel["liked"] = False
+                reel["saved"] = False
+                reel["reposted"] = False
+                reel["not_interested"] = False
+
+        return reels
     
     
     # SINGLE REEL

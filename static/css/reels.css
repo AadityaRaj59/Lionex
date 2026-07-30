@@ -207,11 +207,13 @@ body{
 
 }
 
-.action i{
+.action svg{
 
     width:30px;
 
     height:30px;
+
+    stroke:currentColor;
 
 }
 
@@ -504,5 +506,35 @@ body{
 .heart-overlay.show i{
 
     transform:scale(1.1);
+
+}
+
+/* ==========================================
+   LIKE ACTIVE
+   ========================================== */
+
+.like-btn.liked{
+    color:#ff3040;
+}
+
+.like-btn.liked svg{
+    fill:#ff3040;
+    stroke:#ff3040;
+    animation:heartPop .25s ease;
+}
+
+@keyframes heartPop{
+
+    0%{
+        transform:scale(.7);
+    }
+
+    60%{
+        transform:scale(1.25);
+    }
+
+    100%{
+        transform:scale(1);
+    }
 
 }
