@@ -1,40 +1,99 @@
 lucide.createIcons();
-let soundEnabled = true;
+let soundEnabled = false;
 
 console.log("Lionex Reels Loaded");
+
+// ==========================================
+// AUTOPLAY
+// ==========================================
+
+let activeVideo = null;
 
 const observer = new IntersectionObserver((entries) => {
 
     entries.forEach(entry => {
 
+        console.log(
+            "Observer:",
+            entry.target.dataset.reelId,
+            entry.isIntersecting,
+            entry.intersectionRatio
+        );
+
         const video = entry.target.querySelector(".reel-video");
 
         if (!video) return;
 
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+        if (entry.intersectionRatio >= 0.6) {
+            console.log("PLAY", entry.target.dataset.reelId);
+
+            // Pause every other reel
+            document.querySelectorAll(".reel-video").forEach(v => {
+
+                if (v !== video) {
+                    v.pause();
+                    v.currentTime = 0;
+                }
+
+            });
+
+            // Don't replay the already active reel
+            if (activeVideo === video && !video.paused) {
+                return;
+            }
+
+            activeVideo = video;
 
             video.muted = !soundEnabled;
 
-            video.play().catch(console.error);
+            const playPromise = video.play();
+
+            if (playPromise !== undefined) {
+                playPromise.catch(err => {
+                    console.warn("Play prevented:", err);
+                });
+            }
 
         } else {
 
-            video.pause();
+            console.log("PAUSE", entry.target.dataset.reelId);
 
-            video.currentTime = 0;
+            if (activeVideo === video) {
+
+                video.pause();
+                video.currentTime = 0;
+                activeVideo = null;
+
+            }
 
         }
 
     });
 
 }, {
-    threshold: 0.6
+    root: document.querySelector(".reels-feed"),
+    threshold: [0, 0.25, 0.5, 0.75, 1]
 });
 
+// Observe all reels
 document.querySelectorAll(".reel").forEach(reel => {
     observer.observe(reel);
 });
 
+window.addEventListener("load", () => {
+
+    setTimeout(() => {
+
+        const firstReel = document.querySelector(".reel");
+
+        if (!firstReel) return;
+
+        observer.unobserve(firstReel);
+        observer.observe(firstReel);
+
+    }, 100);
+
+});
 
 document.querySelectorAll(".reel-video").forEach(video => {
 
@@ -67,12 +126,9 @@ document.querySelectorAll(".reel-video").forEach(video => {
             });
 
             if (!response.ok) {
-
-                viewed = false;
-
-                return;
-
-            }
+    console.error("View API failed:", response.status);
+    return;
+}
 
         } catch (err) {
 
@@ -219,14 +275,8 @@ document.querySelectorAll(".mute-btn").forEach(button => {
 
         soundEnabled = !soundEnabled;
 
-        document.querySelectorAll(".reel-video").forEach(video => {
-
+document.querySelectorAll(".reel-video").forEach(video => {
     video.muted = !soundEnabled;
-
-    if (!video.paused) {
-        video.play().catch(() => {});
-    }
-
 });
 
         document.querySelectorAll(".mute-btn").forEach(btn => {
@@ -243,9 +293,15 @@ document.querySelectorAll(".mute-btn").forEach(button => {
 
 });
 
-/* ==========================================
-   COMMENTS SHEET
-========================================== */
+document.querySelectorAll(".mute-btn").forEach(btn => {
+    btn.innerHTML = '<i data-lucide="volume-x"></i>';
+});
+
+lucide.createIcons();
+
+
+//  COMMENTS SHEET
+
 
 const commentsSheet = document.getElementById("comments-sheet");
 
