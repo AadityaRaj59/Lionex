@@ -198,8 +198,6 @@
 
         </aside>
 
-    </div>
-
     <!-- =========================
          Reel Information
     ========================== -->
@@ -213,9 +211,10 @@
                 class="creator-profile">
 
                 <img
-                    class="creator-avatar"
-                    src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
-                    alt="{{ reel.username }}">
+    class="creator-avatar"
+    src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
+    alt=""
+    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default-avatar.png') }}';">
 
             </a>
 
@@ -275,8 +274,10 @@
 
         </div>
 
-        {% endif %}
+{% endif %}
 
-    </footer>
+</footer>
+
+</div>
 
 </section>
