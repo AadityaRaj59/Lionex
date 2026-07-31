@@ -30,10 +30,11 @@ def reels():
         offset=0
     )
 
-    return render_template(
+    rreturn render_template(
         "reels.html",
         user=session["user"],
-        reels=reels
+        reels=reels,
+        active_page="reels"
     )
     
 @reels_bp.route("/api/reels/like", methods=["POST"])

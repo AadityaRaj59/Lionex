@@ -44,9 +44,11 @@
 
     </div>
 
-    {% include "components/comments_sheet.html" %}
-    {% include "components/share_sheet.html" %}
-    {% include "components/options_sheet.html" %}
+{% include "components/comments_sheet.html" %}
+{% include "components/share_sheet.html" %}
+{% include "components/options_sheet.html" %}
+
+{% include "components/mobile_nav.html" %}
 
 <script src="{{ url_for('static', filename='js/reels.js') }}"></script>
 
