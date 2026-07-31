@@ -408,3 +408,107 @@ document.querySelectorAll(".reel-video").forEach(video => {
     });
 
 });
+
+const feed = document.querySelector(".reels-feed");
+
+let scrollTimeout;
+
+feed.addEventListener("scroll", () => {
+
+    clearTimeout(scrollTimeout);
+
+    scrollTimeout = setTimeout(() => {
+
+        const reels = [...document.querySelectorAll(".reel")];
+
+        let closest = reels[0];
+
+        let distance = Infinity;
+
+        reels.forEach(reel => {
+
+            const d = Math.abs(reel.getBoundingClientRect().top);
+
+            if (d < distance) {
+
+                distance = d;
+
+                closest = reel;
+
+            }
+
+        });
+
+        closest.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+        });
+
+    }, 120);
+
+});
+
+document.querySelectorAll(".reel-video").forEach(video => {
+
+    video.addEventListener("click", () => {
+
+        if (video.paused) {
+
+            video.play();
+
+        } else {
+
+            video.pause();
+
+        }
+
+    });
+
+});
+
+let lastTap = 0;
+
+document.querySelectorAll(".reel-video").forEach(video => {
+
+    video.addEventListener("click", (e) => {
+
+        const now = Date.now();
+
+        if (now - lastTap < 300) {
+
+            // Double tap
+            likeReel(video.closest(".reel"));
+
+            const heart = video.parentElement.querySelector(".heart-overlay");
+            heart.classList.add("show");
+
+            setTimeout(() => {
+                heart.classList.remove("show");
+            }, 600);
+
+            lastTap = 0;
+            return;
+        }
+
+        lastTap = now;
+
+        setTimeout(() => {
+
+            if (Date.now() - lastTap >= 300) {
+
+                if (video.paused) {
+                    video.play();
+                } else {
+                    video.pause();
+                }
+
+            }
+
+        }, 300);
+
+    });
+
+});

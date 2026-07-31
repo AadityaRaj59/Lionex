@@ -1,141 +1,223 @@
-<section class="reel"
-         data-reel-id="{{ reel.id }}"
-         data-liked="{{ 'true' if reel.liked else 'false' }}"
-         data-saved="{{ 'true' if reel.saved else 'false' }}"
-         data-reposted="{{ 'true' if reel.reposted else 'false' }}">
-
-<div class="reel-video-container">
-
-    <video
-        class="reel-video"
-        autoplay
-        muted
-        playsinline
-        webkit-playsinline
-        preload="auto"
-        loop>
-
-        <source
-            src="{{ reel.video_url }}"
-            type="video/mp4">
-
-        Your browser does not support HTML5 video.
-
-    </video>
-
-    <!-- Loader -->
-
-    <div class="video-loader">
-        <div class="loader"></div>
-    </div>
-
-    <!-- Overlay -->
-
-    <div class="reel-overlay"></div>
-
-    <!-- Double Tap Heart -->
-
-    <div class="heart-overlay">
-        <i data-lucide="heart"></i>
-    </div>
-
-    <!-- Mute -->
-
-    <button class="mute-btn">
-        <i data-lucide="volume-2"></i>
-    </button>
+<section
+    class="reel"
+    data-reel-id="{{ reel.id }}"
+    data-liked="{{ 'true' if reel.liked else 'false' }}"
+    data-saved="{{ 'true' if reel.saved else 'false' }}"
+    data-reposted="{{ 'true' if reel.reposted else 'false' }}">
 
     <!-- =========================
-         Right Actions
+         Video Container
     ========================== -->
 
-    <aside class="reel-actions">
+    <div class="reel-video-container">
 
-        <!-- Like -->
+        <!-- Video -->
+
+        <video
+            class="reel-video"
+            autoplay
+            muted
+            playsinline
+            webkit-playsinline
+            preload="metadata"
+            loop>
+
+            <source
+                src="{{ reel.video_url }}"
+                type="video/mp4">
+
+            Your browser does not support HTML5 video.
+
+        </video>
+
+        <!-- Play / Pause Glass Overlay -->
+
+        <div
+            class="play-overlay"
+            aria-hidden="true">
+
+            <div class="play-glass">
+
+                <i
+                    data-lucide="play"
+                    aria-hidden="true">
+                </i>
+
+            </div>
+
+        </div>
+
+        <!-- Double Tap Heart -->
+
+        <div
+            class="heart-overlay"
+            aria-hidden="true">
+
+            <i
+                data-lucide="heart"
+                aria-hidden="true">
+            </i>
+
+        </div>
+
+        <!-- Video Loader -->
+
+        <div
+            class="video-loader"
+            aria-hidden="true">
+
+            <div class="loader"></div>
+
+        </div>
+
+        <!-- Gradient Overlay -->
+
+        <div
+            class="reel-overlay"
+            aria-hidden="true">
+        </div>
+
+        <!-- Mute -->
 
         <button
             type="button"
-            class="action like-btn {% if reel.liked %}liked{% endif %}">
+            class="mute-btn"
+            aria-label="Toggle sound">
 
-            <i data-lucide="heart"></i>
-
-            <span>{{ reel.like_count }}</span>
-
-        </button>
-
-        <!-- Comment -->
-
-        <button
-            type="button"
-            class="action comment-btn">
-
-            <i data-lucide="message-circle"></i>
-
-            <span>{{ reel.comment_count }}</span>
+            <i
+                data-lucide="volume-2"
+                aria-hidden="true">
+            </i>
 
         </button>
 
-        <!-- Repost -->
+        <!-- =========================
+             Right Actions
+        ========================== -->
 
-        <button
-            type="button"
-            class="action repost-btn {% if reel.reposted %}active{% endif %}">
+        <aside
+            class="reel-actions"
+            aria-label="Reel actions">
 
-            <i data-lucide="repeat-2"></i>
+            <!-- Like -->
 
-            <span>{{ reel.repost_count }}</span>
+            <button
+                type="button"
+                class="action like-btn {% if reel.liked %}liked{% endif %}"
+                aria-label="Like reel"
+                aria-pressed="{{ 'true' if reel.liked else 'false' }}">
 
-        </button>
+                <i
+                    data-lucide="heart"
+                    aria-hidden="true">
+                </i>
 
-        <!-- Share -->
+                <span>{{ reel.like_count }}</span>
 
-        <button
-            type="button"
-            class="action share-btn">
+            </button>
 
-            <i data-lucide="send"></i>
+            <!-- Comment -->
 
-            <span>{{ reel.share_count }}</span>
+            <button
+                type="button"
+                class="action comment-btn"
+                aria-label="View comments">
 
-        </button>
+                <i
+                    data-lucide="message-circle"
+                    aria-hidden="true">
+                </i>
 
-        <!-- Save -->
+                <span>{{ reel.comment_count }}</span>
 
-        <button
-            type="button"
-            class="action save-btn {% if reel.saved %}active{% endif %}">
+            </button>
 
-            <i data-lucide="bookmark"></i>
+            <!-- Repost -->
 
-            <span>{{ reel.save_count }}</span>
+            <button
+                type="button"
+                class="action repost-btn {% if reel.reposted %}active{% endif %}"
+                aria-label="Repost reel"
+                aria-pressed="{{ 'true' if reel.reposted else 'false' }}">
 
-        </button>
+                <i
+                    data-lucide="repeat-2"
+                    aria-hidden="true">
+                </i>
 
-        <!-- Options -->
+                <span>{{ reel.repost_count }}</span>
 
-        <button
-            type="button"
-            class="action options-btn">
+            </button>
 
-            <i data-lucide="ellipsis"></i>
+            <!-- Share -->
 
-        </button>
+            <button
+                type="button"
+                class="action share-btn"
+                aria-label="Share reel">
 
-    </aside>
+                <i
+                    data-lucide="send"
+                    aria-hidden="true">
+                </i>
 
-</div>
+                <span>{{ reel.share_count }}</span>
+
+            </button>
+
+            <!-- Save -->
+
+            <button
+                type="button"
+                class="action save-btn {% if reel.saved %}active{% endif %}"
+                aria-label="Save reel"
+                aria-pressed="{{ 'true' if reel.saved else 'false' }}">
+
+                <i
+                    data-lucide="bookmark"
+                    aria-hidden="true">
+                </i>
+
+                <span>{{ reel.save_count }}</span>
+
+            </button>
+
+            <!-- Options -->
+
+            <button
+                type="button"
+                class="action options-btn"
+                aria-label="More options">
+
+                <i
+                    data-lucide="ellipsis"
+                    aria-hidden="true">
+                </i>
+
+            </button>
+
+        </aside>
+
+    </div>
+
     <!-- =========================
-         Bottom Information
+         Reel Information
     ========================== -->
 
     <footer class="reel-info">
 
         <div class="creator-row">
 
-            <img
-                class="creator-avatar"
-                src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
-                alt="{{ reel.username }}">
+            <a
+                href="/profile/{{ reel.username }}"
+                class="creator-profile">
+
+                <img
+                    class="creator-avatar"
+                    src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
+                    alt="{{ reel.username }}">
+
+            </a>
 
             <a
                 href="/profile/{{ reel.username }}"
@@ -149,7 +231,8 @@
 
             <i
                 class="verified"
-                data-lucide="badge-check">
+                data-lucide="badge-check"
+                aria-label="Verified account">
             </i>
 
             {% endif %}
@@ -157,8 +240,9 @@
             {% if not reel.following %}
 
             <button
+                type="button"
                 class="follow-btn"
-                type="button">
+                aria-label="Follow {{ reel.username }}">
 
                 Follow
 
@@ -172,7 +256,7 @@
 
         <div class="caption-row">
 
-            {{ reel.caption }}
+            <p>{{ reel.caption }}</p>
 
         </div>
 
@@ -182,7 +266,10 @@
 
         <div class="music-row">
 
-            <i data-lucide="music-2"></i>
+            <i
+                data-lucide="music-2"
+                aria-hidden="true">
+            </i>
 
             <span>{{ reel.audio }}</span>
 
