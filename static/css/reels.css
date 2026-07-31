@@ -78,19 +78,15 @@ body{
    ========================================================== */
 
 .reel{
-
     position:relative;
 
-    width:100%;
+    width:100vw;
 
-    height:100vh;
-
-    scroll-snap-align:start;
+    height:100dvh;
 
     overflow:hidden;
 
     background:#000;
-
 }
 
 /* ==========================================================
@@ -98,23 +94,24 @@ body{
    ========================================================== */
 
 .reel-video-container{
-
     position:absolute;
 
-    top:0;
-
-    bottom:0;
-
     left:50%;
+    top:50%;
 
-    transform:translateX(-50%);
+    transform:translate(-50%,-50%);
 
     width:min(420px,100vw);
 
-    height:100%;
+    height:calc(100vh - 180px);
+
+    max-height:900px;
 
     background:#000;
 
+    border-radius:20px;
+
+    overflow:hidden;
 }
 
 .reel-video{
@@ -162,20 +159,20 @@ body{
    ========================================================== */
 
 .reel-actions{
-    position: absolute;
+    position:absolute;
 
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(140px + env(safe-area-inset-bottom));
+    right:14px;
 
-    left: auto;
+    top:50%;
 
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+    transform:translateY(-50%);
 
-    z-index: 30;
+    display:flex;
+    flex-direction:column;
 
-    pointer-events: auto;
+    gap:24px;
+
+    z-index:50;
 }
 
 .action{
@@ -223,25 +220,19 @@ body{
    ========================================================== */
 
 .reel-info{
-    position: absolute;
+    position:absolute;
 
-    left: max(14px, env(safe-area-inset-left));
-    right: max(70px, env(safe-area-inset-right));
+    left:20px;
+    right:90px;
 
-    bottom: calc(90px + env(safe-area-inset-bottom));
+    bottom:20px;
 
-    width: auto;
-    max-width: none;
+    display:flex;
+    flex-direction:column;
 
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    gap:12px;
 
-    transform: none;
-
-    z-index: 30;
-
-    pointer-events: auto;
+    z-index:50;
 }
 
 .creator-row{
