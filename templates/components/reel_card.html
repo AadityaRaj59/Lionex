@@ -4,52 +4,46 @@
          data-saved="{{ 'true' if reel.saved else 'false' }}"
          data-reposted="{{ 'true' if reel.reposted else 'false' }}">
 
-    <!-- =========================
-         Video
-    ========================== -->
+<div class="reel-video-container">
 
-    <div class="reel-video-container">
+    <video
+        class="reel-video"
+        autoplay
+        muted
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        loop>
 
-        <video
-            class="reel-video"
-            autoplay
-            muted
-            playsinline
-            webkit-playsinline
-            preload="auto"
-            loop>
+        <source
+            src="{{ reel.video_url }}"
+            type="video/mp4">
 
-            <source
-                src="{{ reel.video_url }}"
-                type="video/mp4">
+        Your browser does not support HTML5 video.
 
-            Your browser does not support HTML5 video.
+    </video>
 
-        </video>
+    <!-- Loader -->
 
-        <!-- Loader -->
-
-        <div class="video-loader">
-            <div class="loader"></div>
-        </div>
-
-        <!-- Overlay -->
-
-        <div class="reel-overlay"></div>
-
-        <!-- Double Tap Heart -->
-
-        <div class="heart-overlay">
-            <i data-lucide="heart"></i>
-        </div>
-
-        <!-- Mute -->
-
-        <button class="mute-btn">
-    <i data-lucide="volume-2"></i>
-</button>
-
+    <div class="video-loader">
+        <div class="loader"></div>
     </div>
+
+    <!-- Overlay -->
+
+    <div class="reel-overlay"></div>
+
+    <!-- Double Tap Heart -->
+
+    <div class="heart-overlay">
+        <i data-lucide="heart"></i>
+    </div>
+
+    <!-- Mute -->
+
+    <button class="mute-btn">
+        <i data-lucide="volume-2"></i>
+    </button>
 
     <!-- =========================
          Right Actions
@@ -129,6 +123,7 @@
 
     </aside>
 
+</div>
     <!-- =========================
          Bottom Information
     ========================== -->

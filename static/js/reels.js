@@ -333,7 +333,8 @@ closeComments?.addEventListener("click", () => {
 
     commentsSheet.classList.add("hidden");
 
-    document.body.style.overflow = "";
+    const reelsFeed = document.querySelector(".reels-feed");
+    reelsFeed.style.overflow = "auto";
 
 });
 
@@ -345,12 +346,12 @@ commentsSheet?.addEventListener("click", (e) => {
 
         commentsSheet.classList.add("hidden");
 
-        document.body.style.overflow = "";
+        const reelsFeed = document.querySelector(".reels-feed");
+        reelsFeed.style.overflow = "auto";
 
     }
 
 });
-
 /* ==========================================
    VIDEO LOADER
 ========================================== */
