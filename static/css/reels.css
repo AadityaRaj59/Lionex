@@ -278,7 +278,7 @@ body{
 
     border-radius:999px;
 
-    border:1px solid rgba(255,255,255,.25);
+    border:1px solid rgba(255,255,255,.16);
 
     background:rgba(255,255,255,.12);
 
@@ -286,7 +286,8 @@ body{
 
     cursor:pointer;
 
-    backdrop-filter:blur(12px);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
 
     transition:.25s;
 
@@ -517,8 +518,15 @@ body{
 
     inset:0;
 
-    background:rgba(0,0,0,.45);
+    background:rgba(255,255,255,.12);
 
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.18);
+
+    box-shadow:
+    0 8px 24px rgba(0,0,0,.25);
     backdrop-filter:blur(4px);
 
     display:flex;
@@ -955,7 +963,12 @@ body{
 
 }
 
+/* ==========================================================
+   PLAY / PAUSE GLASS
+========================================================== */
+
 .play-overlay{
+
     position:absolute;
     inset:0;
 
@@ -964,15 +977,23 @@ body{
     justify-content:center;
 
     opacity:0;
+    visibility:hidden;
+
     pointer-events:none;
 
-    transition:opacity .25s ease;
+    z-index:150;
 
-    z-index:120;
+    transition:
+        opacity .25s ease,
+        visibility .25s ease;
+
 }
 
 .play-overlay.show{
+
     opacity:1;
+    visibility:visible;
+
 }
 
 .play-glass{
@@ -980,37 +1001,77 @@ body{
     width:92px;
     height:92px;
 
-    border-radius:50%;
-
     display:flex;
     align-items:center;
     justify-content:center;
 
-    background:rgba(255,255,255,.12);
+    border-radius:50%;
 
-    backdrop-filter:blur(22px);
-    -webkit-backdrop-filter:blur(22px);
+    background:rgba(255,255,255,.14);
 
     border:1px solid rgba(255,255,255,.18);
 
-    box-shadow:
-        0 8px 32px rgba(0,0,0,.35),
-        inset 0 1px 0 rgba(255,255,255,.25);
+    backdrop-filter:blur(28px) saturate(180%);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
 
-    transform:scale(.85);
+    box-shadow:
+        0 16px 40px rgba(0,0,0,.38),
+        inset 0 1px 0 rgba(255,255,255,.28);
+
+    transform:scale(.75);
 
     transition:
-        transform .25s ease,
-        opacity .25s ease;
+        transform .28s cubic-bezier(.22,1,.36,1),
+        background .25s ease;
+
 }
 
 .play-overlay.show .play-glass{
+
     transform:scale(1);
+
 }
 
+.play-glass i,
 .play-glass svg{
+
     width:42px;
     height:42px;
-    color:white;
-    fill:white;
+
+    color:#fff;
+    fill:#fff;
+    stroke:#fff;
+
+}
+
+.play-glass:active{
+
+    transform:scale(.92);
+
+}
+
+
+@keyframes glassPop{
+
+    0%{
+        transform:scale(.6);
+        opacity:0;
+    }
+
+    70%{
+        transform:scale(1.08);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+
+}
+
+.play-overlay.show .play-glass{
+
+    animation:glassPop .28s cubic-bezier(.22,1,.36,1);
+
 }
