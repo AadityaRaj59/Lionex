@@ -30,7 +30,7 @@ def reels():
         offset=0
     )
 
-    rreturn render_template(
+    return render_template(
         "reels.html",
         user=session["user"],
         reels=reels,
