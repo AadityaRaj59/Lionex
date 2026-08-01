@@ -12,14 +12,14 @@
         <span>Reels</span>
     </a>
 
-    <button
-        type="button"
-        class="mobile-create-btn"
-        onclick="scrollToComposer()">
+<a
+    href="{{ url_for('image_post') }}"
+    class="mobile-create-btn"
+    aria-label="Create">
 
-        <i data-lucide="plus"></i>
+    <i data-lucide="plus"></i>
 
-    </button>
+</a>
 
     <a href="/my-ai"
        class="mobile-nav-item {% if active_page == 'myai' %}active{% endif %}">
