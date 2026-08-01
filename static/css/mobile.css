@@ -572,17 +572,18 @@
 
     position:fixed;
 
-    left:20px;
-    right:20px;
+    left:16px;
+    right:16px;
+    bottom:max(18px, env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
 
-    bottom:18px;
+    height:72px;
 
-    height:66px;
+    display:grid;
 
-    display:flex;
+    grid-template-columns:1fr 1fr 70px 1fr 1fr;
 
     align-items:center;
-    justify-content:center;
 
     background:rgba(12,12,12,.82);
 
@@ -593,14 +594,9 @@
 
     border-radius:22px;
 
-    box-shadow:
-        0 18px 45px rgba(0,0,0,.45);
+    box-shadow:0 18px 45px rgba(0,0,0,.45);
 
     z-index:9999;
-
-    transition:
-        transform .35s cubic-bezier(.22,.61,.36,1),
-        opacity .35s ease;
 
 }
 
@@ -614,29 +610,6 @@
 
 }
 
-.mobile-nav-group{
-
-    flex:1;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:space-evenly;
-
-}
-
-.mobile-nav-left{
-
-    padding-right:30px;
-
-}
-
-.mobile-nav-right{
-
-    padding-left:30px;
-
-}
 
 .mobile-nav-item{
 
@@ -648,11 +621,11 @@
 
     justify-content:center;
 
-    gap:2px;
-
-    text-decoration:none;
+    gap:4px;
 
     color:#8e8e8e;
+
+    text-decoration:none;
 
     transition:.2s;
 
@@ -693,54 +666,39 @@
 
 .mobile-create-btn{
 
-    position:absolute;
+    width:56px;
+    height:56px;
 
-    left:50%;
+    justify-self:center;
 
-    top:0px;
+    margin-top:-18px;
 
-    transform:translateX(-50%);
-
-    width:54px;
-
-    height:54px;
-
-    border:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
 
     border-radius:50%;
 
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
     background:#fff;
-
     color:#000;
 
-    cursor:pointer;
-
-    box-shadow:
-          0 8px 22px rgba(0,0,0,.35);
-          
     border:3px solid #0b0b0b;
 
-    transition:.25s;
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
 
-    z-index:10;
+    transition:.25s;
 
 }
 
 .mobile-create-btn:hover{
 
-    transform:translateX(-50%) scale(1.05);
+    transform:scale(1.05);
 
 }
 
 .mobile-create-btn:active{
 
-    transform:translateX(-50%) scale(.94);
+    transform:scale(.94);
 
 }
 
@@ -1393,14 +1351,15 @@ img{
 
 /* Remove tap highlight */
 
+/* Remove tap highlight */
+
 button,
 .action-btn,
 .post-menu,
 .carousel-btn,
 .mobile-action-btn,
 .mobile-create-pill,
-.mobile-nav a,
-.mobile-nav button{
+.mobile-nav a{
 
     appearance:none;
     -webkit-appearance:none;
@@ -1413,6 +1372,21 @@ button,
 }
 
 button:focus,
+button:focus-visible,
+button:active,
+
+.action-btn:focus,
+.action-btn:focus-visible,
+.action-btn:active,
+
+.post-menu:focus,
+.post-menu:focus-visible,
+.post-menu:active{
+
+    outline:none;
+    box-shadow:none;
+
+}
 button:focus-visible,
 button:active,
 
