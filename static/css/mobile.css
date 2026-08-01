@@ -346,6 +346,7 @@
 
 }
 
+
 /*==================================================
                 STORIES
 ==================================================*/
@@ -580,7 +581,7 @@
     height:68px;
 
     display:grid;
-    grid-template-columns:1fr 1fr 70px 1fr 1fr;
+    grid-template-columns: 1fr 1fr 56px 1fr 1fr;
 
     align-items:center;
 
@@ -678,27 +679,34 @@
 
 .mobile-create-btn{
 
-    width:50px;
-    height:50px;
-    
+    width:54px;
+    aspect-ratio:1 / 1;
+
     display:flex;
     align-items:center;
     justify-content:center;
 
-    place-self:center;
-
-    background:#ffffff;
-    color:#000;
-    
     border-radius:50%;
-    border:2px solid rgba(255,255,255,.12);
-    
+
+    background:#1a1a1a;
+    border:1px solid rgba(255,255,255,.08);
+
+    color:#fff;
     text-decoration:none;
 
-    box-shadow:0 4px 14px rgba(0,0,0,.28);
+    box-shadow:none;
 
-    transition:.25s;
+    transition:.2s;
 
+    justify-self:center;
+    align-self:center;
+
+}
+
+.mobile-create-btn svg{
+
+    width:24px;
+    height:24px;
 }
 
 .mobile-create-btn:hover{
@@ -713,12 +721,7 @@
 
 }
 
-.mobile-create-btn svg{
 
-    width:24px;
-    height:24px;
-
-}
 
 }
 /*==================================================
@@ -1383,7 +1386,6 @@ button,
 }
 
 button:focus,
-button:focus-visible,
 button:active,
 
 .action-btn:focus,
