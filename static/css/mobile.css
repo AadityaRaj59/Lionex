@@ -577,14 +577,14 @@
 
     bottom:max(18px, env(safe-area-inset-bottom));
 
-    height:72px;
+    height:68px;
 
     display:grid;
     grid-template-columns:1fr 1fr 70px 1fr 1fr;
 
     align-items:center;
 
-    padding:0 10px;
+    padding:0 6px;
 
     background:rgba(12,12,12,.82);
 
@@ -593,7 +593,7 @@
 
     border:1px solid rgba(255,255,255,.08);
 
-    border-radius:22px;
+    border-radius:20px;
 
     box-shadow:0 18px 45px rgba(0,0,0,.45);
 
@@ -635,14 +635,20 @@
 
 .mobile-nav-item svg{
 
-    width:20px;
-    height:20px;
+    width:21px;
+    height:21px;
+
+    stroke:currentColor;
 
 }
 
 .mobile-nav-item span{
 
-    font-size:9px;
+    display:block;
+
+    color:currentColor;
+
+    font-size:10px;
 
     font-weight:500;
 
@@ -672,24 +678,24 @@
 
 .mobile-create-btn{
 
-    width:56px;
-    height:56px;
-
+    width:50px;
+    height:50px;
+    
     display:flex;
     align-items:center;
     justify-content:center;
 
     place-self:center;
 
-    background:#fff;
+    background:#ffffff;
     color:#000;
-
+    
     border-radius:50%;
-    border:3px solid #0b0b0b;
-
+    border:2px solid rgba(255,255,255,.12);
+    
     text-decoration:none;
 
-    box-shadow:0 8px 22px rgba(0,0,0,.35);
+    box-shadow:0 4px 14px rgba(0,0,0,.28);
 
     transition:.25s;
 
