@@ -47,18 +47,19 @@ def close_db(conn):
 # =====================================================
 
 @contextmanager
-def get_db():
-    """
-    Context manager for automatic cleanup.
+def db():
+    conn = sqlite3.connect(
+        DB_PATH,
+        timeout=30,
+        check_same_thread=False
+    )
 
-    Example:
-        with get_db() as conn:
-            conn.execute(...)
-    """
+    conn.row_factory = sqlite3.Row
 
-    conn = db()
+    conn.execute("PRAGMA foreign_keys = ON;")
 
-    try:
-        yield conn
-    finally:
-        conn.close()
+    conn.execute("PRAGMA journal_mode=WAL;")
+
+    conn.execute("PRAGMA synchronous=NORMAL;")
+
+    return conn
