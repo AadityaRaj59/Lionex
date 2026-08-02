@@ -118,18 +118,19 @@ form{
 
 
 .date-field{
-
     position:relative;
-
     width:100%;
-
-    margin-bottom:14px;
-
+    max-width:100%;
+    overflow:hidden;
 }
+
 
 .date-field input{
 
+    display:block;
+
     width:100%;
+    max-width:100%;
 
     height:54px;
 
@@ -141,12 +142,13 @@ form{
 
     background:rgba(255,255,255,.05);
 
-    color:transparent;
+    color:#fff;
 
-    cursor:pointer;
+    box-sizing:border-box;
 
+    appearance:none;
+    -webkit-appearance:none;
 }
-
 .date-field input::-webkit-calendar-picker-indicator{
 
     position:absolute;
@@ -219,7 +221,9 @@ input{
     background:rgba(255,255,255,.05);
 
     color:#fff;
-
+    
+    box-sizing:border-box;
+    
     font-size:14px;
 
     outline:none;
