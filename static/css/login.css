@@ -117,6 +117,91 @@ form{
 }
 
 
+.date-field{
+
+    position:relative;
+
+    width:100%;
+
+    margin-bottom:14px;
+
+}
+
+.date-field input{
+
+    width:100%;
+
+    height:54px;
+
+    padding:0 50px 0 18px;
+
+    border-radius:14px;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    background:rgba(255,255,255,.05);
+
+    color:transparent;
+
+    cursor:pointer;
+
+}
+
+.date-field input::-webkit-calendar-picker-indicator{
+
+    position:absolute;
+
+    right:16px;
+
+    width:22px;
+
+    height:22px;
+
+    cursor:pointer;
+
+    filter:invert(1);
+
+    opacity:.9;
+
+}
+
+.date-placeholder{
+
+    position:absolute;
+
+    left:18px;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:rgba(255,255,255,.45);
+
+    pointer-events:none;
+
+    transition:.2s;
+
+}
+
+.date-field input:focus{
+
+    color:#fff;
+
+}
+
+.date-field input:valid{
+
+    color:#fff;
+
+}
+
+.date-field input:valid + .date-placeholder{
+
+    opacity:0;
+
+}
+
+
 input{
 
     width:100%;
