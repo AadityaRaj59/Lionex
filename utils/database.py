@@ -3,35 +3,36 @@ import sqlite3
 from contextlib import contextmanager
 
 
-# =====================================================
-# DATABASE CONFIG
-# =====================================================
 
 DB_PATH = os.getenv("DB_PATH", "users.db")
 
 
-# =====================================================
-# CONNECTION
-# =====================================================
 
 def db():
     """
     Create a new SQLite connection.
     """
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(
+        DB_PATH,
+        timeout=30,
+        check_same_thread=False
+    )
 
     conn.row_factory = sqlite3.Row
 
     # Enable foreign key constraints
     conn.execute("PRAGMA foreign_keys = ON;")
 
+    # Better concurrency
+    conn.execute("PRAGMA journal_mode=WAL;")
+
+    # Better performance
+    conn.execute("PRAGMA synchronous=NORMAL;")
+
     return conn
 
 
-# =====================================================
-# CLOSE CONNECTION
-# =====================================================
 
 def close_db(conn):
     """
@@ -42,24 +43,21 @@ def close_db(conn):
         conn.close()
 
 
-# =====================================================
-# CONTEXT MANAGER
-# =====================================================
 
 @contextmanager
-def db():
-    conn = sqlite3.connect(
-        DB_PATH,
-        timeout=30,
-        check_same_thread=False
-    )
+def get_db():
+    """
+    Context manager for automatic cleanup.
 
-    conn.row_factory = sqlite3.Row
+    Example:
+        with get_db() as conn:
+            conn.execute(...)
+    """
 
-    conn.execute("PRAGMA foreign_keys = ON;")
+    conn = db()
 
-    conn.execute("PRAGMA journal_mode=WAL;")
+    try:
+        yield conn
 
-    conn.execute("PRAGMA synchronous=NORMAL;")
-
-    return conn
+    finally:
+        conn.close()

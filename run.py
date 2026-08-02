@@ -568,15 +568,21 @@ def get_nature_image():
 
 
 def lionex_ai_worker():
+
     import random
 
     while True:
+
         time.sleep(120)
-        conn = db()
+
+        conn = None
 
         try:
 
+            conn = db()
+
             # ================= NEWS AI =================
+
             for category in ["ai", "crypto", "space"]:
 
                 title = None
@@ -584,13 +590,19 @@ def lionex_ai_worker():
                 image_url = None
 
                 # ===== AI NEWS =====
+
                 if category == "ai":
+
                     try:
-                        url = f"https://gnews.io/api/v4/search?q=AI&lang=en&max=3&token={GNEWS_API_KEY}"
+
+                        url = (
+                            f"https://gnews.io/api/v4/search"
+                            f"?q=AI&lang=en&max=3&token={GNEWS_API_KEY}"
+                        )
 
                         data = requests.get(
                             url,
-                            timeout=1
+                            timeout=5
                         ).json()
 
                         articles = data.get(
@@ -604,26 +616,21 @@ def lionex_ai_worker():
                                 articles
                             )
 
-                            title = art.get(
-                                "title"
-                            )
-
-                            link = art.get(
-                                "url"
-                            )
-
-                            image_url = art.get(
-                                "image"
-                            )
+                            title = art.get("title")
+                            link = art.get("url")
+                            image_url = art.get("image")
 
                     except Exception as e:
+
                         print(
                             "AI fetch error:",
                             e
                         )
 
                 # ===== CRYPTO =====
+
                 elif category == "crypto":
+
                     try:
 
                         data = requests.get(
@@ -642,8 +649,7 @@ def lionex_ai_worker():
 
                             title = (
                                 f"🪙 Trending Crypto: "
-                                f"{coin['name']} "
-                                f"({coin['symbol']})"
+                                f"{coin['name']} ({coin['symbol']})"
                             )
 
                             link = (
@@ -652,13 +658,16 @@ def lionex_ai_worker():
                             )
 
                     except Exception as e:
+
                         print(
                             "Crypto fetch error:",
                             e
                         )
 
                 # ===== SPACE =====
+
                 elif category == "space":
+
                     try:
 
                         data = requests.get(
@@ -677,25 +686,19 @@ def lionex_ai_worker():
                                 results
                             )
 
-                            title = (
-                                f"🚀 {art.get('title')}"
-                            )
-
-                            link = art.get(
-                                "url"
-                            )
-
-                            image_url = art.get(
-                                "image_url"
-                            )
+                            title = f"🚀 {art.get('title')}"
+                            link = art.get("url")
+                            image_url = art.get("image_url")
 
                     except Exception as e:
+
                         print(
                             "Space fetch error:",
                             e
                         )
 
                 if not title:
+
                     continue
 
                 exists = conn.execute(
@@ -709,7 +712,8 @@ def lionex_ai_worker():
 
                 if not exists:
 
-                    conn.execute("""
+                    conn.execute(
+                        """
                         INSERT INTO posts
                         (
                             author,
@@ -719,19 +723,20 @@ def lionex_ai_worker():
                             link,
                             image
                         )
-                        VALUES
-                        (?, ?, ?, ?, ?, ?)
-                    """, (
-                        "LIONEX News Express",
-                        "lionex_news",
-                        title,
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """,
                         (
-                            datetime.now()
-                            + timedelta(minutes=30)
-                        ).isoformat(),
-                        link,
-                        image_url
-                    ))
+                            "LIONEX News Express",
+                            "lionex_news",
+                            title,
+                            (
+                                datetime.now()
+                                + timedelta(minutes=30)
+                            ).isoformat(),
+                            link,
+                            image_url
+                        )
+                    )
 
                     print(
                         f"✅ Posted [{category}]:",
@@ -739,18 +744,21 @@ def lionex_ai_worker():
                     )
 
             # ================= VISUAL AI =================
+
             if random.random() < 0.8:
 
                 try:
 
-                    last_post = conn.execute("""
+                    last_post = conn.execute(
+                        """
                         SELECT created_at
                         FROM posts
                         WHERE type='ai'
                         AND username='lionex_visuals'
                         ORDER BY created_at DESC
                         LIMIT 1
-                    """).fetchone()
+                        """
+                    ).fetchone()
 
                     if last_post:
 
@@ -770,6 +778,7 @@ def lionex_ai_worker():
                             continue
 
                     captions = [
+
                         "🌄 Silence speaks louder than noise.",
                         "🌅 Every sunset resets your mind.",
                         "🌲 Nature is the purest intelligence.",
@@ -779,6 +788,7 @@ def lionex_ai_worker():
                         "🌌 The universe whispers through silence.",
                         "🌊 Calm minds create powerful waves.",
                         "🌄 Stillness is the highest form of clarity."
+
                     ]
 
                     caption = random.choice(
@@ -788,9 +798,11 @@ def lionex_ai_worker():
                     image_url = get_nature_image()
 
                     if not image_url:
+
                         continue
 
-                    conn.execute("""
+                    conn.execute(
+                        """
                         INSERT INTO posts
                         (
                             author,
@@ -802,17 +814,19 @@ def lionex_ai_worker():
                         )
                         VALUES
                         (?, ?, ?, ?, ?, ?)
-                    """, (
-                        "Lionex Visuals",
-                        "lionex_visuals",
-                        caption,
-                        image_url,
-                        "ai",
+                        """,
                         (
-                            datetime.now()
-                            + timedelta(minutes=60)
-                        ).isoformat()
-                    ))
+                            "Lionex Visuals",
+                            "lionex_visuals",
+                            caption,
+                            image_url,
+                            "ai",
+                            (
+                                datetime.now()
+                                + timedelta(minutes=60)
+                            ).isoformat()
+                        )
+                    )
 
                     print(
                         "🎨 Visual post created"
@@ -827,10 +841,17 @@ def lionex_ai_worker():
 
         finally:
 
-            conn.commit()
-            conn.close()
-            
+            if conn is not None:
 
+                try:
+                    conn.commit()
+                except Exception as e:
+                    print("Commit error:", e)
+
+                try:
+                    conn.close()
+                except Exception as e:
+                    print("Close error:", e)
 #=================LOGIN===================
 @app.route("/", methods=["GET", "POST"])
 def login():
@@ -994,6 +1015,8 @@ def signup():
 
         hashed_password = generate_password_hash(password)
 
+        conn = None
+
         try:
 
             conn = db()
@@ -1022,7 +1045,6 @@ def signup():
             ))
 
             conn.commit()
-            conn.close()
 
             if google_signup:
                 session.pop("google_signup", None)
@@ -1033,7 +1055,33 @@ def signup():
 
         except sqlite3.IntegrityError:
 
+            if conn:
+                conn.rollback()
+
             return "Username or email already exists"
+
+        except sqlite3.OperationalError as e:
+
+            if conn:
+                conn.rollback()
+
+            print("DATABASE ERROR:", e)
+
+            return "Database is busy. Please try again."
+
+        except Exception as e:
+
+            if conn:
+                conn.rollback()
+
+            print("SIGNUP ERROR:", e)
+
+            return "Something went wrong."
+
+        finally:
+
+            if conn:
+                conn.close()
 
     return render_template(
         "signup.html",
