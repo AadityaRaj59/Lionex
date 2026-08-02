@@ -26,6 +26,10 @@ href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
 
 <link
 rel="stylesheet"
+href="{{ url_for('static', filename='css/reels_carousel.css') }}">
+
+<link
+rel="stylesheet"
 href="{{ url_for('static', filename='css/dashboard.css') }}">
 
 <link
@@ -97,7 +101,10 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
         {% include "components/create_post.html" %}
         {% include "components/story_row.html" %}
-        {% include "components/feed_tabs.html" %}
+
+{% include "components/reels_carousel.html" %}
+
+{% include "components/feed_tabs.html" %}
 
         <div class="feed">
 

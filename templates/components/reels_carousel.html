@@ -1,0 +1,39 @@
+<section class="reels-carousel">
+
+    <div class="section-header">
+
+        <h2>🔥 Trending Reels</h2>
+
+        <a href="/reels" class="section-link">
+            View All
+        </a>
+
+    </div>
+
+    <div class="reels-scroll">
+
+        {% for i in range(8) %}
+
+        <a href="/reels" class="reel-preview">
+
+            <div class="reel-thumbnail">
+
+                <i data-lucide="play"></i>
+
+            </div>
+
+            <div class="reel-meta">
+
+                <span class="creator">@lionex</span>
+
+                <span class="views">1.2M views</span>
+
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
