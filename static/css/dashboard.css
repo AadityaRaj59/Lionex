@@ -39,7 +39,6 @@ a{
     min-height:100vh;
 }
 
-/* ================= SIDEBAR ================= */
 
 .sidebar{
 
@@ -295,18 +294,42 @@ a{
 }
 
 
-/* ================= CENTER ================= */
-
 .center-column{
-
+    width:calc(100vw - 700px);   
     margin-left:300px;
     margin-right:400px;
 
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
     min-height:100vh;
 
+    padding:32px;
     background:#f8f9fb;
 
-    padding:32px;
+    overflow-x:hidden;
+}
+
+.feed{
+    width:100%;
+    max-width:760px;
+}
+
+.create-post-card,
+.story-row,
+.feed-tabs,
+.topbar{
+    width:100%;
+    max-width:760px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.post-card{
+    width:100%;
 }
 
 .center-column::-webkit-scrollbar{
@@ -399,7 +422,6 @@ a{
     justify-content:center;
 }
 
-/* ================= CREATE POST ================= */
 
 .create-post-card{
     background:white;
@@ -496,35 +518,67 @@ a{
     cursor:pointer;
 }
 
-/* ================= STORIES ================= */
 
 .story-row{
-    padding:18px 0 24px;
-    margin-bottom:10px;
+
     display:flex;
-    gap:18px;
+    align-items:flex-start;
+    gap:22px;
+
     overflow-x:auto;
-    padding:12px 0 28px;
+    overflow-y:hidden;
+
+    margin:20px 0 28px;
+    padding:6px 2px 10px;
+
+    scrollbar-width:none;
+
 }
 
 .story-row::-webkit-scrollbar{
+
     display:none;
+
 }
 
 .story-item{
-    min-width:80px;
+
+    min-width:84px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
     text-align:center;
+
+    text-decoration:none;
+
+    flex-shrink:0;
+
 }
 
 .story-item span{
-    display:block;
-    margin-top:8px;
+
+    margin-top:10px;
+
     font-size:13px;
+    font-weight:500;
+
+    color:#444;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+    text-overflow:ellipsis;
+
+    width:84px;
+
 }
 
 .story-ring{
-    width:72px;
-    height:72px;
+
+    width:76px;
+    height:76px;
 
     border-radius:50%;
 
@@ -532,59 +586,112 @@ a{
     align-items:center;
     justify-content:center;
 
-    margin:auto;
+    flex-shrink:0;
+
+    transition:.25s ease;
+
+}
+
+.story-item:hover .story-ring{
+
+    transform:scale(1.05);
+
 }
 
 .user-story{
+
     background:linear-gradient(
-        45deg,
-        #ff9966,
-        #ff5e62
+        135deg,
+        #ff8a5c,
+        #ff4d6d
     );
+
 }
 
 .ai-story{
+
     background:linear-gradient(
-        45deg,
+        135deg,
         #7b61ff,
         #b84dff
     );
+
 }
 
 .story-avatar{
-    width:64px;
-    height:64px;
+
+    width:68px;
+    height:68px;
 
     border-radius:50%;
 
     background:#111;
-    color:white;
+
+    color:#fff;
 
     display:flex;
     align-items:center;
     justify-content:center;
+
+    overflow:hidden;
+
 }
 
 .story-avatar-img{
+
     width:100%;
     height:100%;
+
     object-fit:cover;
+
     border-radius:50%;
+
 }
 
-/* ================= FEED TABS ================= */
+.story-online{
+
+    position:absolute;
+
+    right:4px;
+    bottom:4px;
+
+    width:12px;
+    height:12px;
+
+    border-radius:50%;
+
+    background:#00d26a;
+
+    border:2px solid #111;
+
+}
 
 .feed-tabs{
 
     display:flex;
+    align-items:center;
 
-    gap:34px;
+    gap:36px;
 
-    margin-bottom:28px;
+    width:100%;
+
+    margin:8px 0 24px;
+
+    padding-bottom:14px;
 
     border-bottom:1px solid #ececec;
+
+    overflow-x:auto;
+
+    scrollbar-width:none;
+
 }
 
+.feed-tabs::-webkit-scrollbar{
+
+    display:none;
+
+}
 
 .tab-btn{
 
@@ -610,7 +717,6 @@ a{
     border-bottom:3px solid #111;
 }
 
-/* ================= POSTS ================= */
 
 .post-card{
 
@@ -1060,7 +1166,6 @@ a{
 
 }
 
-/* ================= RIGHT PANEL ================= */
 
 .side-panel{
 
@@ -1100,7 +1205,6 @@ a{
     margin-bottom:18px;
 }
 
-/* ================= SPOTLIGHT ================= */
 
 .spotlight-card{
 
@@ -1299,7 +1403,6 @@ a{
     transform:translateY(-2px);
 }
 
-/* ================= GRID ================= */
 
 .panel-grid{
 
@@ -1310,7 +1413,6 @@ a{
     gap:16px;
 }
 
-/* ================= STANDARD CARDS ================= */
 
 .side-card{
 
@@ -1323,7 +1425,6 @@ a{
     padding:18px;
 }
 
-/* ================= HEADER ================= */
 
 .card-header{
 
@@ -1354,7 +1455,6 @@ a{
     text-decoration:none;
 }
 
-/* ================= TRENDING ================= */
 
 .trending-card{
 
@@ -1399,7 +1499,6 @@ a{
     color:#888;
 }
 
-/* ================= EVENTS ================= */
 
 .events-card{
 
@@ -1473,7 +1572,6 @@ a{
     color:#888;
 }
 
-/* ================= STATUS ================= */
 
 .status-card{
 
@@ -1563,7 +1661,6 @@ a{
     font-weight:600;
 }
 
-/* POST PAGE COMMENTS */
 
 .comment-item{
 
@@ -1623,7 +1720,6 @@ a{
     line-height:1.6;
 }
 
-/* TOAST */
 
 .toast{
 
@@ -1728,5 +1824,28 @@ a{
 
     margin-left:auto;
 
+}
+
+.desktop-topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;   
+    width:100%;
+}
+
+.topbar-left,
+.topbar-right{
+    display:flex;
+    align-items:center;
+    height:100%;
+}
+
+
+.mobile-top-section{
+    display:none !important;
+}
+
+.desktop-topbar{
+    display:flex !important;
 }
 

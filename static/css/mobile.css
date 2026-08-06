@@ -1436,3 +1436,15 @@ button:active,
     }
 
 }
+
+@media (max-width: 900px){
+
+    .desktop-topbar{
+        display:none !important;
+    }
+
+    .mobile-top-section{
+        display:block !important;
+    }
+
+}
