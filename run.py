@@ -3554,9 +3554,6 @@ def search_gifs():
 
 if __name__ == "__main__":
 
-    # =================================================
-    # DATABASE INITIALIZATION
-    # =================================================
 
     with app.app_context():
 
@@ -3566,9 +3563,6 @@ if __name__ == "__main__":
         # Initialize MyStudio database tables
         create_studio_tables()
 
-    # =================================================
-    # BACKGROUND WORKERS
-    # =================================================
 
     # Lionex AI citizen worker
     threading.Thread(
@@ -3588,9 +3582,6 @@ if __name__ == "__main__":
         daemon=True
     ).start()
 
-    # =================================================
-    # START LIONEX SERVER
-    # =================================================
 
     socketio.run(
         app,
