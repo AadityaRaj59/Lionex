@@ -59,7 +59,6 @@
 
 <div class="app">
 
-    <!-- SIDEBAR -->
 
     <aside class="sidebar">
 
@@ -93,11 +92,9 @@
 
     </aside>
 
-    <!-- MAIN -->
 
     <main class="main">
 
-<!-- TOPBAR -->
 
 <div class="topbar">
 
@@ -136,9 +133,6 @@
 
 </div>
 
-<!-- ========================================= -->
-<!-- WELCOME -->
-<!-- ========================================= -->
 
 <div
     id="welcome"
@@ -167,7 +161,6 @@
 
 </p>
 
-<!-- FEATURE GRID -->
 
 <div class="feature-grid">
 
@@ -277,7 +270,6 @@
 
 </div>
 
-<!-- CHAT -->
 
         <div
             class="messages"
@@ -285,9 +277,6 @@
         >
         </div>
 
-<!-- ========================================= -->
-<!-- INPUT -->
-<!-- ========================================= -->
 
 <div class="input-area">
 
@@ -301,7 +290,6 @@
             hidden
         >
 
-        <!-- Attach -->
 
         <button
             class="attach-btn"
@@ -313,7 +301,6 @@
 
         </button>
 
-        <!-- Prompt -->
 
         <input
             type="text"
@@ -328,7 +315,6 @@
             "
         >
 
-        <!-- Right Side Actions -->
 
         <div class="input-actions">
 
@@ -369,7 +355,6 @@
 
 let currentChat = null;
 
-/* LOAD CHAT LIST */
 async function loadChats() {
     let res = await fetch("/api/chats");
     let data = await res.json();
@@ -413,9 +398,6 @@ async function createNewChat() {
     currentChat =
     data.chat_id;
 
-    /* -----------------------------
-       SHOW LANDING PAGE
-    ------------------------------ */
 
     document
         .getElementById(
@@ -435,9 +417,6 @@ async function createNewChat() {
 
     messages.innerHTML = "";
 
-    /* -----------------------------
-       CLEAR INPUT
-    ------------------------------ */
 
     document
         .getElementById(
@@ -445,9 +424,6 @@ async function createNewChat() {
         )
         .value = "";
 
-    /* -----------------------------
-       REFRESH SIDEBAR
-    ------------------------------ */
 
     await loadChats();
 
@@ -478,9 +454,6 @@ async function loadChat(id) {
 
     messages.innerHTML = "";
 
-    /* ----------------------------------
-       LANDING ↔ CHAT STATE
-    ----------------------------------- */
 
     if (data.history.length === 0) {
 
@@ -500,9 +473,6 @@ async function loadChat(id) {
 
     }
 
-    /* ----------------------------------
-       LOAD HISTORY
-    ----------------------------------- */
 
     data.history.forEach(msg => {
 
@@ -581,9 +551,6 @@ async function send() {
 
     }
 
-    /* ----------------------------------
-       SWITCH TO CHAT MODE
-    ---------------------------------- */
 
     messages.classList.add("active");
 
@@ -601,9 +568,6 @@ async function send() {
 
     }
 
-    /* ----------------------------------
-       USER MESSAGE
-    ---------------------------------- */
 
     const userMsg =
     document.createElement("div");
@@ -618,9 +582,6 @@ async function send() {
 
     input.value = "";
 
-    /* ----------------------------------
-       IMAGE DETECTION
-    ---------------------------------- */
 
     const imageKeywords = [
 
@@ -653,9 +614,6 @@ async function send() {
         .includes(keyword)
     );
 
-    /* ----------------------------------
-       LOADING MESSAGE
-    ---------------------------------- */
 
     const aiMsg =
     document.createElement("div");
@@ -701,9 +659,6 @@ async function send() {
     messages.scrollTop =
     messages.scrollHeight;
 
-    /* ----------------------------------
-       API CALL
-    ---------------------------------- */
 
     try {
 
@@ -777,9 +732,6 @@ async function send() {
 
         }
 
-        /* ------------------------------
-           IMAGE RESPONSE
-        ------------------------------ */
 
         if(
             reply.startsWith(
@@ -857,9 +809,6 @@ async function send() {
 
         }
 
-        /* ------------------------------
-           TEXT RESPONSE
-        ------------------------------ */
 
         else{
 
@@ -932,14 +881,10 @@ async function deleteChat(id, e) {
 }
 
 
-// 🔥 ADD THIS HERE
 function goDashboard() {
     window.location.href = "/dashboard";
 }
 
-/* =====================================
-   FILE ATTACHMENT
-===================================== */
 
 let selectedFile = null;
 
@@ -1023,7 +968,7 @@ window.onload = async () => {
     await loadChats();
 
     if (!currentChat) {
-        await createNewChat();  // 🔥 auto create chat
+        await createNewChat(); 
     }
 };
 
