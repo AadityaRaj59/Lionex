@@ -101,7 +101,10 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
         {% endif %}
 
         {% include "components/create_post.html" %}
-        {% include "components/story_row.html" %}
+
+<div class="story-row">
+    {% include "components/story_row.html" %}
+</div>
 
 {% include "components/reels_carousel.html" %}
 

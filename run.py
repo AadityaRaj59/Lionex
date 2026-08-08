@@ -3751,24 +3751,33 @@ def root():
         total_messages=total_messages
     )
     
-#==================Notifications=======================
+# NOTIFICATIONS
+ 
 @app.route("/notifications")
 def notifications():
+
     if "user" not in session:
         return redirect("/login")
 
     conn = db()
 
     requests = conn.execute("""
-        SELECT * FROM friend_requests
-        WHERE receiver=? AND status='pending'
-    """, (session["user"],)).fetchall()
+        SELECT *
+        FROM friend_requests
+        WHERE receiver=?
+        AND status='pending'
+        ORDER BY rowid DESC
+    """, (
+        session["user"],
+    )).fetchall()
 
     conn.close()
 
-    return render_template("notifications.html", requests=requests)
-    
-    
+    return render_template(
+        "notifications.html",
+        user=session["user"],
+        requests=requests
+    )
 #===================GIF's====================================
 @app.route("/api/gifs/trending")
 def trending_gifs():

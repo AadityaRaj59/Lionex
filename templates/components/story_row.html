@@ -1,29 +1,33 @@
 <!-- ================= YOUR STORY ================= -->
 
-<a
-    href="/add-story"
-    class="story-item your-story-item">
+<div class="story-item-wrapper">
 
-    <div class="story-ring user-story">
+    <a
+        href="/add-story"
+        class="story-story-link">
 
-        <div class="story-avatar">
+        <div class="story-ring user-story">
 
-            <i data-lucide="plus"></i>
+            <div class="story-avatar">
+
+                <i data-lucide="plus"></i>
+
+            </div>
 
         </div>
 
-    </div>
+        <span>Your Story</span>
 
-    <span>Your Story</span>
+    </a>
 
-</a>
+</div>
 
 
 <!-- ================= REAL STORIES ================= -->
 
 {% for story in stories %}
 
-<div class="story-item story-item-wrapper">
+<div class="story-item-wrapper">
 
     <a
         href="/story/{{ story.id }}"
@@ -47,14 +51,16 @@
                         <img
                             src="{{ url_for('static', filename=story.profile_pic) }}"
                             alt="{{ story.name or story.username }}"
-                            class="story-avatar-img">
+                            class="story-avatar-img"
+                        >
 
                     {% else %}
 
                         <img
                             src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
                             alt="{{ story.name or story.username }}"
-                            class="story-avatar-img">
+                            class="story-avatar-img"
+                        >
 
                     {% endif %}
 
@@ -77,7 +83,7 @@
     </a>
 
 
-    <!-- DELETE ONLY YOUR OWN STORY -->
+    <!-- DELETE ONLY OWN STORY -->
 
     {% if story.username == user %}
 
