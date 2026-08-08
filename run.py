@@ -1504,6 +1504,75 @@ def view_story(story_id):
         "story_viewer.html",
         story=story
     )
+    
+
+@app.route("/story/<int:story_id>/delete", methods=["POST"])
+def delete_story(story_id):
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+
+    story = conn.execute("""
+        SELECT
+            id,
+            username,
+            media_path
+        FROM stories
+        WHERE id=?
+    """, (
+        story_id,
+    )).fetchone()
+
+    if not story:
+        conn.close()
+        return redirect(url_for("dashboard"))
+
+
+    if story["username"] != session["user"]:
+        conn.close()
+        return redirect(url_for("dashboard"))
+
+
+    conn.execute("""
+        DELETE FROM stories
+        WHERE id=?
+    """, (
+        story_id,
+    ))
+
+
+    conn.execute("""
+        DELETE FROM story_views
+        WHERE story_id=?
+    """, (
+        story_id,
+    ))
+
+    conn.commit()
+    conn.close()
+
+
+    story_file = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        story["media_path"]
+    )
+
+    if os.path.exists(story_file):
+
+        try:
+            os.remove(story_file)
+
+        except OSError as e:
+
+            print(
+                "Story file delete error:",
+                e
+            )
+
+    return redirect(url_for("dashboard"))
 
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
