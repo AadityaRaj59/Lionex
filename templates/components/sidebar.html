@@ -10,94 +10,80 @@
 </div>
     <nav>
 
-        <ul>
+<ul>
 
-            <li class="active">
+    <!-- HOME -->
+    <li class="{% if request.path == '/dashboard' %}active{% endif %}">
+        <a href="/dashboard">
 
-                <a href="/dashboard">
+            <i data-lucide="home"></i>
 
-                    <i data-lucide="home"></i>
+            <span>Home</span>
 
-                    <span>
-                        Home
-                    </span>
+        </a>
+    </li>
 
-                </a>
 
-            </li>
+    <!-- EXPLORE -->
+    <li class="{% if request.path == '/feed' %}active{% endif %}">
+        <a href="/feed">
 
-            <li>
+            <i data-lucide="compass"></i>
 
-                <a href="/feed">
+            <span>Explore</span>
 
-                    <i data-lucide="compass"></i>
+        </a>
+    </li>
 
-                    <span>
-                        Explore
-                    </span>
 
-                </a>
+    <!-- MY AI -->
+    <li class="{% if request.path == '/my-ai' %}active{% endif %}">
+        <a href="/my-ai">
 
-            </li>
+            <i data-lucide="sparkles"></i>
 
-            <li>
+            <span>MyAI</span>
 
-                <a href="/my-ai">
+        </a>
+    </li>
 
-                    <i data-lucide="sparkles"></i>
 
-                    <span>
-                        MyAI
-                    </span>
+    <!-- MESSAGES -->
+    <li class="{% if request.path == '/chat' %}active{% endif %}">
+        <a href="/chat">
 
-                </a>
+            <i data-lucide="message-circle"></i>
 
-            </li>
+            <span>Messages</span>
 
-            <li>
+        </a>
+    </li>
 
-                <a href="/chat">
 
-                    <i data-lucide="message-circle"></i>
+    <!-- NOTIFICATIONS -->
+    <li class="{% if request.path == '/notifications' %}active{% endif %}">
+        <a href="/notifications">
 
-                    <span>
-                        Messages
-                    </span>
+            <i data-lucide="bell"></i>
 
-                </a>
+            <span>Notifications</span>
 
-            </li>
+        </a>
+    </li>
 
-            <li>
 
-                <a href="/notifications">
+    <!-- PROFILE -->
+    <li class="{% if request.path.startswith('/profile') %}active{% endif %}">
+        <a href="/profile/{{ user }}">
 
-                    <i data-lucide="bell"></i>
+            <i data-lucide="user"></i>
 
-                    <span>
-                        Notifications
-                    </span>
+            <span>Profile</span>
 
-                </a>
+        </a>
+    </li>
 
-            </li>
-
-            <li>
-
-                <a href="/profile/{{ user }}">
-
-                    <i data-lucide="user"></i>
-
-                    <span>
-                        Profile
-                    </span>
-
-                </a>
-
-            </li>
-
-        </ul>
-
+</ul>
     </nav>
 
     <div class="sidebar-footer">
