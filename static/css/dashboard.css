@@ -316,16 +316,52 @@ a{
     max-width:760px;
 }
 
-.create-post-card,
-.story-row,
-.feed-tabs,
-.topbar{
+.create-post-card{
     width:100%;
     max-width:760px;
 
+    background:#fff;
+    border:1px solid #ececec;
+    border-radius:28px;
+
+    padding:24px;
+    margin-bottom:28px;
+}
+
+.create-post-card form{
+    width:100%;
+}
+
+.create-post-footer{
+    width:100%;
     display:flex;
-    justify-content:space-between;
     align-items:center;
+    justify-content:flex-start;
+
+    margin-top:20px;
+    padding-top:18px;
+
+    border-top:1px solid #ececec;
+}
+
+.post-tools{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.publish-btn{
+    margin-left:auto;
+
+    border:none;
+    background:#000;
+    color:#fff;
+
+    padding:12px 24px;
+    border-radius:16px;
+
+    font-weight:700;
+    cursor:pointer;
 }
 
 .post-card{
@@ -475,7 +511,7 @@ a{
     width:100%;
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    justify-content:flex-start;
 
     margin-top:20px;
     padding-top:18px;
@@ -487,15 +523,14 @@ a{
     display:flex;
     align-items:center;
     gap:12px;
-    flex-wrap:wrap;
 }
 
 .publish-btn{
     margin-left:auto;
 
     border:none;
-    background:black;
-    color:white;
+    background:#000;
+    color:#fff;
 
     padding:12px 24px;
 
