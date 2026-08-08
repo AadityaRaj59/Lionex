@@ -665,13 +665,19 @@ a{
 
 }
 
-.ai-story{
+.story-unviewed{
 
     background:linear-gradient(
         135deg,
         #7b61ff,
         #b84dff
     );
+
+}
+
+.story-viewed{
+
+    background:#d9d9d9;
 
 }
 

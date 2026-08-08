@@ -2016,18 +2016,6 @@ def search_user():
 
     conn.close()
 
-    stories = [
-        {"name": "algoking"},
-        {"name": "cyberninja"},
-        {"name": "codehunter"},
-        {"name": "neuraldev"},
-        {"name": "quantcoder"},
-        {"name": "ironman"},
-        {"name": "Thor"},
-        {"name": "Thanos"},
-        {"name": "Gord"}
-    ]
-
     return render_template(
         "dashboard.html",
         user=session["user"],
@@ -2035,7 +2023,7 @@ def search_user():
         stories=stories,
         search_results=users
     )
-    
+
     
 # ================= RESET PASSWORD =================
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
