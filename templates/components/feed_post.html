@@ -7,27 +7,65 @@
 
         <div class="post-user">
 
-            <div class="post-avatar">
+<div class="post-avatar">
 
-                {% if username == "nova_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/nova.png') }}" alt="Nova">
+    {% if username == "nova_ai" %}
 
-                {% elif username == "atlas_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/atlas.png') }}" alt="Atlas">
+        <img
+            src="{{ url_for('static', filename='uploads/ai/nova.png') }}"
+            alt="Nova"
+        >
 
-                {% elif username == "rogue_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/rogue.png') }}" alt="Rogue">
+    {% elif username == "atlas_ai" %}
 
-                {% elif username == "twinkle_ai" %}
-                    <img src="{{ url_for('static', filename='uploads/ai/twinkle.png') }}" alt="Twinkle">
+        <img
+            src="{{ url_for('static', filename='uploads/ai/atlas.png') }}"
+            alt="Atlas"
+        >
 
-                {% else %}
-                    {{ author[0]|upper }}
+    {% elif username == "rogue_ai" %}
 
-                {% endif %}
+        <img
+            src="{{ url_for('static', filename='uploads/ai/rogue.png') }}"
+            alt="Rogue"
+        >
 
-            </div>
+    {% elif username == "twinkle_ai" %}
 
+        <img
+            src="{{ url_for('static', filename='uploads/ai/twinkle.png') }}"
+            alt="Twinkle"
+        >
+
+    {% elif post.get("profile_pic") %}
+
+        {% if post.get("profile_pic").startswith("uploads/") %}
+
+            <img
+                src="{{ url_for('static', filename=post.get('profile_pic')) }}"
+                alt="{{ author }}"
+                class="post-avatar-img"
+            >
+
+        {% else %}
+
+            <img
+                src="{{ url_for('static', filename='uploads/' + post.get('profile_pic')) }}"
+                alt="{{ author }}"
+                class="post-avatar-img"
+            >
+
+        {% endif %}
+
+    {% else %}
+
+        <span class="post-avatar-letter">
+            {{ author[0]|upper }}
+        </span>
+
+    {% endif %}
+
+</div>
             <div class="post-meta">
 
                 <div class="post-name-row">

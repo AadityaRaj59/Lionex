@@ -1113,11 +1113,15 @@ def signup():
 @app.route("/dashboard")
 def dashboard():
 
+    # ================= AUTH =================
+
     if "user" not in session:
         return redirect(url_for("login"))
 
     conn = db()
 
+
+    # ================= REMOVE EXPIRED POSTS =================
 
     conn.execute("""
         DELETE FROM posts
@@ -1130,16 +1134,27 @@ def dashboard():
     conn.commit()
 
 
+    # ================= FETCH POSTS =================
+
     posts = conn.execute("""
-        SELECT *
-        FROM posts
-        ORDER BY id DESC
+        SELECT
+            p.*,
+            u.profile_pic AS profile_pic
+        FROM posts p
+        LEFT JOIN users u
+            ON u.username = p.username
+        ORDER BY p.id DESC
     """).fetchall()
+
 
     feed = []
 
+
+    # ================= BUILD FEED =================
+
     for p in posts:
 
+        # ================= LIKES =================
 
         likes = conn.execute("""
             SELECT COUNT(*) AS c
@@ -1150,24 +1165,31 @@ def dashboard():
         )).fetchone()["c"]
 
 
+        # ================= COMMENTS =================
+
         comments = conn.execute("""
             SELECT
                 username,
                 content
             FROM comments
             WHERE post_id=?
+            ORDER BY rowid ASC
         """, (
             p["id"],
         )).fetchall()
 
+
+        # ================= MULTIPLE IMAGES =================
 
         images = conn.execute("""
             SELECT image_path
             FROM post_images
             WHERE post_id=?
+            ORDER BY id ASC
         """, (
             p["id"],
         )).fetchall()
+
 
         image_list = [
             img["image_path"]
@@ -1175,17 +1197,36 @@ def dashboard():
         ]
 
 
+        # ================= FEED OBJECT =================
+
         feed.append({
+
+            # ================= BASIC =================
 
             "id": p["id"],
 
-            "author": p["author"],
+            "author": p["author"] or "Unknown",
 
-            "username": p["username"],
+            "username": p["username"] or "",
 
-            "handle": "@" + p["username"],
+            "handle": "@" + (p["username"] or ""),
 
-            "content": p["content"],
+
+            # ================= PROFILE PICTURE =================
+
+            "profile_pic": (
+                p["profile_pic"]
+                if "profile_pic" in p.keys()
+                else None
+            ),
+
+
+            # ================= CONTENT =================
+
+            "content": p["content"] or "",
+
+
+            # ================= LINK =================
 
             "link": (
                 p["link"]
@@ -1193,14 +1234,22 @@ def dashboard():
                 else None
             ),
 
+
+            # ================= SINGLE IMAGE =================
+
             "image": (
                 p["image"]
                 if "image" in p.keys()
                 else None
             ),
 
+
+            # ================= MULTIPLE IMAGES =================
+
             "images": image_list,
 
+
+            # ================= MEDIA =================
 
             "media_type": (
                 p["media_type"]
@@ -1250,17 +1299,28 @@ def dashboard():
                 else 0
             ),
 
+
+            # ================= ENGAGEMENT =================
+
             "likes": likes,
 
-            "comments": comments,
+            "comments": comments or [],
+
+
+            # ================= TIME =================
 
             "time": (
                 p["created_at"]
                 if "created_at" in p.keys()
                 else ""
             )
+
         })
 
+
+    # =====================================================
+    # STORIES
+    # =====================================================
 
     stories = conn.execute("""
         SELECT
@@ -1291,10 +1351,12 @@ def dashboard():
         WHERE s.expires_at > ?
 
         ORDER BY s.created_at DESC
+
     """, (
         session["user"],
         datetime.now().isoformat(),
     )).fetchall()
+
 
     stories = [
         dict(story)
@@ -1302,8 +1364,12 @@ def dashboard():
     ]
 
 
+    # ================= CLOSE DATABASE =================
+
     conn.close()
 
+
+    # ================= RENDER DASHBOARD =================
 
     return render_template(
         "dashboard.html",
@@ -1311,12 +1377,10 @@ def dashboard():
         feed=feed,
         stories=stories
     )
-
-
 @app.route("/add-story", methods=["GET", "POST"])
 def add_story():
 
-    if "user" not in session:
+    if "user" not in session:/
         return redirect(url_for("login"))
 
 
