@@ -1,71 +1,78 @@
-<a
-    href="/add-story"
-    class="story-item your-story-item">
+<div class="story-row">
 
-    <div class="story-ring user-story">
+    <!-- Your Story -->
 
-        <div class="story-avatar">
+    <a
+        href="/add-story"
+        class="story-item your-story-item">
 
-            <i data-lucide="plus"></i>
+        <div class="story-ring user-story">
+
+            <div class="story-avatar">
+
+                <i data-lucide="plus"></i>
+
+            </div>
 
         </div>
 
-    </div>
+        <span>Your Story</span>
 
-    <span>Your Story</span>
-
-</a>
+    </a>
 
 
+    <!-- Real Stories -->
 
-{% for story in stories %}
+    {% for story in stories %}
 
-<a
-    href="/story/{{ story.id }}"
-    class="story-item">
+    <a
+        href="/story/{{ story.id }}"
+        class="story-item">
 
-    <div
-        class="story-ring
-        {% if story.viewed %}
-            story-viewed
-        {% else %}
-            story-unviewed
-        {% endif %}">
+        <div
+            class="story-ring
+            {% if story.viewed %}
+                story-viewed
+            {% else %}
+                story-unviewed
+            {% endif %}">
 
-        <div class="story-avatar">
+            <div class="story-avatar">
 
-            {% if story.profile_pic %}
+                {% if story.profile_pic %}
 
-                {% if story.profile_pic.startswith("uploads/") %}
+                    {% if story.profile_pic.startswith("uploads/") %}
 
-                    <img
-                        src="{{ url_for('static', filename=story.profile_pic) }}"
-                        alt="{{ story.name or story.username }}"
-                        class="story-avatar-img">
+                        <img
+                            src="{{ url_for('static', filename=story.profile_pic) }}"
+                            alt="{{ story.name or story.username }}"
+                            class="story-avatar-img">
+
+                    {% else %}
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
+                            alt="{{ story.name or story.username }}"
+                            class="story-avatar-img">
+
+                    {% endif %}
 
                 {% else %}
 
-                    <img
-                        src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
-                        alt="{{ story.name or story.username }}"
-                        class="story-avatar-img">
+                    {{ (story.name or story.username)[0]|upper }}
 
                 {% endif %}
 
-            {% else %}
-
-                {{ (story.name or story.username)[0]|upper }}
-
-            {% endif %}
+            </div>
 
         </div>
 
-    </div>
+        <span>
+            {{ story.name or story.username }}
+        </span>
 
-    <span>
-        {{ story.name or story.username }}
-    </span>
+    </a>
 
-</a>
+    {% endfor %}
 
-{% endfor %}
+</div>
