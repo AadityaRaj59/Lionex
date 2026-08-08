@@ -336,6 +336,31 @@ def init_db():
             image_path TEXT
         )
     """)
+    
+    # ================= STORIES =================
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS stories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            media_type TEXT NOT NULL,
+            media_path TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TEXT NOT NULL
+        )
+    """)
+
+    # ================= STORY VIEWS =================
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS story_views (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            story_id INTEGER NOT NULL,
+            username TEXT NOT NULL,
+            viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(story_id, username)
+        )
+    """)
 
     # ================= LIKES =================
     cur.execute("""
@@ -1093,9 +1118,6 @@ def dashboard():
 
     conn = db()
 
-    # ==========================================
-    # REMOVE EXPIRED POSTS
-    # ==========================================
 
     conn.execute("""
         DELETE FROM posts
@@ -1107,9 +1129,6 @@ def dashboard():
 
     conn.commit()
 
-    # ==========================================
-    # FETCH POSTS
-    # ==========================================
 
     posts = conn.execute("""
         SELECT *
@@ -1121,6 +1140,7 @@ def dashboard():
 
     for p in posts:
 
+
         likes = conn.execute("""
             SELECT COUNT(*) AS c
             FROM likes
@@ -1128,6 +1148,7 @@ def dashboard():
         """, (
             p["id"],
         )).fetchone()["c"]
+
 
         comments = conn.execute("""
             SELECT
@@ -1138,6 +1159,7 @@ def dashboard():
         """, (
             p["id"],
         )).fetchall()
+
 
         images = conn.execute("""
             SELECT image_path
@@ -1152,6 +1174,7 @@ def dashboard():
             for img in images
         ]
 
+
         feed.append({
 
             "id": p["id"],
@@ -1164,13 +1187,20 @@ def dashboard():
 
             "content": p["content"],
 
-            "link": p["link"],
+            "link": (
+                p["link"]
+                if "link" in p.keys()
+                else None
+            ),
 
-            "image": p["image"],
+            "image": (
+                p["image"]
+                if "image" in p.keys()
+                else None
+            ),
 
             "images": image_list,
 
-            # ================= VIDEO SUPPORT =================
 
             "media_type": (
                 p["media_type"]
@@ -1229,17 +1259,51 @@ def dashboard():
                 if "created_at" in p.keys()
                 else ""
             )
-
         })
+
+
+    stories = conn.execute("""
+        SELECT
+            s.id,
+            s.username,
+            s.media_type,
+            s.media_path,
+            s.created_at,
+            s.expires_at,
+
+            u.name,
+            u.profile_pic,
+
+            CASE
+                WHEN sv.id IS NULL THEN 0
+                ELSE 1
+            END AS viewed
+
+        FROM stories s
+
+        LEFT JOIN users u
+            ON u.username = s.username
+
+        LEFT JOIN story_views sv
+            ON sv.story_id = s.id
+            AND sv.username = ?
+
+        WHERE s.expires_at > ?
+
+        ORDER BY s.created_at DESC
+    """, (
+        session["user"],
+        datetime.now().isoformat(),
+    )).fetchall()
+
+    stories = [
+        dict(story)
+        for story in stories
+    ]
+
 
     conn.close()
 
-    stories = [
-        {"name": "devarya"},
-        {"name": "algoking"},
-        {"name": "cyberninja"},
-        {"name": "codehunter"},
-    ]
 
     return render_template(
         "dashboard.html",
@@ -1247,9 +1311,8 @@ def dashboard():
         feed=feed,
         stories=stories
     )
-    
 
-# ================= MY AI =================
+
 @app.route("/my-ai")
 def my_ai():
 
@@ -1299,8 +1362,53 @@ def my_ai():
     )
 
 
+@app.route("/story/<int:story_id>")
+def view_story(story_id):
 
-# ================== CHATGPT (4-o)=============================
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    conn = db()
+
+    story = conn.execute("""
+        SELECT
+            s.*,
+            u.name,
+            u.profile_pic
+        FROM stories s
+        LEFT JOIN users u
+            ON u.username = s.username
+        WHERE s.id=?
+        AND s.expires_at > ?
+    """, (
+        story_id,
+        datetime.now().isoformat(),
+    )).fetchone()
+
+    if not story:
+        conn.close()
+        return redirect(url_for("dashboard"))
+
+    conn.execute("""
+        INSERT OR IGNORE INTO story_views
+        (
+            story_id,
+            username
+        )
+        VALUES (?, ?)
+    """, (
+        story_id,
+        session["user"],
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return render_template(
+        "story_viewer.html",
+        story=story
+    )
+
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
 
