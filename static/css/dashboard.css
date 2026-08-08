@@ -472,9 +472,10 @@ a{
 }
 
 .create-post-footer{
+    width:100%;
     display:flex;
-    justify-content:space-between;
     align-items:center;
+    justify-content:space-between;
 
     margin-top:20px;
     padding-top:18px;
@@ -482,6 +483,27 @@ a{
     border-top:1px solid #ececec;
 }
 
+.post-tools{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.publish-btn{
+    margin-left:auto;
+
+    border:none;
+    background:black;
+    color:white;
+
+    padding:12px 24px;
+
+    border-radius:16px;
+
+    font-weight:700;
+    cursor:pointer;
+}
 .post-tools{
     display:flex;
     gap:12px;
