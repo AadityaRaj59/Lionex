@@ -1,10 +1,6 @@
 from dotenv import load_dotenv
 load_dotenv(override=True)
 
-# =====================================================
-# STANDARD LIBRARIES
-# =====================================================
-
 import os
 import re
 import time
