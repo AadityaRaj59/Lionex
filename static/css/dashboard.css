@@ -89,7 +89,7 @@ a{
 .sidebar nav{
     position:relative;
     z-index:2;
-    margin-top:35px;
+    margin-top:55px;
 }
 
 .sidebar ul{
@@ -114,18 +114,154 @@ a{
 }
 
 .sidebar li a:hover{
+    background:rgba(255,255,255,.07);
 
-    background:
-    rgba(255,255,255,.08);
+    backdrop-filter:
+        blur(18px)
+        saturate(160%);
 
+    -webkit-backdrop-filter:
+        blur(18px)
+        saturate(160%);
+
+    transform:translateY(-1px);
 }
 
-.sidebar li.active a{
-    background:rgba(255,255,255,.12);
 
-    backdrop-filter:blur(12px);
+.sidebar li.active a {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
 
-    border:1px solid rgba(255,255,255,.08);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.14),
+            rgba(255,255,255,0.035)
+        );
+
+    border: 1px solid rgba(255,255,255,0.28);
+
+    backdrop-filter:
+        blur(18px)
+        saturate(165%)
+        brightness(1.08);
+
+    -webkit-backdrop-filter:
+        blur(18px)
+        saturate(165%)
+        brightness(1.08);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.35),
+        inset 0 -1px 1px rgba(255,255,255,0.08),
+        0 8px 30px rgba(0,0,0,0.18);
+
+    transition:
+        background .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+
+.sidebar li.active a::before {
+    content: "";
+
+    position: absolute;
+    inset: 1px;
+
+    border-radius: inherit;
+
+    background:
+        radial-gradient(
+            ellipse 80% 55% at 18% 0%,
+            rgba(255,255,255,0.28),
+            transparent 55%
+        );
+
+    opacity: .75;
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+
+.sidebar li.active a::after {
+    content: "";
+
+    position: absolute;
+
+    width: 140px;
+    height: 140px;
+
+    left: 20%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(255,255,255,0.10) 0%,
+            rgba(255,255,255,0.045) 35%,
+            transparent 70%
+        );
+
+    filter: blur(18px);
+
+    opacity: .8;
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+.sidebar li.active a i,
+.sidebar li.active a span {
+    position: relative;
+    z-index: 2;
+}
+
+
+.sidebar li.active a:hover {
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.18),
+            rgba(255,255,255,0.045)
+        );
+
+    border-color: rgba(255,255,255,0.36);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.4),
+        inset 0 -1px 1px rgba(255,255,255,0.08),
+        0 10px 35px rgba(0,0,0,0.22);
+}
+
+
+.sidebar li.active a:hover{
+
+    transform:translateY(-1px);
+
+    border-color:rgba(255,255,255,.30);
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.32),
+        inset 0 -2px 4px rgba(0,0,0,.22),
+        0 14px 40px rgba(0,0,0,.32);
+}
+
+
+
+.sidebar li.active a i,
+.sidebar li.active a span{
+    position:relative;
+    z-index:3;
 }
 
 .sidebar li i{
