@@ -12,8 +12,6 @@
 
     <title>Notifications — Lionex</title>
 
-    <!-- Lionex CSS -->
-
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/dashboard.css') }}"
@@ -24,8 +22,6 @@
         href="{{ url_for('static', filename='css/mobile.css') }}"
     >
 
-    <!-- Icons -->
-
     <script src="https://unpkg.com/lucide@latest"></script>
 
 </head>
@@ -33,12 +29,12 @@
 
 <body>
 
-    <!-- ================= SIDEBAR ================= -->
+    <!-- ================= DESKTOP SIDEBAR ================= -->
 
     {% include "components/sidebar.html" %}
 
 
-    <!-- ================= NOTIFICATIONS ================= -->
+    <!-- ================= NOTIFICATIONS PAGE ================= -->
 
     <main class="notifications-page">
 
@@ -54,13 +50,13 @@
                 </h1>
 
                 <p>
-                    Stay up to date with what’s happening on Lionex.
+                    Stay up to date with what's happening on Lionex.
                 </p>
 
             </header>
 
 
-            <!-- ================= NOTIFICATIONS ================= -->
+            <!-- ================= REQUESTS ================= -->
 
             {% if requests %}
 
@@ -93,7 +89,7 @@
                         </div>
 
 
-                        <!-- CONTENT -->
+                        <!-- MESSAGE -->
 
                         <div class="notification-body">
 
@@ -145,7 +141,6 @@
 
                         </div>
 
-
                     </article>
 
                     {% endfor %}
@@ -157,11 +152,9 @@
 
             {% else %}
 
-
             <!-- ================= EMPTY STATE ================= -->
 
             <section class="notifications-empty">
-
 
                 <div class="notifications-empty-icon">
 
@@ -190,9 +183,7 @@
 
                 </a>
 
-
             </section>
-
 
             {% endif %}
 
@@ -202,7 +193,10 @@
     </main>
 
 
-    <!-- ================= ICON INITIALIZATION ================= -->
+    <!-- ================= MOBILE NAVIGATION ================= -->
+
+    {% include "components/mobile_nav.html" %}
+
 
     <script>
 
@@ -211,16 +205,13 @@
             function () {
 
                 if (window.lucide) {
-
                     lucide.createIcons();
-
                 }
 
             }
         );
 
     </script>
-
 
 </body>
 

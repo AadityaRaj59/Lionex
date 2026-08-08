@@ -1419,3 +1419,144 @@ button:active,
     }
 
 }
+
+/* =========================================================
+   NOTIFICATIONS — MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .notifications-page {
+
+        margin-left: 0;
+
+        width: 100%;
+
+        min-height: 100vh;
+
+        padding:
+
+            30px
+
+            18px
+
+            110px;
+
+        box-sizing: border-box;
+
+    }
+
+
+    .notifications-content {
+
+        width: 100%;
+
+        max-width: none;
+
+        margin: 0;
+
+    }
+
+
+    .notifications-header {
+
+        margin-bottom: 28px;
+
+    }
+
+
+    .notifications-header h1 {
+
+        font-size: 30px;
+
+        letter-spacing: -.8px;
+
+    }
+
+
+    .notifications-header p {
+
+        font-size: 14px;
+
+        line-height: 1.5;
+
+    }
+
+
+    .notification-section-title {
+
+        font-size: 16px;
+
+    }
+
+
+    .notification-card {
+
+        flex-wrap: wrap;
+
+        padding: 18px;
+
+        border-radius: 18px;
+
+    }
+
+
+    .notification-icon {
+
+        width: 44px;
+
+        height: 44px;
+
+        min-width: 44px;
+
+    }
+
+
+    .notification-body {
+
+        flex: 1;
+
+    }
+
+
+    .notification-actions {
+
+        width: 100%;
+
+        margin-top: 8px;
+
+    }
+
+
+    .notification-btn {
+
+        flex: 1;
+
+    }
+
+
+    .notifications-empty {
+
+        min-height: 420px;
+
+        padding: 40px 20px;
+
+        border-radius: 20px;
+
+    }
+
+
+    .notifications-empty h2 {
+
+        font-size: 23px;
+
+    }
+
+
+    .notifications-empty p {
+
+        font-size: 14px;
+
+    }
+
+}
