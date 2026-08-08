@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime, timedelta
 
 from .ai_profiles import AI_PROFILES
 from .openai_api import ask_citizen
@@ -39,6 +40,10 @@ def create_ai_post(username):
 
     content = generate_post(username)
 
+    expires_at = (
+        datetime.now() + timedelta(days=1)
+    ).isoformat()
+
     conn = db()
 
     conn.execute("""
@@ -47,21 +52,25 @@ def create_ai_post(username):
             author,
             username,
             content,
-            type
+            type,
+            expires_at
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?)
     """, (
         username,
         username,
         content,
-        "ai"
+        "ai",
+        expires_at
     ))
 
     conn.commit()
     conn.close()
 
-    print(f"✅ {username} posted successfully")
-
+    print(
+        f"✅ {username} posted successfully "
+        f"(expires in 24 hours)"
+    )
 
 if __name__ == "__main__":
 
