@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Add Story • Lionex</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #050505;
+            color: #fff;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+        }
+
+        .story-upload {
+            width: min(460px, 92vw);
+
+            padding: 32px;
+
+            border: 1px solid #222;
+            border-radius: 24px;
+
+            background: #0d0d0d;
+        }
+
+        .story-upload h1 {
+            margin: 0 0 8px;
+
+            font-size: 24px;
+        }
+
+        .story-upload p {
+            margin: 0 0 24px;
+
+            color: #888;
+
+            font-size: 14px;
+        }
+
+        .story-file {
+            width: 100%;
+
+            padding: 18px;
+
+            border: 1px dashed #444;
+            border-radius: 16px;
+
+            background: #111;
+            color: #aaa;
+
+            cursor: pointer;
+        }
+
+        .story-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-top: 20px;
+        }
+
+        .cancel-btn,
+        .post-story-btn {
+            border: none;
+            border-radius: 999px;
+
+            padding: 12px 20px;
+
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #1a1a1a;
+            color: #aaa;
+        }
+
+        .post-story-btn {
+            background: #fff;
+            color: #000;
+
+            font-weight: 700;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="story-upload">
+
+    <h1>Add to your story</h1>
+
+    <p>
+        Share a photo or short video. Your story
+        will be visible for 24 hours.
+    </p>
+
+    <form
+        method="POST"
+        action="/add-story"
+        enctype="multipart/form-data">
+
+        <input
+            class="story-file"
+            type="file"
+            name="story"
+            accept="image/*,video/*"
+            required>
+
+        <div class="story-actions">
+
+            <button
+                type="button"
+                class="cancel-btn"
+                onclick="window.location.href='/dashboard'">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="submit"
+                class="post-story-btn">
+
+                Add Story
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+
+</html>

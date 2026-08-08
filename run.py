@@ -1313,6 +1313,103 @@ def dashboard():
     )
 
 
+@app.route("/add-story", methods=["GET", "POST"])
+def add_story():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+
+    if request.method == "GET":
+        return render_template("add_story.html")
+
+
+    file = request.files.get("story")
+
+    if not file or not file.filename:
+        return redirect(url_for("dashboard"))
+
+
+    allowed_extensions = {
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "gif",
+        "mp4",
+        "webm",
+        "mov"
+    }
+
+    extension = file.filename.rsplit(".", 1)[-1].lower()
+
+    if extension not in allowed_extensions:
+        return redirect(url_for("dashboard"))
+
+
+    if extension in {"mp4", "webm", "mov"}:
+        media_type = "video"
+    else:
+        media_type = "image"
+
+
+    username = session["user"]
+
+    stories_folder = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        username,
+        "stories"
+    )
+
+    os.makedirs(
+        stories_folder,
+        exist_ok=True
+    )
+
+    filename = (
+        f"{int(time.time())}_story.{extension}"
+    )
+
+    file_path = os.path.join(
+        stories_folder,
+        filename
+    )
+
+    file.save(file_path)
+
+    media_path = (
+        f"{username}/stories/{filename}"
+    )
+
+
+    expires_at = (
+        datetime.now() + timedelta(days=1)
+    ).isoformat()
+
+
+    conn = db()
+
+    conn.execute("""
+        INSERT INTO stories
+        (
+            username,
+            media_type,
+            media_path,
+            expires_at
+        )
+        VALUES (?, ?, ?, ?)
+    """, (
+        username,
+        media_type,
+        media_path,
+        expires_at
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("dashboard"))
+
 @app.route("/my-ai")
 def my_ai():
 
@@ -1321,7 +1418,6 @@ def my_ai():
 
     conn = db()
 
-    # Only AI posts (type='ai' OR known AI usernames)
     posts = conn.execute("""
         SELECT * FROM posts
         WHERE type='ai'

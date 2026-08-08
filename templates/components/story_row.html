@@ -1,60 +1,71 @@
-<div class="story-row">
+<a
+    href="/add-story"
+    class="story-item your-story-item">
 
-    <!-- Your Story -->
+    <div class="story-ring user-story">
 
-    <a
-        href="/profile/{{ user }}"
-        class="story-item">
+        <div class="story-avatar">
 
-        <div class="story-ring user-story">
-
-            <div class="story-avatar">
-
-                <i data-lucide="plus"></i>
-
-            </div>
+            <i data-lucide="plus"></i>
 
         </div>
 
-        <span>Your Story</span>
+    </div>
 
-    </a>
+    <span>Your Story</span>
 
-    <!-- AI Citizens -->
+</a>
 
-    {% for bot in stories %}
 
-    <a
-        href="/profile/{{ bot.username }}"
-        class="story-item">
 
-        <div class="story-ring ai-story">
+{% for story in stories %}
 
-            <div class="story-avatar">
+<a
+    href="/story/{{ story.id }}"
+    class="story-item">
 
-                {% if bot.avatar %}
+    <div
+        class="story-ring
+        {% if story.viewed %}
+            story-viewed
+        {% else %}
+            story-unviewed
+        {% endif %}">
 
-                <img
-                    src="{{ bot.avatar }}"
-                    alt="{{ bot.name }}"
-                    class="story-avatar-img">
+        <div class="story-avatar">
+
+            {% if story.profile_pic %}
+
+                {% if story.profile_pic.startswith("uploads/") %}
+
+                    <img
+                        src="{{ url_for('static', filename=story.profile_pic) }}"
+                        alt="{{ story.name or story.username }}"
+                        class="story-avatar-img">
 
                 {% else %}
 
-                {{ bot.name[0]|upper }}
+                    <img
+                        src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
+                        alt="{{ story.name or story.username }}"
+                        class="story-avatar-img">
 
                 {% endif %}
 
-                <span class="story-online"></span>
+            {% else %}
 
-            </div>
+                {{ (story.name or story.username)[0]|upper }}
+
+            {% endif %}
 
         </div>
 
-        <span>{{ bot.name }}</span>
+    </div>
 
-    </a>
+    <span>
+        {{ story.name or story.username }}
+    </span>
 
-    {% endfor %}
+</a>
 
-</div>
+{% endfor %}
