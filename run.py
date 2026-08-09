@@ -1380,7 +1380,7 @@ def dashboard():
 @app.route("/add-story", methods=["GET", "POST"])
 def add_story():
 
-    if "user" not in session:/
+    if "user" not in session:
         return redirect(url_for("login"))
 
 
