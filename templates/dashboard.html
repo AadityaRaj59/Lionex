@@ -1,91 +1,41 @@
-<meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="en">
 
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
+<head>
 
-<title>Lionex</title>
+    <meta charset="UTF-8">
 
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/dashboard.css') }}"
->
-
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/mobile.css') }}"
->
-
-<script src="https://unpkg.com/lucide@latest"></script>
-
-{% include "components/sidebar.html" %}
-
-<div class="center-column">
-
-    <header class="mobile-header">
-
-        <a href="/dashboard" class="mobile-logo">
-            LIONEX
-        </a>
-
-        <div class="mobile-header-actions">
-
-            <button
-                type="button"
-                class="mobile-header-btn"
-                onclick="openMobileSearch()"
-                aria-label="Search"
-            >
-                <i data-lucide="search"></i>
-            </button>
-
-            <a
-                href="/notifications"
-                class="mobile-header-btn"
-                aria-label="Notifications"
-            >
-                <i data-lucide="bell"></i>
-            </a>
-
-        </div>
-
-    </header>
-
-    <div
-        id="mobile-search"
-        class="mobile-search-overlay"
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
     >
 
-        <form
-            action="/dashboard"
-            method="GET"
-            class="mobile-search-form"
-        >
+    <title>Lionex</title>
 
-            <i data-lucide="search"></i>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
 
-            <input
-                type="text"
-                name="q"
-                placeholder="Search Lionex..."
-                autocomplete="off"
-            >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/mobile.css') }}"
+    >
 
-            <button
-                type="button"
-                onclick="closeMobileSearch()"
-            >
-                Cancel
-            </button>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/call.css') }}"
+    >
 
-        </form>
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    </div>
+</head>
 
-    <div class="desktop-dashboard-topbar">
-        {% include "components/topbar.html" %}
-    </div>
+<body>
+
+    {% include "components/sidebar.html" %}
+
+    {% include "components/topbar.html" %}
 
     {% if search_results is defined %}
 
@@ -136,82 +86,71 @@
 
     {% endif %}
 
-    <div class="dashboard-create-post">
+    <main class="center-column">
 
-        {% include "components/create_post.html" %}
+        <div class="dashboard-create-post">
 
-    </div>
-
-    <div class="dashboard-stories">
-
-        {% include "components/story_row.html" %}
-
-    </div>
-
-    <div class="dashboard-reels">
-
-        {% include "components/reels_carousel.html" %}
-
-    </div>
-
-    <div class="dashboard-feed-tabs">
-
-        {% include "components/feed_tabs.html" %}
-
-    </div>
-
-    <div class="dashboard-feed">
-
-        <div class="feed">
-
-            {% for post in feed %}
-
-                {% include "components/feed_post.html" %}
-
-            {% endfor %}
+            {% include "components/create_post.html" %}
 
         </div>
 
-    </div>
+        <div class="dashboard-stories">
 
-</div>
+            {% include "components/story_row.html" %}
 
-{% include "components/right_panel.html" %}
+        </div>
 
-{% include "components/mobile_nav.html" %}
+        <div class="dashboard-reels">
 
-{% include "components/call_modal.html" %}
+            {% include "components/reels_carousel.html" %}
 
-<script>
+        </div>
 
-function openMobileSearch() {
-    const search = document.getElementById("mobile-search");
+        <div class="dashboard-feed-tabs">
 
-    if (!search) return;
+            {% include "components/feed_tabs.html" %}
 
-    search.classList.add("active");
+        </div>
 
-    const input = search.querySelector("input");
+        <div class="dashboard-feed">
 
-    if (input) {
-        setTimeout(() => input.focus(), 100);
-    }
-}
+            <div class="feed">
 
-function closeMobileSearch() {
-    const search = document.getElementById("mobile-search");
+                {% for post in feed %}
 
-    if (!search) return;
+                    {% include "components/feed_post.html" %}
 
-    search.classList.remove("active");
-}
+                {% endfor %}
 
-document.addEventListener("DOMContentLoaded", function () {
+            </div>
 
-    if (window.lucide) {
-        lucide.createIcons();
-    }
+        </div>
 
-});
+    </main>
 
-</script>
+    {% include "components/right_panel.html" %}
+
+    {% include "components/mobile_nav.html" %}
+
+    {% include "components/call_modal.html" %}
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                if (window.lucide) {
+
+                    lucide.createIcons();
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
