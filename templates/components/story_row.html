@@ -1,6 +1,4 @@
-<!-- ================= YOUR STORY ================= -->
-
-<div class="story-item-wrapper">
+<div class="story-row">
 
     <a
         href="/add-story"
@@ -20,92 +18,86 @@
 
     </a>
 
-</div>
 
+    {% for story in stories %}
 
-<!-- ================= REAL STORIES ================= -->
+    <div class="story-item-wrapper">
 
-{% for story in stories %}
+        <a
+            href="/story/{{ story.id }}"
+            class="story-story-link">
 
-<div class="story-item-wrapper">
+            <div class="
+                story-ring
+                {% if story.viewed %}
+                    story-viewed
+                {% else %}
+                    story-unviewed
+                {% endif %}
+            ">
 
-    <a
-        href="/story/{{ story.id }}"
-        class="story-story-link">
+                <div class="story-avatar">
 
-        <div class="
-            story-ring
-            {% if story.viewed %}
-                story-viewed
-            {% else %}
-                story-unviewed
-            {% endif %}
-        ">
+                    {% if story.profile_pic %}
 
-            <div class="story-avatar">
+                        {% if story.profile_pic.startswith("uploads/") %}
 
-                {% if story.profile_pic %}
+                            <img
+                                src="{{ url_for('static', filename=story.profile_pic) }}"
+                                alt="{{ story.name or story.username }}"
+                                class="story-avatar-img">
 
-                    {% if story.profile_pic.startswith("uploads/") %}
+                        {% else %}
 
-                        <img
-                            src="{{ url_for('static', filename=story.profile_pic) }}"
-                            alt="{{ story.name or story.username }}"
-                            class="story-avatar-img"
-                        >
+                            <img
+                                src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
+                                alt="{{ story.name or story.username }}"
+                                class="story-avatar-img">
+
+                        {% endif %}
 
                     {% else %}
 
-                        <img
-                            src="{{ url_for('static', filename='uploads/' + story.profile_pic) }}"
-                            alt="{{ story.name or story.username }}"
-                            class="story-avatar-img"
-                        >
+                        <span class="story-avatar-letter">
+                            {{ (story.name or story.username)[0]|upper }}
+                        </span>
 
                     {% endif %}
 
-                {% else %}
-
-                    <span class="story-avatar-letter">
-                        {{ (story.name or story.username)[0]|upper }}
-                    </span>
-
-                {% endif %}
+                </div>
 
             </div>
 
-        </div>
+            <span>
+                {{ story.name or story.username }}
+            </span>
 
-        <span>
-            {{ story.name or story.username }}
-        </span>
-
-    </a>
+        </a>
 
 
-    <!-- DELETE ONLY OWN STORY -->
+        {% if story.username == user %}
 
-    {% if story.username == user %}
+        <form
+            method="POST"
+            action="/story/{{ story.id }}/delete"
+            class="story-delete-form"
+            onsubmit="return confirm('Delete this story?');">
 
-    <form
-        method="POST"
-        action="/story/{{ story.id }}/delete"
-        class="story-delete-form"
-        onsubmit="return confirm('Delete this story?');">
+            <button
+                type="submit"
+                class="story-delete-btn"
+                title="Delete story">
 
-        <button
-            type="submit"
-            class="story-delete-btn"
-            title="Delete story">
+                <i data-lucide="trash-2"></i>
 
-            <i data-lucide="trash-2"></i>
+            </button>
 
-        </button>
+        </form>
 
-    </form>
+        {% endif %}
 
-    {% endif %}
+    </div>
+
+    {% endfor %}
 
 </div>
-
-{% endfor %}

@@ -1,33 +1,52 @@
 <nav class="mobile-nav">
 
-<a href="/dashboard"
-   class="mobile-nav-item {% if active_page == 'home' %}active{% endif %}">
-    <i data-lucide="house"></i>
-    <span>Home</span>
-</a>
+    <a
+        href="/dashboard"
+        class="mobile-nav-item {% if active_page == 'home' %}active{% endif %}">
+        <i data-lucide="house"></i>
+        <span>Home</span>
+    </a>
 
-<a href="/reels"
-   class="mobile-nav-item {% if active_page == 'reels' %}active{% endif %}">
-    <i data-lucide="clapperboard"></i>
-    <span>Reels</span>
-</a>
 
-<a href="/my-ai"
-   class="mobile-nav-item {% if active_page == 'myai' %}active{% endif %}">
-    <i data-lucide="sparkles"></i>
-    <span>MyAI</span>
-</a>
+    <a
+        href="/reels"
+        class="mobile-nav-item {% if active_page == 'reels' %}active{% endif %}">
+        <i data-lucide="clapperboard"></i>
+        <span>Reels</span>
+    </a>
 
-<a href="/profile/{{ user }}"
-   class="mobile-nav-item {% if active_page == 'profile' %}active{% endif %}">
-    <i data-lucide="user"></i>
-    <span>Profile</span>
-</a>
+
+    <a
+        href="/my-ai"
+        class="mobile-nav-item {% if active_page == 'myai' %}active{% endif %}">
+        <i data-lucide="sparkles"></i>
+        <span>MyAI</span>
+    </a>
+
+
+    <a
+        href="/messages"
+        class="mobile-nav-item {% if active_page == 'messages' %}active{% endif %}">
+        <i data-lucide="message-circle"></i>
+        <span>Messages</span>
+    </a>
+
+
+    <a
+        href="/profile/{{ user }}"
+        class="mobile-nav-item {% if active_page == 'profile' %}active{% endif %}">
+        <i data-lucide="user"></i>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
 
 <script>
 function scrollToComposer() {
 
-    const composer = document.querySelector(".create-post-card");
+    const composer =
+        document.querySelector(".create-post-card");
 
     if (!composer) return;
 
@@ -36,7 +55,8 @@ function scrollToComposer() {
         block: "center"
     });
 
-    const textarea = composer.querySelector("textarea");
+    const textarea =
+        composer.querySelector("textarea");
 
     if (textarea) {
 

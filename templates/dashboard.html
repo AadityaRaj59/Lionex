@@ -1,147 +1,166 @@
-<!DOCTYPE html>
-<html lang="en">
+<meta charset="UTF-8">
 
-<head>
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
 
-    <meta charset="UTF-8">
+<title>Lionex</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/dashboard.css') }}"
+>
 
-    <title>Lionex</title>
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/mobile.css') }}"
+>
 
+<script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- ================= DESKTOP CSS ================= -->
+{% include "components/sidebar.html" %}
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/dashboard.css') }}"
-    >
+<div class="center-column">
 
+    <header class="mobile-header">
 
-    <!-- ================= MOBILE CSS ================= -->
+        <a href="/dashboard" class="mobile-logo">
+            LIONEX
+        </a>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/mobile.css') }}"
-    >
+        <div class="mobile-header-actions">
 
+            <button
+                type="button"
+                class="mobile-header-btn"
+                onclick="openMobileSearch()"
+                aria-label="Search"
+            >
+                <i data-lucide="search"></i>
+            </button>
 
-    <!-- ================= LUCIDE ================= -->
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-</head>
-
-
-<body>
-
-
-    <!-- =================================================
-         DESKTOP SIDEBAR
-         ================================================= -->
-
-    {% include "components/sidebar.html" %}
-
-
-
-    <!-- =================================================
-         MAIN CENTER COLUMN
-         ================================================= -->
-
-    <div class="center-column">
-
-
-        <!-- ================= TOPBAR ================= -->
-
-        {% include "components/topbar.html" %}
-
-
-
-        <!-- =================================================
-             SEARCH RESULTS
-             ================================================= -->
-
-        {% if search_results is defined %}
-
-        <div class="search-results">
-
-            {% if search_results %}
-
-                {% for u in search_results %}
-
-                <a
-                    href="/profile/{{ u.username }}"
-                    class="search-user-link"
-                >
-
-                    <div class="user-card">
-
-                        <div class="user-avatar">
-                            {{ u.username[0]|upper }}
-                        </div>
-
-                        <div class="user-info">
-
-                            <strong>
-                                {{ u.name }}
-                            </strong>
-
-                            <span>
-                                @{{ u.username }}
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-                {% endfor %}
-
-            {% else %}
-
-                <div class="user-card">
-                    User not found
-                </div>
-
-            {% endif %}
+            <a
+                href="/notifications"
+                class="mobile-header-btn"
+                aria-label="Notifications"
+            >
+                <i data-lucide="bell"></i>
+            </a>
 
         </div>
 
+    </header>
+
+    <div
+        id="mobile-search"
+        class="mobile-search-overlay"
+    >
+
+        <form
+            action="/dashboard"
+            method="GET"
+            class="mobile-search-form"
+        >
+
+            <i data-lucide="search"></i>
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search Lionex..."
+                autocomplete="off"
+            >
+
+            <button
+                type="button"
+                onclick="closeMobileSearch()"
+            >
+                Cancel
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="desktop-dashboard-topbar">
+        {% include "components/topbar.html" %}
+    </div>
+
+    {% if search_results is defined %}
+
+    <div class="search-results">
+
+        {% if search_results %}
+
+            {% for u in search_results %}
+
+            <a
+                href="/profile/{{ u.username }}"
+                class="search-user-link"
+            >
+
+                <div class="user-card">
+
+                    <div class="user-avatar">
+                        {{ u.username[0]|upper }}
+                    </div>
+
+                    <div class="user-info">
+
+                        <strong>
+                            {{ u.name }}
+                        </strong>
+
+                        <span>
+                            @{{ u.username }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="user-card">
+                User not found
+            </div>
+
         {% endif %}
 
+    </div>
 
+    {% endif %}
 
-        <!-- =================================================
-             CREATE POST
-             ================================================= -->
+    <div class="dashboard-create-post">
 
         {% include "components/create_post.html" %}
 
+    </div>
 
+    <div class="dashboard-stories">
 
-        <!-- =================================================
-             TRENDING REELS
-             ================================================= -->
+        {% include "components/story_row.html" %}
+
+    </div>
+
+    <div class="dashboard-reels">
 
         {% include "components/reels_carousel.html" %}
 
+    </div>
 
-
-        <!-- =================================================
-             FEED TABS
-             ================================================= -->
+    <div class="dashboard-feed-tabs">
 
         {% include "components/feed_tabs.html" %}
 
+    </div>
 
-
-        <!-- =================================================
-             FEED
-             ================================================= -->
+    <div class="dashboard-feed">
 
         <div class="feed">
 
@@ -153,57 +172,46 @@
 
         </div>
 
-
     </div>
 
+</div>
 
+{% include "components/right_panel.html" %}
 
-    <!-- =================================================
-         DESKTOP RIGHT PANEL
-         ================================================= -->
+{% include "components/mobile_nav.html" %}
 
-    {% include "components/right_panel.html" %}
+{% include "components/call_modal.html" %}
 
+<script>
 
+function openMobileSearch() {
+    const search = document.getElementById("mobile-search");
 
-    <!-- =================================================
-         MOBILE NAVIGATION
-         ================================================= -->
+    if (!search) return;
 
-    {% include "components/mobile_nav.html" %}
+    search.classList.add("active");
 
+    const input = search.querySelector("input");
 
+    if (input) {
+        setTimeout(() => input.focus(), 100);
+    }
+}
 
-    <!-- =================================================
-         CALL MODAL
-         ================================================= -->
+function closeMobileSearch() {
+    const search = document.getElementById("mobile-search");
 
-    {% include "components/call_modal.html" %}
+    if (!search) return;
 
+    search.classList.remove("active");
+}
 
+document.addEventListener("DOMContentLoaded", function () {
 
-    <!-- =================================================
-         LUCIDE INITIALIZATION
-         ================================================= -->
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
-    <script>
+});
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            function () {
-
-                if (window.lucide) {
-
-                    lucide.createIcons();
-
-                }
-
-            }
-        );
-
-    </script>
-
-
-</body>
-
-</html>
+</script>
