@@ -3,58 +3,66 @@
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta
-name="viewport"
-content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<title>LIONEX</title>
-
-<link
-rel="icon"
-type="image/png"
-href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
-
-<meta
-name="theme-color"
-content="#000000">
-
-<link
-rel="apple-touch-icon"
-href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
-
-<link
-rel="stylesheet"
-href="{{ url_for('static', filename='css/reels_carousel.css') }}">
-
-<link
-rel="stylesheet"
-href="{{ url_for('static', filename='css/dashboard.css') }}">
-
-<link
-rel="stylesheet"
-href="{{ url_for('static', filename='css/call.css') }}">
-
-<link
-rel="stylesheet"
-media="screen and (max-width: 768px)"
-href="{{ url_for('static', filename='css/mobile.css') }}">
+    <title>Lionex</title>
 
 
-<script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ================= DESKTOP CSS ================= -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+
+
+    <!-- ================= MOBILE CSS ================= -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/mobile.css') }}"
+    >
+
+
+    <!-- ================= LUCIDE ================= -->
+
+    <script src="https://unpkg.com/lucide@latest"></script>
 
 </head>
 
+
 <body>
 
-<div class="main">
+
+    <!-- =================================================
+         DESKTOP SIDEBAR
+         ================================================= -->
 
     {% include "components/sidebar.html" %}
 
+
+
+    <!-- =================================================
+         MAIN CENTER COLUMN
+         ================================================= -->
+
     <div class="center-column">
 
+
+        <!-- ================= TOPBAR ================= -->
+
         {% include "components/topbar.html" %}
+
+
+
+        <!-- =================================================
+             SEARCH RESULTS
+             ================================================= -->
 
         {% if search_results is defined %}
 
@@ -65,8 +73,9 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
                 {% for u in search_results %}
 
                 <a
-                href="/profile/{{ u.username }}"
-                class="search-user-link">
+                    href="/profile/{{ u.username }}"
+                    class="search-user-link"
+                >
 
                     <div class="user-card">
 
@@ -76,9 +85,13 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
                         <div class="user-info">
 
-                            <strong>{{ u.name }}</strong>
+                            <strong>
+                                {{ u.name }}
+                            </strong>
 
-                            <span>@{{ u.username }}</span>
+                            <span>
+                                @{{ u.username }}
+                            </span>
 
                         </div>
 
@@ -100,50 +113,97 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
         {% endif %}
 
+
+
+        <!-- =================================================
+             CREATE POST
+             ================================================= -->
+
         {% include "components/create_post.html" %}
 
-<div class="story-row">
-    {% include "components/story_row.html" %}
-</div>
 
-{% include "components/reels_carousel.html" %}
 
-{% include "components/feed_tabs.html" %}
+        <!-- =================================================
+             TRENDING REELS
+             ================================================= -->
+
+        {% include "components/reels_carousel.html" %}
+
+
+
+        <!-- =================================================
+             FEED TABS
+             ================================================= -->
+
+        {% include "components/feed_tabs.html" %}
+
+
+
+        <!-- =================================================
+             FEED
+             ================================================= -->
 
         <div class="feed">
 
             {% for post in feed %}
+
                 {% include "components/feed_post.html" %}
+
             {% endfor %}
 
         </div>
 
+
     </div>
+
+
+
+    <!-- =================================================
+         DESKTOP RIGHT PANEL
+         ================================================= -->
 
     {% include "components/right_panel.html" %}
 
-</div>
-
-<div id="toast" class="toast"></div>
-
-{% include "components/mobile_nav.html" %}
 
 
-<script>
-window.currentUser="{{ session['user'] }}";
-</script>
+    <!-- =================================================
+         MOBILE NAVIGATION
+         ================================================= -->
 
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% include "components/mobile_nav.html" %}
 
-{% include "components/call_modal.html" %}
 
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 
-<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+    <!-- =================================================
+         CALL MODAL
+         ================================================= -->
 
-<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
+    {% include "components/call_modal.html" %}
 
-<script src="{{ url_for('static', filename='js/call.js') }}"></script>
+
+
+    <!-- =================================================
+         LUCIDE INITIALIZATION
+         ================================================= -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                if (window.lucide) {
+
+                    lucide.createIcons();
+
+                }
+
+            }
+        );
+
+    </script>
+
 
 </body>
+
 </html>
