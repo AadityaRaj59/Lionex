@@ -37,7 +37,7 @@ from flask import (
 )
 
 from flask_socketio import SocketIO
-
+from flasgger import Swagger
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
@@ -114,6 +114,8 @@ from routes.reels import reels_bp
 app = Flask(__name__)
 
 app.config.from_object(Config)
+
+swagger = Swagger(app)
 app.wsgi_app = ProxyFix(
     app.wsgi_app,
     x_proto=1,
