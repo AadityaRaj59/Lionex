@@ -1726,96 +1726,185 @@ def api_chat():
     lower_prompt = prompt.lower().strip()
 
 
-    # Explicit visual nouns
-    image_keywords = [
+    # Clear image-generation verbs
+    image_verbs = [
+        "generate",
+        "create",
+        "make",
+        "draw",
+        "render",
+        "design"
+    ]
+
+
+    # Visual objects
+    image_objects = [
         "image",
-        "images",
         "picture",
-        "pictures",
         "photo",
-        "photos",
         "illustration",
-        "illustrations",
         "wallpaper",
-        "wallpapers",
         "logo",
-        "logos",
         "poster",
-        "posters",
         "artwork",
         "portrait",
-        "portraits",
         "drawing",
-        "drawings",
         "graphic",
-        "graphics"
+        "scene"
     ]
 
 
-    # Phrases that clearly indicate image generation
-    image_generation_patterns = [
-        r"\bgenerate\s+(an?\s+)?image\b",
-        r"\bcreate\s+(an?\s+)?image\b",
-        r"\bmake\s+(an?\s+)?image\b",
+    # Phrases that explicitly indicate image generation
+    explicit_image_phrases = [
+        "generate an image",
+        "generate a image",
+        "generate image",
 
-        r"\bgenerate\s+(an?\s+)?picture\b",
-        r"\bcreate\s+(an?\s+)?picture\b",
-        r"\bmake\s+(an?\s+)?picture\b",
+        "create an image",
+        "create a image",
+        "create image",
 
-        r"\bgenerate\s+(a\s+)?photo\b",
-        r"\bcreate\s+(a\s+)?photo\b",
-        r"\bmake\s+(a\s+)?photo\b",
+        "make an image",
+        "make a image",
+        "make image",
 
-        r"\bgenerate\s+(a\s+)?logo\b",
-        r"\bcreate\s+(a\s+)?logo\b",
-        r"\bmake\s+(a\s+)?logo\b",
+        "draw an image",
+        "draw a image",
+        "draw image",
 
-        r"\bgenerate\s+(a\s+)?poster\b",
-        r"\bcreate\s+(a\s+)?poster\b",
-        r"\bmake\s+(a\s+)?poster\b",
+        "generate a picture",
+        "generate picture",
 
-        r"\bgenerate\s+(a\s+)?wallpaper\b",
-        r"\bcreate\s+(a\s+)?wallpaper\b",
-        r"\bmake\s+(a\s+)?wallpaper\b",
+        "create a picture",
+        "create picture",
 
-        r"\bdraw\s+(an?\s+)?image\b",
-        r"\bdraw\s+(an?\s+)?picture\b",
-        r"\bdraw\s+(a\s+)?portrait\b",
+        "make a picture",
+        "make picture",
 
-        r"\bdesign\s+(an?\s+)?logo\b",
-        r"\bdesign\s+(a\s+)?poster\b",
-        r"\bdesign\s+(a\s+)?wallpaper\b",
-        r"\bdesign\s+(an?\s+)?image\b",
+        "generate a photo",
+        "generate photo",
 
-        r"\brender\s+(an?\s+)?image\b",
-        r"\brender\s+(a\s+)?scene\b",
-        r"\brender\s+(an?\s+)?artwork\b"
+        "create a photo",
+        "create photo",
+
+        "make a photo",
+        "make photo",
+
+        "generate a logo",
+        "generate logo",
+
+        "create a logo",
+        "create logo",
+
+        "make a logo",
+        "make logo",
+
+        "generate a poster",
+        "generate poster",
+
+        "create a poster",
+        "create poster",
+
+        "make a poster",
+        "make poster",
+
+        "generate a wallpaper",
+        "generate wallpaper",
+
+        "create a wallpaper",
+        "create wallpaper",
+
+        "make a wallpaper",
+        "make wallpaper",
+
+        "draw a portrait",
+        "draw portrait",
+
+        "create artwork",
+        "create art",
+
+        "generate artwork",
+        "generate art"
     ]
 
 
-    # Check whether the user explicitly mentions a visual object
-    has_image_keyword = any(
+    # Check for explicit image-generation phrase
+    has_explicit_image_request = any(
+        phrase in lower_prompt
+        for phrase in explicit_image_phrases
+    )
+
+
+    # Check for a generation verb immediately associated
+    # with a visual object.
+    has_verb_and_object = any(
+        verb in lower_prompt and obj in lower_prompt
+        for verb in image_verbs
+        for obj in image_objects
+    )
+
+
+    # ================= CODE SAFETY =================
+    #
+    # These requests should NEVER be treated as image
+    # generation even if words like "create", "make",
+    # "generate", or "design" are present.
+
+    code_keywords = [
+        "python",
+        "javascript",
+        "typescript",
+        "java",
+        "c++",
+        "c#",
+        "html",
+        "css",
+        "sql",
+        "flask",
+        "fastapi",
+        "react",
+        "node",
+        "nodejs",
+        "function",
+        "class",
+        "method",
+        "api",
+        "endpoint",
+        "code",
+        "script",
+        "program",
+        "programming",
+        "algorithm",
+        "database",
+        "query",
+        "regex",
+        "json",
+        "xml",
+        "yaml",
+        "debug",
+        "error",
+        "bug",
+        "variable",
+        "loop"
+    ]
+
+
+    is_code_request = any(
         keyword in lower_prompt
-        for keyword in image_keywords
+        for keyword in code_keywords
     )
 
 
-    # Check whether the user explicitly asks Solace
-    # to generate/create/draw/design/render a visual
-    has_image_generation_pattern = any(
-        re.search(
-            pattern,
-            lower_prompt
+    # ================= FINAL IMAGE DECISION =================
+
+    if is_code_request:
+        is_image_request = False
+
+    else:
+        is_image_request = (
+            has_explicit_image_request
+            or has_verb_and_object
         )
-        for pattern in image_generation_patterns
-    )
-
-
-    is_image_request = (
-        has_image_generation_pattern
-        or has_image_keyword
-    )
-
     # ================= IMAGE GENERATION =================
 
     if is_image_request:
