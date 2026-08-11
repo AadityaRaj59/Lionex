@@ -513,38 +513,61 @@ a{
     border-radius:999px;
 }
 
-.topbar{
+.topbar {
+    width: 100%;
 
-    display:flex;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    justify-content:space-between;
+    margin-bottom: 30px;
 
-    align-items:center;
-
-    margin-bottom:30px;
+    padding: 0 4px;
 }
 
-.welcome-section h1{
-    font-size:54px;
-    font-weight:800;
-    margin-bottom:6px;
+.welcome-section h1 {
+    margin: 0;
+
+    font-size: 32px;
+    line-height: 1.1;
+
+    font-weight: 800;
+    letter-spacing: -0.8px;
+
+    color: #111;
 }
 
-.welcome-section p{
-    color:#666;
+.welcome-section p {
+    margin: 6px 0 0;
+
+    font-size: 14px;
+    color: #777;
 }
 
-.topbar-actions{
-    display:flex;
-    align-items:center;
-    gap:12px;
+.topbar-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex-shrink: 0;
 }
 
-.search-box{
-    background:#f7f7f7;
-    border:1px solid #ececec;
-    border-radius:999px;
-    padding:12px 18px;
+.search-box {
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+
+    background: #fff;
+
+    border: 1px solid #e8e8e8;
+
+    border-radius: 999px;
+
+    padding: 0 18px;
+
+    box-sizing: border-box;
 }
 
 .search-box form{
@@ -553,47 +576,62 @@ a{
     gap:10px;
 }
 
-.search-box input{
-    width:250px;
-    border:none;
-    outline:none;
-    background:none;
-    color:#111;
+.search-box input {
+    width: 220px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #111;
+
+    font-size: 14px;
 }
 
-.top-icon{
-    width:46px;
-    height:46px;
+.top-icon {
+    width: 46px;
+    height: 46px;
 
-    border-radius:50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    background:white;
+    flex-shrink: 0;
 
-    border:1px solid #ececec;
+    border-radius: 50%;
 
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    background: #fff;
+
+    border: 1px solid #e8e8e8;
+
+    color: #111;
+
+    transition: .2s ease;
 }
 
-.top-icon:hover{
-    background:#f7f7f7;
+.top-icon:hover {
+    background: #f1f1f1;
+    transform: translateY(-1px);
 }
 
-.profile-avatar{
-    width:46px;
-    height:46px;
 
-    border-radius:50%;
+.profile-avatar {
+    width: 46px;
+    height: 46px;
 
-    background:#111;
-    color:white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    border-radius: 50%;
+
+    background: #111;
+    color: #fff;
+
+    font-size: 16px;
+    font-weight: 700;
 }
-
 
 .create-post-card{
     background:white;
