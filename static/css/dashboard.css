@@ -2650,3 +2650,196 @@ a{
     }
 
 }
+
+/* =========================================================
+   DASHBOARD REELS — CENTER COLUMN
+========================================================= */
+
+.dashboard-reels {
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+}
+
+.trending-reels {
+    width: 100%;
+    min-width: 0;
+}
+
+.trending-reels .section-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.trending-reels .section-title h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #111;
+}
+
+.trending-reels .section-link {
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+}
+
+.reels-scroll {
+    width: 100%;
+    display: flex;
+    gap: 14px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    padding-bottom: 6px;
+}
+
+.reels-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.reel-preview {
+    flex: 0 0 154px;
+    width: 154px;
+    min-width: 154px;
+
+    display: block;
+}
+
+.reel-thumbnail {
+    width: 100%;
+    height: 190px;
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #181818,
+            #303030
+        );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+.reel-play {
+    width: 46px;
+    height: 46px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+}
+
+.reel-play svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+}
+
+.reel-meta {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    padding: 9px 2px 0;
+}
+
+.reel-meta .creator {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.reel-meta .views {
+    font-size: 12px;
+    color: #777;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   MOBILE — TRENDING REELS
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .dashboard-reels {
+        width: 100%;
+        max-width: none;
+    }
+
+    .trending-reels {
+        width: 100%;
+    }
+
+    .trending-reels .section-title h2 {
+        font-size: 20px;
+    }
+
+    .trending-reels .section-link {
+        font-size: 13px;
+    }
+
+    .reels-scroll {
+        gap: 14px;
+
+        width: calc(100vw - 40px);
+        max-width: none;
+
+        margin-left: 0;
+        margin-right: 0;
+
+        padding-right: 20px;
+    }
+
+    .reel-preview {
+        flex: 0 0 135px;
+        width: 135px;
+        min-width: 135px;
+    }
+
+    .reel-thumbnail {
+        height: 170px;
+        border-radius: 16px;
+    }
+
+    .reel-play {
+        width: 42px;
+        height: 42px;
+    }
+
+    .reel-meta {
+        padding-top: 8px;
+    }
+
+    .reel-meta .creator {
+        font-size: 13px;
+    }
+
+    .reel-meta .views {
+        font-size: 12px;
+    }
+}
