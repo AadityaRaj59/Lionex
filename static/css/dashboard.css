@@ -2875,6 +2875,10 @@ a{
     max-width: 760px;
 }
 
+.dashboard-create-post {
+    margin-top: 16px;
+}
+
 .dashboard-create-post .create-post-card {
     width: 100%;
     max-width: none;
