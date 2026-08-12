@@ -1530,7 +1530,13 @@ def view_story(story_id):
     if "user" not in session:
         return redirect(url_for("login"))
 
+
     conn = db()
+
+
+    # =====================================================
+    # CURRENT STORY
+    # =====================================================
 
     story = conn.execute("""
         SELECT
@@ -1547,9 +1553,40 @@ def view_story(story_id):
         datetime.now().isoformat(),
     )).fetchone()
 
+
     if not story:
+
         conn.close()
-        return redirect(url_for("dashboard"))
+
+        return redirect(
+            url_for("dashboard")
+        )
+
+
+    # =====================================================
+    # ALL ACTIVE STORIES FROM THIS USER
+    # =====================================================
+
+    user_stories = conn.execute("""
+        SELECT
+            s.*,
+            u.name,
+            u.profile_pic
+        FROM stories s
+        LEFT JOIN users u
+            ON u.username = s.username
+        WHERE s.username=?
+        AND s.expires_at > ?
+        ORDER BY s.created_at ASC
+    """, (
+        story["username"],
+        datetime.now().isoformat(),
+    )).fetchall()
+
+
+    # =====================================================
+    # MARK CURRENT STORY AS VIEWED
+    # =====================================================
 
     conn.execute("""
         INSERT OR IGNORE INTO story_views
@@ -1563,14 +1600,49 @@ def view_story(story_id):
         session["user"],
     ))
 
+
     conn.commit()
+
+
+    # =====================================================
+    # CURRENT STORY POSITION
+    # =====================================================
+
+    story_ids = [
+        s["id"]
+        for s in user_stories
+    ]
+
+
+    try:
+
+        current_index = story_ids.index(
+            story_id
+        )
+
+    except ValueError:
+
+        current_index = 0
+
+
     conn.close()
+
+
+    # =====================================================
+    # STORY VIEWER
+    # =====================================================
 
     return render_template(
         "story_viewer.html",
-        story=story
-    )
-    
+
+        story=story,
+
+        user_stories=user_stories,
+
+        story_ids=story_ids,
+
+        current_index=current_index
+    )    
 
 @app.route("/story/<int:story_id>/delete", methods=["POST"])
 def delete_story(story_id):
