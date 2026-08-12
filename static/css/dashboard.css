@@ -759,6 +759,7 @@ a{
     align-items:center;
 
     text-align:center;
+    
 
     text-decoration:none;
 
@@ -2140,35 +2141,6 @@ a{
     align-items: center;
 
     text-decoration: none;
-}
-
-.story-delete-form {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    z-index: 10;
-}
-
-.story-delete-btn {
-    width: 22px;
-    height: 22px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: none;
-    border-radius: 50%;
-
-    background: #111;
-    color: #fff;
-
-    cursor: pointer;
-}
-
-.story-delete-btn svg {
-    width: 13px;
-    height: 13px;
 }
 
 

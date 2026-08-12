@@ -203,6 +203,39 @@
 
             cursor: pointer;
         }
+        
+        .story-delete-form {
+    position: absolute;
+    top: 28px;
+    right: 72px;
+    z-index: 20;
+}
+
+.story-delete-btn {
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(0,0,0,.45);
+    color: #fff;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.story-delete-btn:hover {
+    background: rgba(255,255,255,.15);
+}
+
+.story-delete-btn svg {
+    width: 18px;
+    height: 18px;
+}
     </style>
 </head>
 
@@ -262,16 +295,35 @@
     </div>
 
 
-    <button
-        class="story-close"
-        type="button"
-        onclick="window.location.href='/dashboard'">
+{% if story.username == session["user"] %}
 
-        ×
+<form
+    method="POST"
+    action="/story/{{ story.id }}/delete"
+    class="story-delete-form"
+    onsubmit="return confirm('Delete this story?');">
+
+    <button
+        type="submit"
+        class="story-delete-btn"
+        title="Delete story">
+
+        <i data-lucide="trash-2"></i>
 
     </button>
 
+</form>
 
+{% endif %}
+
+<button
+    class="story-close"
+    type="button"
+    onclick="window.location.href='/dashboard'">
+
+    ×
+
+</button>
 
     {% if story.media_type == "video" %}
 
