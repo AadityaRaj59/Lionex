@@ -2861,3 +2861,21 @@ a{
         font-size: 12px;
     }
 }
+
+/* ================================
+   DASHBOARD CENTER WIDTH FIX
+================================ */
+
+.dashboard-create-post,
+.dashboard-stories,
+.dashboard-reels,
+.dashboard-feed-tabs,
+.dashboard-feed {
+    width: 100%;
+    max-width: 760px;
+}
+
+.dashboard-create-post .create-post-card {
+    width: 100%;
+    max-width: none;
+}
