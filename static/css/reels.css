@@ -548,56 +548,610 @@ body{
    COMMENTS SHEET
 ========================================================== */
 
-.comments-sheet{
+.comments-sheet {
 
-    position:fixed;
+    position: fixed;
 
-    inset:0;
+    inset: 0;
 
-    background:rgba(255,255,255,.12);
+    z-index: 9999;
 
-    backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px);
+    display: flex;
 
-    border:1px solid rgba(255,255,255,.18);
+    align-items: flex-end;
+    justify-content: center;
+
+    background: rgba(0, 0, 0, .55);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+}
+
+
+.comments-panel {
+
+    width: min(560px, 100vw);
+
+    height: min(82dvh, 760px);
+
+    background: #090909;
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-bottom: none;
+
+    border-radius: 24px 24px 0 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+
+    transform: translateY(100%);
+
+    transition:
+        transform .35s cubic-bezier(.22,.61,.36,1);
 
     box-shadow:
-    0 8px 24px rgba(0,0,0,.25);
-    backdrop-filter:blur(4px);
-
-    display:flex;
-
-    justify-content:flex-end;
-
-    z-index:9999;
+        0 -12px 40px rgba(0,0,0,.35);
 
 }
 
-.comments-panel{
 
-    width:460px;
+/* ================= OPEN ================= */
 
-    max-width:100vw;
+.comments-sheet.open .comments-panel {
 
-    height:100vh;
-
-    background:#090909;
-
-    border-left:1px solid rgba(255,255,255,.08);
-
-    display:flex;
-
-    flex-direction:column;
-
-    transform:translateX(100%);
-
-    transition:transform .35s cubic-bezier(.22,.61,.36,1);
+    transform: translateY(0);
 
 }
 
-.comments-sheet.open .comments-panel{
 
-    transform:translateX(0);
+/* ================= DRAG HANDLE ================= */
+
+.comments-panel::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 8px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 42px;
+    height: 4px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.28);
+
+}
+
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.comments-header {
+
+    min-height: 64px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 14px 18px;
+
+    padding-top: 20px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.08);
+
+}
+
+
+.comments-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+}
+
+
+.comments-title h2 {
+
+    font-size: 1.05rem;
+
+    font-weight: 700;
+
+}
+
+
+.comments-title span {
+
+    color: #888;
+
+    font-size: .85rem;
+
+}
+
+
+.comments-close {
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.08);
+
+    color: #fff;
+
+    cursor: pointer;
+
+}
+
+
+.comments-close:hover {
+
+    background:
+        rgba(255,255,255,.16);
+
+}
+
+
+/* ==========================================================
+   SORT
+========================================================== */
+
+.comments-sort {
+
+    display: flex;
+
+    gap: 8px;
+
+    padding: 12px 18px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.05);
+
+}
+
+
+.comments-sort button {
+
+    padding: 7px 15px;
+
+    border: none;
+
+    border-radius: 999px;
+
+    background: #181818;
+
+    color: #999;
+
+    font-size: .8rem;
+
+    cursor: pointer;
+
+}
+
+
+.comments-sort button.active {
+
+    background: #fff;
+
+    color: #000;
+
+}
+
+
+/* ==========================================================
+   COMMENTS LIST
+========================================================== */
+
+.comments-list {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 18px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+
+    overscroll-behavior: contain;
+
+    -webkit-overflow-scrolling: touch;
+
+}
+
+
+.comments-list::-webkit-scrollbar {
+
+    width: 4px;
+
+}
+
+
+.comments-list::-webkit-scrollbar-thumb {
+
+    background: #333;
+
+    border-radius: 999px;
+
+}
+
+
+/* ==========================================================
+   COMMENT
+========================================================== */
+
+.comment {
+
+    display: flex;
+
+    gap: 12px;
+
+}
+
+
+.comment-avatar {
+
+    width: 40px;
+    height: 40px;
+
+    flex: 0 0 40px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+}
+
+
+.comment-body {
+
+    min-width: 0;
+
+    flex: 1;
+
+}
+
+
+.comment-top {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+}
+
+
+.comment-username {
+
+    font-weight: 700;
+
+    font-size: .9rem;
+
+}
+
+
+.comment-time {
+
+    color: #777;
+
+    font-size: .75rem;
+
+}
+
+
+.comment-text {
+
+    margin-top: 5px;
+
+    color: #eee;
+
+    line-height: 1.45;
+
+    font-size: .9rem;
+
+    word-break: break-word;
+
+}
+
+
+/* ==========================================================
+   COMMENT ACTIONS
+========================================================== */
+
+.comment-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    margin-top: 8px;
+
+}
+
+
+.comment-actions button {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 0;
+
+    border: none;
+
+    background: none;
+
+    color: #888;
+
+    font-size: .78rem;
+
+    cursor: pointer;
+
+}
+
+
+.comment-actions button:hover {
+
+    color: #fff;
+
+}
+
+
+/* ==========================================================
+   REPLIES
+========================================================== */
+
+.comment-replies {
+
+    margin-top: 10px;
+
+    margin-left: 16px;
+
+    padding-left: 14px;
+
+    border-left:
+        2px solid rgba(255,255,255,.08);
+
+}
+
+
+/* ==========================================================
+   COMPOSER
+========================================================== */
+
+.comments-composer {
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 12px 16px;
+
+    padding-bottom:
+        max(12px, env(safe-area-inset-bottom));
+
+    border-top:
+        1px solid rgba(255,255,255,.08);
+
+    background: #0d0d0d;
+
+}
+
+
+.comment-user-avatar {
+
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+}
+
+
+.composer-box {
+
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+
+    align-items: center;
+
+    background: #181818;
+
+    border-radius: 999px;
+
+    padding: 5px 7px 5px 14px;
+
+}
+
+
+.composer-box input {
+
+    min-width: 0;
+
+    flex: 1;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    color: #fff;
+
+    font-size: .9rem;
+
+}
+
+
+.composer-box input::placeholder {
+
+    color: #666;
+
+}
+
+
+.composer-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 2px;
+
+}
+
+
+.composer-actions button {
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #fff;
+
+    cursor: pointer;
+
+}
+
+
+.composer-actions button:hover {
+
+    background:
+        rgba(255,255,255,.08);
+
+}
+
+
+/* ==========================================================
+   HIDDEN
+========================================================== */
+
+.hidden {
+
+    display: none;
+
+}
+
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 768px) {
+
+    .comments-sheet {
+
+        align-items: flex-end;
+
+    }
+
+
+    .comments-panel {
+
+        width: 100vw;
+
+        height: 82dvh;
+
+        max-height: 82dvh;
+
+        border-radius: 22px 22px 0 0;
+
+        transform:
+            translateY(100%);
+
+    }
+
+
+    .comments-sheet.open .comments-panel {
+
+        transform:
+            translateY(0);
+
+    }
+
+
+    .comments-header {
+
+        min-height: 60px;
+
+        padding:
+            14px 16px 12px;
+
+        padding-top: 20px;
+
+    }
+
+
+    .comments-list {
+
+        padding:
+            16px;
+
+    }
+
+
+    .comments-composer {
+
+        padding-left: 12px;
+        padding-right: 12px;
+
+    }
 
 }
 
