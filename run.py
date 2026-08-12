@@ -236,12 +236,15 @@ GOOGLE_CLIENT_ID = app.config["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = app.config["GOOGLE_CLIENT_SECRET"]
 
 # ================= DATABASE =================
-
 def init_db():
+
     conn = db()
     cur = conn.cursor()
 
-    # ================= CHAT MESSAGES =================
+    # =========================================================
+    # CHAT MESSAGES
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS chat_messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -252,7 +255,11 @@ def init_db():
         )
     """)
 
-    # ================= CONVERSATIONS =================
+
+    # =========================================================
+    # CONVERSATIONS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS conversations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -262,7 +269,11 @@ def init_db():
         )
     """)
 
-    # ================= USERS =================
+
+    # =========================================================
+    # USERS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -275,38 +286,56 @@ def init_db():
             profile_pic TEXT
         )
     """)
-    # ================= USER PROFILE UPGRADES =================
+
+
+    # =========================================================
+    # USER PROFILE / ACCOUNT UPGRADES
+    # =========================================================
+
     user_upgrades = [
+
         "ALTER TABLE users ADD COLUMN banner_pic TEXT",
+
         "ALTER TABLE users ADD COLUMN website TEXT",
+
         "ALTER TABLE users ADD COLUMN location TEXT",
+
         "ALTER TABLE users ADD COLUMN education TEXT",
+
         "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0",
 
         "ALTER TABLE users ADD COLUMN deleted INTEGER DEFAULT 0",
+
         "ALTER TABLE users ADD COLUMN banned INTEGER DEFAULT 0",
+
         "ALTER TABLE users ADD COLUMN hidden INTEGER DEFAULT 0",
 
         "ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'",
+
         "ALTER TABLE users ADD COLUMN last_seen TEXT",
 
         "ALTER TABLE users ADD COLUMN google_id TEXT UNIQUE",
+
         "ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local'"
     ]
 
+
     for query in user_upgrades:
+
         try:
+
             cur.execute(query)
+
         except sqlite3.OperationalError:
+
+            # Column already exists
             pass
-    # ================= POST UPGRADES =================
-    try:
-        cur.execute(
-            "ALTER TABLE users ADD COLUMN education TEXT"
-        )
-    except:
-        pass
-    # ================= PASSWORD RESETS =================
+
+
+    # =========================================================
+    # PASSWORD RESETS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS password_resets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -316,7 +345,11 @@ def init_db():
         )
     """)
 
-    # ================= POSTS =================
+
+    # =========================================================
+    # POSTS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -330,7 +363,12 @@ def init_db():
             type TEXT DEFAULT 'user'
         )
     """)
-    
+
+
+    # =========================================================
+    # POST IMAGES
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS post_images (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -338,8 +376,11 @@ def init_db():
             image_path TEXT
         )
     """)
-    
-    # ================= STORIES =================
+
+
+    # =========================================================
+    # STORIES
+    # =========================================================
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS stories (
@@ -352,7 +393,33 @@ def init_db():
         )
     """)
 
-    # ================= STORY VIEWS =================
+
+    # =========================================================
+    # STORY UPGRADES
+    # =========================================================
+
+    story_upgrades = [
+
+        "ALTER TABLE stories ADD COLUMN music TEXT"
+
+    ]
+
+
+    for query in story_upgrades:
+
+        try:
+
+            cur.execute(query)
+
+        except sqlite3.OperationalError:
+
+            # Column already exists
+            pass
+
+
+    # =========================================================
+    # STORY VIEWS
+    # =========================================================
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS story_views (
@@ -364,7 +431,11 @@ def init_db():
         )
     """)
 
-    # ================= LIKES =================
+
+    # =========================================================
+    # LIKES
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS likes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -373,7 +444,11 @@ def init_db():
         )
     """)
 
-    # ================= COMMENTS =================
+
+    # =========================================================
+    # COMMENTS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS comments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -383,7 +458,11 @@ def init_db():
         )
     """)
 
-    # ================= FRIEND REQUESTS =================
+
+    # =========================================================
+    # FRIEND REQUESTS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS friend_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -393,7 +472,11 @@ def init_db():
         )
     """)
 
-    # ================= CONNECTIONS =================
+
+    # =========================================================
+    # CONNECTIONS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS connections (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -403,7 +486,11 @@ def init_db():
         )
     """)
 
-    # ================= MESSAGES =================
+
+    # =========================================================
+    # MESSAGES
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -413,7 +500,12 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
-    
+
+
+    # =========================================================
+    # TYPING STATUS
+    # =========================================================
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS typing_status (
             username TEXT PRIMARY KEY,
@@ -422,50 +514,162 @@ def init_db():
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
-    
+
+
+    # =========================================================
+    # MESSAGE UPGRADES
+    # =========================================================
+
     message_upgrades = [
+
         "ALTER TABLE messages ADD COLUMN seen INTEGER DEFAULT 0",
+
         "ALTER TABLE messages ADD COLUMN seen_at TEXT",
+
         "ALTER TABLE messages ADD COLUMN sender_deleted INTEGER DEFAULT 0",
+
         "ALTER TABLE messages ADD COLUMN receiver_deleted INTEGER DEFAULT 0",
+
         "ALTER TABLE messages ADD COLUMN deleted_for_everyone INTEGER DEFAULT 0"
     ]
 
+
     for query in message_upgrades:
+
         try:
+
             cur.execute(query)
+
         except sqlite3.OperationalError:
+
+            # Column already exists
             pass
 
-    # ================= DEMO USERS =================
+
+    # =========================================================
+    # DEMO USERS
+    # =========================================================
+
     users = [
-        ("Dev Arya", "devarya", "arya@lionex.ai", "2002-01-01", "pass"),
-        ("Algo King", "algoking", "algo@lionex.ai", "2001-01-01", "pass"),
-        ("Cyber Ninja", "cyberninja", "cyber@lionex.ai", "2000-01-01", "pass"),
-        ("Code Hunter", "codehunter", "hunter@lionex.ai", "2000-02-01", "pass"),
+
+        (
+            "Dev Arya",
+            "devarya",
+            "arya@lionex.ai",
+            "2002-01-01",
+            "pass"
+        ),
+
+        (
+            "Algo King",
+            "algoking",
+            "algo@lionex.ai",
+            "2001-01-01",
+            "pass"
+        ),
+
+        (
+            "Cyber Ninja",
+            "cyberninja",
+            "cyber@lionex.ai",
+            "2000-01-01",
+            "pass"
+        ),
+
+        (
+            "Code Hunter",
+            "codehunter",
+            "hunter@lionex.ai",
+            "2000-02-01",
+            "pass"
+        )
     ]
 
-    for u in users:
+
+    for user in users:
+
         try:
+
             cur.execute(
-                "INSERT INTO users (name, username, email, birthdate, password) VALUES (?,?,?,?,?)",
-                (u[0], u[1], u[2], u[3], generate_password_hash(u[4]))
+                """
+                INSERT INTO users
+                (
+                    name,
+                    username,
+                    email,
+                    birthdate,
+                    password
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    user[0],
+                    user[1],
+                    user[2],
+                    user[3],
+                    generate_password_hash(user[4])
+                )
             )
-        except:
+
+        except sqlite3.IntegrityError:
+
+            # User already exists
             pass
 
-    # ================= AI USERS =================
+
+    # =========================================================
+    # AI USERS
+    # =========================================================
+
     ai_bots = [
-        ("Lionex News", "lionex_news", "news@lionex.ai", "📰 AI News Engine"),
-        ("Lionex Chat", "lionex_chat", "chat@lionex.ai", "🧠 AI Assistant"),
-        ("Lionex Code", "lionex_code", "code@lionex.ai", "💻 Coding AI"),
-        ("Lionex Visuals", "lionex_visuals", "visuals@lionex.ai", "🎨 Image Generator AI"),
+
+        (
+            "Lionex News",
+            "lionex_news",
+            "news@lionex.ai",
+            "📰 AI News Engine"
+        ),
+
+        (
+            "Lionex Chat",
+            "lionex_chat",
+            "chat@lionex.ai",
+            "🧠 AI Assistant"
+        ),
+
+        (
+            "Lionex Code",
+            "lionex_code",
+            "code@lionex.ai",
+            "💻 Coding AI"
+        ),
+
+        (
+            "Lionex Visuals",
+            "lionex_visuals",
+            "visuals@lionex.ai",
+            "🎨 Image Generator AI"
+        )
     ]
+
 
     for name, username, email, bio in ai_bots:
+
         try:
+
             cur.execute(
-                "INSERT INTO users (name, username, email, birthdate, password, bio) VALUES (?,?,?,?,?,?)",
+                """
+                INSERT INTO users
+                (
+                    name,
+                    username,
+                    email,
+                    birthdate,
+                    password,
+                    bio
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
                 (
                     name,
                     username,
@@ -475,11 +679,21 @@ def init_db():
                     bio
                 )
             )
-        except:
+
+        except sqlite3.IntegrityError:
+
+            # AI user already exists
             pass
 
+
+    # =========================================================
+    # COMMIT
+    # =========================================================
+
     conn.commit()
-    conn.close()
+
+    conn.close()    
+
 # ================= EMAIL =================
 def send_reset_email(to_email, link):
     msg = MIMEText(f"Click the link to reset your password:\n\n{link}")
