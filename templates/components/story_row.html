@@ -21,7 +21,7 @@
     </a>
 
 
-    <!-- ================= OTHER USERS ================= -->
+    <!-- ================= GROUP STORIES BY USER ================= -->
 
     {% set story_users = {} %}
 
@@ -38,6 +38,8 @@
     {% endfor %}
 
 
+    <!-- ================= STORY USERS ================= -->
+
     {% for username, story in story_users.items() %}
 
     <div class="story-item-wrapper">
@@ -46,14 +48,16 @@
             href="/story/{{ story.id }}"
             class="story-story-link">
 
-            <div class="
-                story-ring
-                {% if story.viewed %}
-                    story-viewed
-                {% else %}
-                    story-unviewed
-                {% endif %}
-            ">
+            <div
+                class="
+                    story-ring
+                    {% if story.viewed %}
+                        story-viewed
+                    {% else %}
+                        story-unviewed
+                    {% endif %}
+                "
+            >
 
                 <div class="story-avatar">
 
@@ -101,30 +105,6 @@
             </span>
 
         </a>
-
-
-        <!-- ================= DELETE ================= -->
-
-        {% if story.username == user %}
-
-        <form
-            method="POST"
-            action="/story/{{ story.id }}/delete"
-            class="story-delete-form"
-            onsubmit="return confirm('Delete this story?');">
-
-            <button
-                type="submit"
-                class="story-delete-btn"
-                title="Delete story">
-
-                <i data-lucide="trash-2"></i>
-
-            </button>
-
-        </form>
-
-        {% endif %}
 
     </div>
 
