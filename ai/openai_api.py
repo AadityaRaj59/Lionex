@@ -7,21 +7,17 @@ import traceback
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(
-    BASE_DIR / ".env"
+    BASE_DIR / ".env",
+    override=True
 )
-
 # ==================================
 # MYAI -> GROQ
 # ==================================
 
 MYAI_CLIENT = OpenAI(
-
-    api_key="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",
-
+    api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
-
 )
-
 # ==================================
 # AI CITIZENS -> OPENROUTER
 # ==================================
@@ -36,8 +32,7 @@ CITIZEN_CLIENT = OpenAI(
 
 )
 
-MYAI_MODEL = "llama-3.1-8b-instant"
-
+MYAI_MODEL = "openai/gpt-oss-20b"
 CITIZEN_MODEL = "openai/gpt-4o-mini"
 
 
