@@ -1,5 +1,9 @@
 <section class="trending-reels">
 
+    <!-- =========================
+         Section Header
+    ========================== -->
+
     <div class="section-header">
 
         <div class="section-title">
@@ -9,46 +13,128 @@
         <a
             href="/reels"
             class="section-link"
-        >
+            aria-label="View all reels">
+
             View All
+
         </a>
 
     </div>
 
 
+    <!-- =========================
+         Reels
+    ========================== -->
+
     <div class="reels-scroll">
 
-        {% for i in range(8) %}
+        {% if reels %}
 
-        <a
-            href="/reels"
-            class="reel-preview"
-        >
+            {% for reel in reels %}
 
-            <div class="reel-thumbnail">
+                <a
+                    href="/reels"
+                    class="reel-preview"
+                    data-reel-id="{{ reel.id }}"
+                    aria-label="View reel by @{{ reel.username }}">
 
-                <div class="reel-play">
-                    <i data-lucide="play"></i>
-                </div>
+                    <!-- =========================
+                         Thumbnail
+                    ========================== -->
+
+                    <div class="reel-thumbnail">
+
+                        {% if reel.thumbnail_url %}
+
+                            <img
+                                class="reel-thumbnail-image"
+                                src="{{ reel.thumbnail_url }}"
+                                alt="Reel by @{{ reel.username }}"
+                                loading="lazy"
+                                onerror="this.onerror=null; this.style.display='none';">
+
+                        {% else %}
+
+                            <div
+                                class="reel-thumbnail-fallback"
+                                aria-hidden="true">
+
+                                <i
+                                    data-lucide="video"
+                                    aria-hidden="true">
+                                </i>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Play Button -->
+
+                        <div
+                            class="reel-play"
+                            aria-hidden="true">
+
+                            <i
+                                data-lucide="play"
+                                aria-hidden="true">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         Reel Meta
+                    ========================== -->
+
+                    <div class="reel-meta">
+
+                        <span class="creator">
+                            @{{ reel.username }}
+                        </span>
+
+                        <span class="views">
+
+                            {% if reel.view_count is defined %}
+
+                                {{ reel.view_count }} views
+
+                            {% else %}
+
+                                0 views
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <!-- =========================
+                 Empty State
+            ========================== -->
+
+            <div class="reels-empty">
+
+                <i
+                    data-lucide="video"
+                    aria-hidden="true">
+                </i>
+
+                <span>
+                    No reels yet
+                </span>
 
             </div>
 
-
-            <div class="reel-meta">
-
-                <span class="creator">
-                    @lionex
-                </span>
-
-                <span class="views">
-                    1.2M views
-                </span>
-
-            </div>
-
-        </a>
-
-        {% endfor %}
+        {% endif %}
 
     </div>
 

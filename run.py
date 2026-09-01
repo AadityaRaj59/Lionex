@@ -51,6 +51,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from config.settings import Config
 from utils.database import db
 
+from services.reel_service import ReelService
 # MyStudio database initialization
 from models.studio import create_studio_tables
 
@@ -1337,7 +1338,9 @@ def dashboard():
     conn = db()
 
 
-    # ================= REMOVE EXPIRED POSTS =================
+    # =====================================================
+    # REMOVE EXPIRED POSTS
+    # =====================================================
 
     conn.execute("""
         DELETE FROM posts
@@ -1350,7 +1353,9 @@ def dashboard():
     conn.commit()
 
 
-    # ================= FETCH POSTS =================
+    # =====================================================
+    # FETCH POSTS
+    # =====================================================
 
     posts = conn.execute("""
         SELECT
@@ -1366,7 +1371,9 @@ def dashboard():
     feed = []
 
 
-    # ================= BUILD FEED =================
+    # =====================================================
+    # BUILD FEED
+    # =====================================================
 
     for p in posts:
 
@@ -1580,18 +1587,43 @@ def dashboard():
     ]
 
 
+    # =====================================================
+    # TRENDING REELS
+    # =====================================================
+
+    reel_service = ReelService("users.db")
+
+    reels = reel_service.get_reels(
+        user_id=None,
+        limit=8,
+        offset=0
+    )
+
+
+    # Convert sqlite3.Row objects to dictionaries
+    # so the dashboard template can safely consume them.
+
+    reels = [
+        dict(reel)
+        for reel in reels
+    ]
+
+
     # ================= CLOSE DATABASE =================
 
     conn.close()
 
 
-    # ================= RENDER DASHBOARD =================
+    # =====================================================
+    # RENDER DASHBOARD
+    # =====================================================
 
     return render_template(
         "dashboard.html",
         user=session["user"],
         feed=feed,
-        stories=stories
+        stories=stories,
+        reels=reels
     )
 @app.route("/add-story", methods=["GET", "POST"])
 def add_story():
