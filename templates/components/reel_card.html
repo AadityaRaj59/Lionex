@@ -13,15 +13,15 @@
 
         <!-- Video -->
 
-        <video
-            class="reel-video"
-            autoplay
-            muted
-            playsinline
-            webkit-playsinline
-            preload="metadata"
-            loop>
-
+<video
+    class="reel-video"
+    autoplay
+    muted
+    playsinline
+    webkit-playsinline
+    preload="metadata"
+    loop
+    poster="{{ reel.thumbnail_url }}">
             <source
                 src="{{ reel.video_url }}"
                 type="video/mp4">
