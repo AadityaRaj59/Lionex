@@ -5,23 +5,27 @@
     data-saved="{{ 'true' if reel.saved else 'false' }}"
     data-reposted="{{ 'true' if reel.reposted else 'false' }}">
 
-    <!-- =========================
-         Video Container
-    ========================== -->
+    <!-- =====================================================
+         VIDEO CONTAINER
+    ====================================================== -->
 
     <div class="reel-video-container">
 
-        <!-- Video -->
+        <!-- Reel Video -->
 
-<video
-    class="reel-video"
-    autoplay
-    muted
-    playsinline
-    webkit-playsinline
-    preload="metadata"
-    loop
-    poster="{{ reel.thumbnail_url }}">
+        <video
+            class="reel-video"
+            autoplay
+            muted
+            playsinline
+            webkit-playsinline
+            preload="metadata"
+            loop
+            {% if reel.thumbnail_url %}
+            poster="{{ reel.thumbnail_url }}"
+            {% endif %}
+            aria-label="Reel by @{{ reel.username }}">
+
             <source
                 src="{{ reel.video_url }}"
                 type="video/mp4">
@@ -30,7 +34,10 @@
 
         </video>
 
-        <!-- Play / Pause Glass Overlay -->
+
+        <!-- =================================================
+             PLAY / PAUSE
+        ================================================== -->
 
         <div
             class="play-overlay"
@@ -47,7 +54,10 @@
 
         </div>
 
-        <!-- Double Tap Heart -->
+
+        <!-- =================================================
+             DOUBLE TAP HEART
+        ================================================== -->
 
         <div
             class="heart-overlay"
@@ -60,7 +70,10 @@
 
         </div>
 
-        <!-- Video Loader -->
+
+        <!-- =================================================
+             VIDEO LOADER
+        ================================================== -->
 
         <div
             class="video-loader"
@@ -70,14 +83,20 @@
 
         </div>
 
-        <!-- Gradient Overlay -->
+
+        <!-- =================================================
+             GRADIENT OVERLAY
+        ================================================== -->
 
         <div
             class="reel-overlay"
             aria-hidden="true">
         </div>
 
-        <!-- Mute -->
+
+        <!-- =================================================
+             MUTE
+        ================================================== -->
 
         <button
             type="button"
@@ -91,15 +110,17 @@
 
         </button>
 
-        <!-- =========================
-             Right Actions
-        ========================== -->
+
+        <!-- =================================================
+             RIGHT ACTIONS
+        ================================================== -->
 
         <aside
             class="reel-actions"
             aria-label="Reel actions">
 
-            <!-- Like -->
+
+            <!-- LIKE -->
 
             <button
                 type="button"
@@ -112,11 +133,14 @@
                     aria-hidden="true">
                 </i>
 
-                <span>{{ reel.like_count }}</span>
+                <span>
+                    {{ reel.like_count }}
+                </span>
 
             </button>
 
-            <!-- Comment -->
+
+            <!-- COMMENT -->
 
             <button
                 type="button"
@@ -128,11 +152,14 @@
                     aria-hidden="true">
                 </i>
 
-                <span>{{ reel.comment_count }}</span>
+                <span>
+                    {{ reel.comment_count }}
+                </span>
 
             </button>
 
-            <!-- Repost -->
+
+            <!-- REPOST -->
 
             <button
                 type="button"
@@ -145,11 +172,14 @@
                     aria-hidden="true">
                 </i>
 
-                <span>{{ reel.repost_count }}</span>
+                <span>
+                    {{ reel.repost_count }}
+                </span>
 
             </button>
 
-            <!-- Share -->
+
+            <!-- SHARE -->
 
             <button
                 type="button"
@@ -161,11 +191,14 @@
                     aria-hidden="true">
                 </i>
 
-                <span>{{ reel.share_count }}</span>
+                <span>
+                    {{ reel.share_count }}
+                </span>
 
             </button>
 
-            <!-- Save -->
+
+            <!-- SAVE -->
 
             <button
                 type="button"
@@ -178,11 +211,14 @@
                     aria-hidden="true">
                 </i>
 
-                <span>{{ reel.save_count }}</span>
+                <span>
+                    {{ reel.save_count }}
+                </span>
 
             </button>
 
-            <!-- Options -->
+
+            <!-- OPTIONS -->
 
             <button
                 type="button"
@@ -198,86 +234,140 @@
 
         </aside>
 
-    <!-- =========================
-         Reel Information
-    ========================== -->
 
-    <footer class="reel-info">
+        <!-- =================================================
+             REEL INFORMATION
+        ================================================== -->
 
-        <div class="creator-row">
+        <footer class="reel-info">
 
-            <a
-                href="/profile/{{ reel.username }}"
-                class="creator-profile">
+            <div class="creator-row">
 
-                <img
-    class="creator-avatar"
-    src="{{ reel.profile_pic or url_for('static', filename='images/default-avatar.png') }}"
-    alt=""
-    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default-avatar.png') }}';">
 
-            </a>
+                <!-- =========================================
+                     CREATOR PROFILE
+                ========================================== -->
 
-            <a
-                href="/profile/{{ reel.username }}"
-                class="creator-name">
+                <a
+                    href="/profile/{{ reel.username }}"
+                    class="creator-profile"
+                    aria-label="View @{{ reel.username }}'s profile">
 
-                @{{ reel.username }}
+                    {% if reel.profile_pic %}
 
-            </a>
+                        {% if reel.profile_pic.startswith("uploads/") %}
 
-            {% if reel.verified %}
+                            <img
+                                class="creator-avatar"
+                                src="{{ url_for('static', filename=reel.profile_pic) }}"
+                                alt="{{ reel.username }}"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.style.display='none';">
 
-            <i
-                class="verified"
-                data-lucide="badge-check"
-                aria-label="Verified account">
-            </i>
+                        {% else %}
+
+                            <img
+                                class="creator-avatar"
+                                src="{{ url_for('static', filename='uploads/' + reel.profile_pic) }}"
+                                alt="{{ reel.username }}"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.style.display='none';">
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </a>
+
+
+                <!-- =========================================
+                     CREATOR NAME
+                ========================================== -->
+
+                <a
+                    href="/profile/{{ reel.username }}"
+                    class="creator-name">
+
+                    @{{ reel.username }}
+
+                </a>
+
+
+                <!-- =========================================
+                     VERIFIED
+                ========================================== -->
+
+                {% if reel.verified %}
+
+                    <i
+                        class="verified"
+                        data-lucide="badge-check"
+                        aria-label="Verified account">
+                    </i>
+
+                {% endif %}
+
+
+                <!-- =========================================
+                     FOLLOW
+                ========================================== -->
+
+                {% if not reel.following %}
+
+                    <button
+                        type="button"
+                        class="follow-btn"
+                        aria-label="Follow {{ reel.username }}">
+
+                        Follow
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 CAPTION
+            ================================================== -->
+
+            {% if reel.caption %}
+
+                <div class="caption-row">
+
+                    <p>
+                        {{ reel.caption }}
+                    </p>
+
+                </div>
 
             {% endif %}
 
-            {% if not reel.following %}
 
-            <button
-                type="button"
-                class="follow-btn"
-                aria-label="Follow {{ reel.username }}">
+            <!-- =================================================
+                 MUSIC
+            ================================================== -->
 
-                Follow
+            {% if reel.audio %}
 
-            </button>
+                <div class="music-row">
+
+                    <i
+                        data-lucide="music-2"
+                        aria-hidden="true">
+                    </i>
+
+                    <span>
+                        {{ reel.audio }}
+                    </span>
+
+                </div>
 
             {% endif %}
 
-        </div>
+        </footer>
 
-        {% if reel.caption %}
-
-        <div class="caption-row">
-
-            <p>{{ reel.caption }}</p>
-
-        </div>
-
-        {% endif %}
-
-        {% if reel.audio %}
-
-        <div class="music-row">
-
-            <i
-                data-lucide="music-2"
-                aria-hidden="true">
-            </i>
-
-            <span>{{ reel.audio }}</span>
-
-        </div>
-
-{% endif %}
-
-</footer>
-
-</div>
+    </div>
 
 </section>
