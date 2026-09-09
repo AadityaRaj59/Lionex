@@ -74,7 +74,8 @@ from ai.ai_social import generate_social_reply
 from ai.ai_dm import generate_ai_reply
 from ai.ai_worker import ai_post_worker
 from ai.router import handle_ai
-from ai.openai_api import ask_myai, ask_citizen
+from ai.openai_api import ask_citizen
+from ai.inference import ask_ai
 
 from ai.memory import (
     save_memory,
@@ -2468,7 +2469,7 @@ User:
 
         try:
 
-            reply = ask_myai(
+            reply = ask_ai(
                 full_prompt
             )
 
