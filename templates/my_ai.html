@@ -121,12 +121,12 @@
         class="provider-select"
     >
 
-        <option value="Lionexv1">
-            Qwen
+        <option value="lionv1.0">
+            Lion v1.0
         </option>
 
-        <option value="Lionexv2">
-            Groq
+        <option value="lionv1.1">
+            Lion v1.1
         </option>
 
     </select>
@@ -707,7 +707,7 @@ async function send() {
 
                     chat_id:currentChat,
 
-                    model:"lionv1.0"
+                    model:document.getElementById("aiProvider").value
 
                 })
 

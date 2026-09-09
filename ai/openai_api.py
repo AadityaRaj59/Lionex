@@ -10,6 +10,8 @@ load_dotenv(
     BASE_DIR / ".env",
     override=True
 )
+
+
 # ==================================
 # MYAI -> GROQ
 # ==================================
@@ -18,22 +20,29 @@ MYAI_CLIENT = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
+
+
 # ==================================
-# AI CITIZENS -> OPENROUTER
+# AI CITIZENS -> LOCAL LLAMA.CPP
 # ==================================
 
-CITIZEN_CLIENT = OpenAI(
-
-    base_url="https://openrouter.ai/api/v1",
-
-    api_key=os.getenv(
-        "OPENROUTER_API_KEY"
-    )
-
+LOCAL_AI_URL = os.getenv(
+    "LOCAL_AI_URL",
+    "http://127.0.0.1:8080/v1"
 )
 
+LOCAL_AI_MODEL = os.getenv(
+    "LOCAL_AI_MODEL",
+    "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Q4_K_M"
+)
+
+CITIZEN_CLIENT = OpenAI(
+    api_key="local",
+    base_url=LOCAL_AI_URL
+)
+
+
 MYAI_MODEL = "openai/gpt-oss-20b"
-CITIZEN_MODEL = "openai/gpt-4o-mini"
 
 
 def ask_model(
@@ -56,7 +65,7 @@ def ask_model(
 
             client = CITIZEN_CLIENT
 
-            model = CITIZEN_MODEL
+            model = LOCAL_AI_MODEL
 
             max_tokens = 150
 
@@ -237,4 +246,6 @@ def ask_citizen(
             "=============================\n"
         )
 
-        return "⚠️ AI Citizen temporarily unavailable."
+        return (
+            "⚠️ AI Citizen temporarily unavailable."
+        )
