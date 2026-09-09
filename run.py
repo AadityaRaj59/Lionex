@@ -2013,7 +2013,7 @@ def api_chat():
 
     prompt = data.get("message", "").strip()
     chat_id = data.get("chat_id")
-    provider = data.get("provider", "local")
+    model = data.get("model", "lionv1.0")
 
 
     if not prompt or not chat_id:
@@ -2472,7 +2472,7 @@ User:
 
             reply = ask_ai(
                 full_prompt,
-                provider=provider
+                model=model
             )
 
 

@@ -6,7 +6,7 @@ load_dotenv()
 
 
 # ============================================================
-# Local Qwen Configuration
+# Lion v1.1 — Local Qwen Configuration
 # ============================================================
 
 LOCAL_AI_URL = os.getenv(
@@ -21,7 +21,7 @@ LOCAL_AI_MODEL = os.getenv(
 
 
 # ============================================================
-# Groq Configuration
+# Lion v1.0 — Groq Configuration
 # ============================================================
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -38,12 +38,13 @@ GROQ_AI_MODEL = os.getenv(
 
 
 # ============================================================
-# Local Qwen Provider
+# Lion v1.1
 # ============================================================
 
-def ask_local(messages, temperature=0.7, max_tokens=500):
+def ask_lion_v1_1(messages, temperature=0.7, max_tokens=500):
     """
-    Send a chat request to the local Qwen model.
+    Lion v1.1 inference.
+    Uses the local AI engine.
     """
 
     payload = {
@@ -54,7 +55,6 @@ def ask_local(messages, temperature=0.7, max_tokens=500):
     }
 
     try:
-
         response = requests.post(
             LOCAL_AI_URL,
             json=payload,
@@ -62,9 +62,8 @@ def ask_local(messages, temperature=0.7, max_tokens=500):
         )
 
         if not response.ok:
-
             raise RuntimeError(
-                f"Local AI returned {response.status_code}: "
+                f"Lion v1.1 returned {response.status_code}: "
                 f"{response.text}"
             )
 
@@ -73,31 +72,29 @@ def ask_local(messages, temperature=0.7, max_tokens=500):
         return data["choices"][0]["message"]["content"]
 
     except requests.RequestException as e:
-
         raise RuntimeError(
-            f"Local AI request failed: {e}"
+            f"Lion v1.1 request failed: {e}"
         )
 
     except (KeyError, IndexError, TypeError) as e:
-
         raise RuntimeError(
-            f"Unexpected Local AI response: {e}"
+            f"Unexpected Lion v1.1 response: {e}"
         )
 
 
 # ============================================================
-# Groq Provider
+# Lion v1.0
 # ============================================================
 
-def ask_groq(messages, temperature=0.7, max_tokens=500):
+def ask_lion_v1_0(messages, temperature=0.7, max_tokens=500):
     """
-    Send a chat request to Groq.
+    Lion v1.0 inference.
+    Uses the Groq AI engine.
     """
 
     if not GROQ_API_KEY:
-
         raise RuntimeError(
-            "GROQ_API_KEY is not configured."
+            "Lion v1.0 is not configured."
         )
 
     payload = {
@@ -113,7 +110,6 @@ def ask_groq(messages, temperature=0.7, max_tokens=500):
     }
 
     try:
-
         response = requests.post(
             GROQ_AI_URL,
             headers=headers,
@@ -122,9 +118,8 @@ def ask_groq(messages, temperature=0.7, max_tokens=500):
         )
 
         if not response.ok:
-
             raise RuntimeError(
-                f"Groq AI returned {response.status_code}: "
+                f"Lion v1.0 returned {response.status_code}: "
                 f"{response.text}"
             )
 
@@ -133,48 +128,41 @@ def ask_groq(messages, temperature=0.7, max_tokens=500):
         return data["choices"][0]["message"]["content"]
 
     except requests.RequestException as e:
-
         raise RuntimeError(
-            f"Groq AI request failed: {e}"
+            f"Lion v1.0 request failed: {e}"
         )
 
     except (KeyError, IndexError, TypeError) as e:
-
         raise RuntimeError(
-            f"Unexpected Groq AI response: {e}"
+            f"Unexpected Lion v1.0 response: {e}"
         )
 
 
 # ============================================================
-# Main Lionex Inference Gateway
+# Main Lion Inference Gateway
 # ============================================================
 
 def ask_ai(
     messages,
-    provider="local",
+    model="lionv1.0",
     temperature=0.7,
     max_tokens=500
 ):
     """
-    Main inference entry point for Lionex.
+    Main Lion inference gateway.
 
-    provider:
+    Lion v1.0 → primary
+    Lion v1.1 → automatic fallback
 
-        local
-            → Local Qwen model
-
-        groq
-            → Groq API
-
-    Local Qwen is the default provider.
+    Lion v1.1 → primary
+    Lion v1.0 → automatic fallback
     """
 
     # --------------------------------------------------------
-    # Convert a simple string into OpenAI-style messages
+    # Convert simple string into OpenAI-style messages
     # --------------------------------------------------------
 
     if isinstance(messages, str):
-
         messages = [
             {
                 "role": "user",
@@ -183,29 +171,78 @@ def ask_ai(
         ]
 
     # --------------------------------------------------------
-    # Select provider
+    # Normalize model name
     # --------------------------------------------------------
 
-    provider = (provider or "local").lower().strip()
+    model = (model or "lionv1.0").lower().strip()
 
-    if provider == "local":
+    # --------------------------------------------------------
+    # Select primary + fallback
+    # --------------------------------------------------------
 
-        return ask_local(
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens
-        )
+    if model == "lionv1.0":
 
-    elif provider == "groq":
+        primary = ask_lion_v1_0
+        fallback = ask_lion_v1_1
+        fallback_name = "lionv1.1"
 
-        return ask_groq(
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens
-        )
+    elif model == "lionv1.1":
+
+        primary = ask_lion_v1_1
+        fallback = ask_lion_v1_0
+        fallback_name = "lionv1.0"
 
     else:
 
         raise ValueError(
-            f"Unknown AI provider: {provider}"
+            f"Unknown Lion model: {model}"
         )
+
+    # --------------------------------------------------------
+    # Primary inference
+    # --------------------------------------------------------
+
+    try:
+
+        return primary(
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens
+        )
+
+    # --------------------------------------------------------
+    # Automatic fallback
+    # --------------------------------------------------------
+
+    except Exception as primary_error:
+
+        print(
+            f"{model} unavailable. "
+            f"Switching to {fallback_name}."
+        )
+
+        print(
+            f"Primary inference error: {primary_error}"
+        )
+
+        try:
+
+            return fallback(
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+
+        except Exception as fallback_error:
+
+            print(
+                f"{fallback_name} also unavailable."
+            )
+
+            print(
+                f"Fallback inference error: {fallback_error}"
+            )
+
+            raise RuntimeError(
+                "All Lion inference agents are unavailable."
+            )

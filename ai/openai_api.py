@@ -171,12 +171,70 @@ def ask_citizen(
     personality="You are an AI Citizen."
 ):
 
-    return ask_model(
+    try:
 
-        prompt=prompt,
+        response = CITIZEN_CLIENT.chat.completions.create(
 
-        source="citizen",
+            model=LOCAL_AI_MODEL,
 
-        system_prompt=personality
+            messages=[
 
-    )
+                {
+                    "role": "system",
+                    "content": personality
+                },
+
+                {
+                    "role": "user",
+                    "content": str(prompt)
+                }
+
+            ],
+
+            max_tokens=150,
+
+            temperature=0.7
+
+        )
+
+        if (
+            not response
+            or not response.choices
+        ):
+
+            return "⚠️ No response received."
+
+        message = (
+            response
+            .choices[0]
+            .message
+            .content
+        )
+
+        if (
+            not message
+            or not message.strip()
+        ):
+
+            return "⚠️ Empty response."
+
+        return message.strip()
+
+    except Exception as e:
+
+        print(
+            "\n===== CITIZEN AI ERROR ====="
+        )
+
+        print(
+            "ERROR:",
+            e
+        )
+
+        traceback.print_exc()
+
+        print(
+            "=============================\n"
+        )
+
+        return "⚠️ AI Citizen temporarily unavailable."
