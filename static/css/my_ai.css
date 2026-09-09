@@ -1354,3 +1354,95 @@ body::before{
     transform:scale(.98);
 
 }
+
+/* ==========================================
+   AI PROVIDER SELECTOR
+========================================== */
+
+.provider-selector{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    margin-right:12px;
+
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    background:
+        rgba(255,255,255,.04);
+
+    border:
+        1px solid rgba(255,255,255,.08);
+
+    backdrop-filter:blur(20px);
+
+    -webkit-backdrop-filter:blur(20px);
+
+    transition:
+        border-color .25s ease,
+        background .25s ease;
+
+}
+
+.provider-selector:hover{
+
+    background:
+        rgba(255,255,255,.07);
+
+    border-color:
+        rgba(255,255,255,.15);
+
+}
+
+.provider-label{
+
+    font-size:11px;
+
+    font-weight:600;
+
+    letter-spacing:.6px;
+
+    text-transform:uppercase;
+
+    opacity:.55;
+
+}
+
+.provider-select{
+
+    appearance:none;
+
+    -webkit-appearance:none;
+
+    border:none;
+
+    outline:none;
+
+    cursor:pointer;
+
+    color:#ffffff;
+
+    background:transparent;
+
+    font-family:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    padding-right:2px;
+
+}
+
+.provider-select option{
+
+    color:#111111;
+
+    background:#ffffff;
+
+}
