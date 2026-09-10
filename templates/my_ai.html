@@ -192,7 +192,9 @@
         onclick="quickPrompt('Generate an image')"
     >
 
-        <div class="feature-preview image-preview"></div>
+        <div class="feature-preview image-preview">
+        <canvas id="imageGenCanvas" data-animation="beach"></canvas>
+    </div>
 
         <div class="feature-content">
 
@@ -214,22 +216,24 @@
 
     <div
         class="feature-card"
-        onclick="quickPrompt('Help me code')"
+        onclick="quickPrompt('Generate a video')"
     >
 
-        <div class="feature-preview code-preview"></div>
+        <div class="feature-preview code-preview">
+        <canvas id="videoGenCanvas" data-animation="mountains"></canvas>
+    </div>
 
         <div class="feature-content">
 
             <h3>
 
-                Coding
+                Video Generation
 
             </h3>
 
             <p>
 
-                Build, debug and optimize software.
+                Turn ideas into cinematic motion.
 
             </p>
 
@@ -239,22 +243,24 @@
 
     <div
         class="feature-card"
-        onclick="quickPrompt('Research anything')"
+        onclick="quickPrompt('Talk to My AI')"
     >
 
-        <div class="feature-preview research-preview"></div>
+        <div class="feature-preview research-preview">
+        <canvas id="conversationCanvas" data-animation="ai"></canvas>
+    </div>
 
         <div class="feature-content">
 
             <h3>
 
-                Deep Research
+                AI Conversation
 
             </h3>
 
             <p>
 
-                Analyze information across multiple sources.
+                Think, explore and collaborate with AI.
 
             </p>
 
@@ -264,22 +270,24 @@
 
     <div
         class="feature-card"
-        onclick="quickPrompt('Summarize this document')"
+        onclick="quickPrompt('Open Creator Studio')"
     >
 
-        <div class="feature-preview docs-preview"></div>
+        <div class="feature-preview docs-preview">
+        <canvas id="creatorCanvas" data-animation="creator"></canvas>
+    </div>
 
         <div class="feature-content">
 
             <h3>
 
-                Documents
+                Creator Studio
 
             </h3>
 
             <p>
 
-                Summarize and understand long documents.
+                Create, edit and publish.
 
             </p>
 
