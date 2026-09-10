@@ -75,8 +75,7 @@ from ai.ai_dm import generate_ai_reply
 from ai.ai_worker import ai_post_worker
 from ai.router import handle_ai
 from ai.openai_api import ask_citizen
-from ai.inference import ask_ai
-
+from ai.inference import ask_ai, ask_vision
 from ai.memory import (
     save_memory,
     get_memory_text,
@@ -2015,9 +2014,25 @@ def api_chat():
     chat_id = data.get("chat_id")
     model = data.get("model", "lionv1.0")
 
+    # Optional image sent by MyAI frontend.
+    # The browser sends this as a data:image/... base64 URL.
+    image_data = data.get("image_data")
 
-    if not prompt or not chat_id:
+    has_image = (
+        isinstance(image_data, str)
+        and image_data.startswith("data:image/")
+    )
+
+    # Allow image-only messages.
+    if not prompt and not has_image:
         return {"error": "invalid"}, 400
+
+    # Prevent unexpectedly huge JSON/image payloads.
+    if has_image and len(image_data) > 12_000_000:
+        return {
+            "error": "image_too_large",
+            "message": "Image is too large. Please use a smaller image."
+        }, 413
 
 
     # ================= SAVE USER MESSAGE =================
@@ -2217,7 +2232,12 @@ def api_chat():
 
     # ================= FINAL IMAGE DECISION =================
 
-    if is_code_request:
+    if has_image:
+        # An attached image is an analysis request.
+        # Never send it to the text-to-image generator.
+        is_image_request = False
+
+    elif is_code_request:
         is_image_request = False
 
     else:
@@ -2454,6 +2474,96 @@ Conversation History:
 User:
 {prompt}
 """
+
+
+    # ================= IMAGE VISION =================
+
+    if has_image:
+
+        vision_messages = [
+
+            {
+                "role": "system",
+                "content": (
+                    "You are Solace, the vision-capable AI inside Lionex. "
+                    "Analyze the attached image carefully and answer the "
+                    "user's request. Describe visible objects, people, "
+                    "text, diagrams, charts, layout, colors, and relevant "
+                    "details when useful. Do not invent details that are "
+                    "not visible. If text is present, read it accurately. "
+                    "If the user asks a question about the image, answer "
+                    "that question directly. Use plain text only."
+                )
+            },
+
+            {
+                "role": "user",
+                "content": [
+
+                    {
+                        "type": "text",
+                        "text": full_prompt
+                    },
+
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": image_data
+                        }
+                    }
+
+                ]
+            }
+
+        ]
+
+        try:
+
+            reply = ask_vision(
+                vision_messages,
+                temperature=0.4,
+                max_tokens=700
+            )
+
+            if not reply:
+                reply = "⚠️ I couldn't analyze the image."
+
+            conn.execute("""
+                INSERT INTO chat_messages
+                (
+                    conversation_id,
+                    role,
+                    content
+                )
+                VALUES (?, ?, ?)
+            """, (
+                chat_id,
+                "assistant",
+                reply
+            ))
+
+            conn.commit()
+            conn.close()
+
+            return {
+                "reply": reply
+            }
+
+        except Exception as e:
+
+            print(
+                "SOLACE VISION ERROR:",
+                e
+            )
+
+            conn.close()
+
+            return {
+                "reply": (
+                    "⚠️ I couldn't analyze this image. "
+                    "The vision model may not be available."
+                )
+            }
 
 
     # ================= CLOSE DATABASE =================

@@ -576,12 +576,22 @@ async function send() {
     const text =
     input.value.trim();
 
-    if (!text || !currentChat) {
+    const hasImageAttachment =
+    !!selectedFile &&
+    selectedFile.type.startsWith("image/");
 
+    /*
+     * Allow:
+     * 1. Normal text
+     * 2. Image + text
+     * 3. Image-only messages
+     */
+    if ((!text && !hasImageAttachment) || !currentChat) {
         return;
-
     }
 
+    const userPrompt =
+    text || "Analyze this image and describe what you see.";
 
     messages.classList.add("active");
 
@@ -599,7 +609,6 @@ async function send() {
 
     }
 
-
     const userMsg =
     document.createElement("div");
 
@@ -607,44 +616,133 @@ async function send() {
     "msg user";
 
     userMsg.innerHTML =
-    text.replace(/\n/g,"<br>");
+    hasImageAttachment
+
+    ? `
+        <div class="user-image-attachment">
+            <img
+                src="${URL.createObjectURL(selectedFile)}"
+                alt="Attached image"
+                style="max-width:220px;max-height:220px;border-radius:12px;display:block;margin-bottom:8px;"
+            >
+            ${text ? `<div>${text.replace(/\n/g,"<br>")}</div>` : ""}
+        </div>
+      `
+
+    : text.replace(/\n/g,"<br>");
 
     messages.appendChild(userMsg);
 
     input.value = "";
 
+    /*
+     * IMAGE INTENT
+     *
+     * Generation is intentionally strict.
+     * Words such as "image", "picture", "art", etc.
+     * alone must NOT trigger image generation.
+     *
+     * If an image is attached, the request is sent to
+     * the vision pipeline instead of the image generator.
+     */
+    const lowerText =
+    text.toLowerCase();
 
-    const imageKeywords = [
+    const generationPhrases = [
 
-        "image",
-
+        "generate an image",
+        "generate a image",
         "generate image",
 
-        "draw",
+        "create an image",
+        "create a image",
+        "create image",
 
-        "art",
+        "make an image",
+        "make a image",
+        "make image",
 
-        "poster",
+        "draw an image",
+        "draw a image",
+        "draw image",
 
-        "logo",
+        "generate a picture",
+        "generate picture",
 
-        "illustration",
+        "create a picture",
+        "create picture",
 
-        "picture",
+        "make a picture",
+        "make picture",
 
-        "wallpaper",
+        "generate a photo",
+        "generate photo",
 
-        "create image"
+        "create a photo",
+        "create photo",
+
+        "make a photo",
+        "make photo",
+
+        "generate a logo",
+        "generate logo",
+
+        "create a logo",
+        "create logo",
+
+        "make a logo",
+        "make logo",
+
+        "generate a poster",
+        "generate poster",
+
+        "create a poster",
+        "create poster",
+
+        "make a poster",
+        "make poster",
+
+        "generate a wallpaper",
+        "generate wallpaper",
+
+        "create a wallpaper",
+        "create wallpaper",
+
+        "make a wallpaper",
+        "make wallpaper",
+
+        "draw a portrait",
+        "draw portrait",
+
+        "create artwork",
+        "create art",
+
+        "generate artwork",
+        "generate art"
 
     ];
 
-    const isImageRequest =
-    imageKeywords.some(keyword =>
-        text
-        .toLowerCase()
-        .includes(keyword)
+    const isExplicitGeneration =
+    generationPhrases.some(
+        phrase => lowerText.includes(phrase)
     );
 
+    /*
+     * IMPORTANT:
+     * An attached image always takes priority over the
+     * normal image-generation UI for now.
+     *
+     * This prevents:
+     *
+     * "Tell me about this image"
+     *
+     * from becoming:
+     *
+     * "Generating image..."
+     */
+    const isImageGeneration =
+    !hasImageAttachment &&
+    isExplicitGeneration;
 
     const aiMsg =
     document.createElement("div");
@@ -653,7 +751,7 @@ async function send() {
     "msg ai";
 
     aiMsg.innerHTML =
-    isImageRequest
+    isImageGeneration
 
     ? `
 
@@ -691,7 +789,116 @@ async function send() {
     messages.scrollHeight;
 
 
+    /*
+     * Convert the selected image into a compact data URL.
+     *
+     * Resize large images in the browser so we don't send
+     * massive payloads to Flask.
+     */
+    async function imageToDataURL(file) {
+
+        return new Promise((resolve, reject) => {
+
+            const reader =
+            new FileReader();
+
+            reader.onload = function(event) {
+
+                const img =
+                new Image();
+
+                img.onload = function() {
+
+                    const MAX_SIZE = 1600;
+
+                    let width =
+                    img.naturalWidth;
+
+                    let height =
+                    img.naturalHeight;
+
+                    if (
+                        width > MAX_SIZE ||
+                        height > MAX_SIZE
+                    ) {
+
+                        const scale =
+                        Math.min(
+                            MAX_SIZE / width,
+                            MAX_SIZE / height
+                        );
+
+                        width =
+                        Math.round(width * scale);
+
+                        height =
+                        Math.round(height * scale);
+
+                    }
+
+                    const canvas =
+                    document.createElement("canvas");
+
+                    canvas.width =
+                    width;
+
+                    canvas.height =
+                    height;
+
+                    const ctx =
+                    canvas.getContext("2d");
+
+                    ctx.drawImage(
+                        img,
+                        0,
+                        0,
+                        width,
+                        height
+                    );
+
+                    /*
+                     * JPEG keeps requests reasonably small
+                     * while preserving enough visual detail
+                     * for normal image analysis/OCR.
+                     */
+                    resolve(
+                        canvas.toDataURL(
+                            "image/jpeg",
+                            0.82
+                        )
+                    );
+
+                };
+
+                img.onerror =
+                reject;
+
+                img.src =
+                event.target.result;
+
+            };
+
+            reader.onerror =
+            reject;
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+
     try {
+
+        let imageData =
+        null;
+
+        if (hasImageAttachment) {
+
+            imageData =
+            await imageToDataURL(selectedFile);
+
+        }
 
         const response =
         await fetch(
@@ -711,11 +918,18 @@ async function send() {
 
                 body:JSON.stringify({
 
-                    message:text,
+                    message:userPrompt,
 
                     chat_id:currentChat,
 
-                    model:document.getElementById("aiProvider").value
+                    model:document.getElementById("aiProvider").value,
+
+                    image_data:imageData,
+
+                    image_name:
+                    hasImageAttachment
+                    ? selectedFile.name
+                    : null
 
                 })
 
@@ -870,6 +1084,15 @@ async function send() {
         </div>
 
         `;
+
+    }
+
+    /*
+     * Clear the selected attachment after sending.
+     */
+    if (hasImageAttachment) {
+
+        removeFile();
 
     }
 

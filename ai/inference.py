@@ -83,6 +83,56 @@ def ask_lion_v1_1(messages, temperature=0.7, max_tokens=500):
 
 
 # ============================================================
+# Lion Vision — Local Qwen2.5-VL
+# ============================================================
+
+def ask_vision(messages, temperature=0.4, max_tokens=700):
+    """
+    Vision inference for image understanding.
+
+    This deliberately uses Lion v1.1 directly because the
+    local Qwen2.5-VL model is the vision-capable engine.
+
+    No automatic Groq fallback is used here because the
+    fallback text model cannot receive the image.
+    """
+
+    payload = {
+        "model": LOCAL_AI_MODEL,
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens
+    }
+
+    try:
+        response = requests.post(
+            LOCAL_AI_URL,
+            json=payload,
+            timeout=120
+        )
+
+        if not response.ok:
+            raise RuntimeError(
+                f"Lion Vision returned {response.status_code}: "
+                f"{response.text}"
+            )
+
+        data = response.json()
+
+        return data["choices"][0]["message"]["content"]
+
+    except requests.RequestException as e:
+        raise RuntimeError(
+            f"Lion Vision request failed: {e}"
+        )
+
+    except (KeyError, IndexError, TypeError) as e:
+        raise RuntimeError(
+            f"Unexpected Lion Vision response: {e}"
+        )
+
+
+# ============================================================
 # Lion v1.0
 # ============================================================
 
