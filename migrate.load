@@ -1,0 +1,12 @@
+LOAD DATABASE
+     FROM sqlite:///mnt/c/Lionex/users.db
+     INTO postgresql://lionex:aman%402005@localhost:5432/lionex
+
+WITH include no drop,
+     create tables,
+     create indexes,
+     reset sequences,
+     foreign keys
+
+SET work_mem to '64MB',
+    maintenance_work_mem to '256MB';
