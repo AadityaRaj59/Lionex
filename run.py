@@ -4032,7 +4032,7 @@ def send_message():
     if "user" not in session:
         return {"error": "login required"}, 401
 
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     sender = session["user"]
     receiver = data.get("to")
@@ -4043,71 +4043,85 @@ def send_message():
 
     conn = db()
 
-    u1, u2 = sorted([sender, receiver])
+    try:
+        u1, u2 = sorted([sender, receiver])
 
-    connection = conn.execute("""
-        SELECT 1
-        FROM connections
-        WHERE user1=%s AND user2=%s
-    """, (u1, u2)).fetchone()
+        connection = conn.execute("""
+            SELECT 1
+            FROM connections
+            WHERE user1=%s AND user2=%s
+        """, (u1, u2)).fetchone()
 
-    if not connection:
-        conn.close()
-        return {"error": "not connected"}, 403
+        if not connection:
+            return {"error": "not connected"}, 403
 
-    conn.execute("""
-        INSERT INTO messages
-        (
+        # Get the real Lionex user ID for AI memory.
+        user_row = conn.execute("""
+            SELECT id
+            FROM users
+            WHERE username=%s
+        """, (sender,)).fetchone()
+
+        user_id = user_row["id"] if user_row else None
+
+        # Save user's message first.
+        conn.execute("""
+            INSERT INTO messages
+            (
+                sender,
+                receiver,
+                content
+            )
+            VALUES (%s, %s, %s)
+        """, (
             sender,
             receiver,
             content
-        )
-        VALUES (%s, %s, %s)
-    """, (
-        sender,
-        receiver,
-        content
-    ))
+        ))
 
-    from ai.ai_profiles import AI_PROFILES
+        # ================= AI CITIZEN REPLY =================
 
-    # ================= AI REPLY =================
+        if receiver in AI_PROFILES:
 
-    if receiver in AI_PROFILES:
-
-        try:
-
-            ai_reply = generate_ai_reply(
-                ai_name=receiver,
-                user_message=content,
-                username=sender
-            )
-
-            conn.execute("""
-                INSERT INTO messages
-                (
-                    sender,
-                    receiver,
-                    content
+            try:
+                ai_reply = generate_ai_reply(
+                    ai_name=receiver,
+                    user_message=content,
+                    username=sender,
+                    user_id=user_id
                 )
-                VALUES (%s, %s, %s)
-            """, (
-                receiver,
-                sender,
-                ai_reply
-            ))
 
-        except Exception as e:
+                conn.execute("""
+                    INSERT INTO messages
+                    (
+                        sender,
+                        receiver,
+                        content
+                    )
+                    VALUES (%s, %s, %s)
+                """, (
+                    receiver,
+                    sender,
+                    ai_reply
+                ))
 
-            print(
-                f"AI DM ERROR [{receiver}]",
-                e
-            )
+            except Exception as e:
+                print(
+                    f"AI DM ERROR [{receiver}]",
+                    e
+                )
 
-    conn.commit()
-    conn.close()
+        conn.commit()
 
-    return {"status": "sent"}
+        return {"status": "sent"}
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
 
 # ================== ACCEPT REQUEST =================
 @app.route("/accept/<int:req_id>")
