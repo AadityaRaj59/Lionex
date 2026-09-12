@@ -80,6 +80,7 @@ from ai.memory import (
     get_memory_text,
     forget_text
 )
+from ai.lionex_identity import get_lionex_identity_prompt
 
 # =====================================================
 # ROOT
@@ -294,42 +295,35 @@ def init_db():
 
     user_upgrades = [
 
-        "ALTER TABLE users ADD COLUMN banner_pic TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS banner_pic TEXT",
 
-        "ALTER TABLE users ADD COLUMN website TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS website TEXT",
 
-        "ALTER TABLE users ADD COLUMN location TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS location TEXT",
 
-        "ALTER TABLE users ADD COLUMN education TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS education TEXT",
 
-        "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS verified INTEGER DEFAULT 0",
 
-        "ALTER TABLE users ADD COLUMN deleted INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted INTEGER DEFAULT 0",
 
-        "ALTER TABLE users ADD COLUMN banned INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS banned INTEGER DEFAULT 0",
 
-        "ALTER TABLE users ADD COLUMN hidden INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS hidden INTEGER DEFAULT 0",
 
-        "ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'user'",
 
-        "ALTER TABLE users ADD COLUMN last_seen TEXT",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen TEXT",
 
-        "ALTER TABLE users ADD COLUMN google_id TEXT UNIQUE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT",
 
-        "ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local'"
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'local'"
     ]
 
 
     for query in user_upgrades:
 
-        try:
-
-            cur.execute(query)
-
-        except Exception:
-
-            # Column already exists
-            pass
+        cur.execute(query)
 
 
     # =========================================================
@@ -2434,6 +2428,11 @@ You adapt naturally to the user's language and communication style.
 """
 
 
+    # ================= PROTECTED LIONEX KNOWLEDGE =================
+
+    protected_identity = get_lionex_identity_prompt()
+
+
     # ================= SOLACE SYSTEM PROMPT =================
 
     full_prompt = f"""
@@ -2442,7 +2441,22 @@ You adapt naturally to the user's language and communication style.
 You are SOLACE.
 
 You are the official AI intelligence system inside Lionex.
-You are also known as MyAI by users
+You are also known as MyAI by users.
+
+You are Lionex-aware.
+
+You understand Lionex as a product, its ecosystem, its AI Citizens,
+its users, its creators, its products and its long-term direction.
+
+Your purpose as MyAI is not merely to answer questions. You are the
+user's intelligent companion inside Lionex. Help the user understand,
+build, improve, navigate and make decisions around Lionex when relevant.
+
+For Lionex-related questions, use the protected Lionex knowledge below
+as authoritative organizational context.
+
+Protected Lionex Knowledge:
+{protected_identity}
 
 Current User:
 {session['user']}
