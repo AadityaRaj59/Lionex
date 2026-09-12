@@ -444,6 +444,7 @@ def get_payment_order(
             AND user = %s
 
             LIMIT 1
+            FOR UPDATE
             """,
             (
                 order_code,
@@ -524,11 +525,6 @@ def submit_payment_for_verification(
         # =================================================
         # BEGIN WRITE TRANSACTION
         # =================================================
-
-        conn.execute(
-            "BEGIN IMMEDIATE"
-        )
-
 
         # =================================================
         # FETCH ORDER OWNED BY CURRENT USER

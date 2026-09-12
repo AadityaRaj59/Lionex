@@ -159,11 +159,6 @@ def register_payment_routes(
             # LOCK DATABASE FOR ATOMIC APPROVAL
             # =============================================
 
-            conn.execute(
-                "BEGIN IMMEDIATE"
-            )
-
-
             # =============================================
             # FETCH PAYMENT ORDER
             # =============================================
@@ -183,9 +178,11 @@ def register_payment_routes(
 
                 FROM studio_payment_orders
 
-                WHERE order_code = ?
+                WHERE order_code = %s
 
                 LIMIT 1
+                FOR UPDATE
+                FOR UPDATE
                 """,
                 (
                     order_code,
@@ -267,7 +264,7 @@ def register_payment_routes(
 
                 FROM studio_credit_transactions
 
-                WHERE payment_order_id = ?
+                WHERE payment_order_id = %s
 
                 LIMIT 1
                 """,
@@ -297,16 +294,17 @@ def register_payment_routes(
 
             conn.execute(
                 """
-                INSERT OR IGNORE INTO
+                INSERT INTO
                 studio_credit_wallets
                 (
-                    user,
+                    "user",
                     balance,
                     lifetime_purchased,
                     lifetime_used
                 )
 
-                VALUES (?, 0, 0, 0)
+                VALUES (%s, 0, 0, 0)
+                ON CONFLICT ("user") DO NOTHING
                 """,
                 (
                     order["user"],
@@ -324,7 +322,7 @@ def register_payment_routes(
 
                 FROM studio_credit_wallets
 
-                WHERE user = ?
+                WHERE user = %s
 
                 LIMIT 1
                 """,
@@ -365,15 +363,15 @@ def register_payment_routes(
 
                 SET
 
-                    balance = ?,
+                    balance = %s,
 
                     lifetime_purchased =
-                        lifetime_purchased + ?,
+                        lifetime_purchased + %s,
 
                     updated_at =
                         CURRENT_TIMESTAMP
 
-                WHERE user = ?
+                WHERE user = %s
                 """,
                 (
                     balance_after,
@@ -401,7 +399,7 @@ def register_payment_routes(
                     description
                 )
 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     order["user"],
@@ -441,11 +439,11 @@ def register_payment_routes(
                     verified_at =
                         CURRENT_TIMESTAMP,
 
-                    verified_by = ?,
+                    verified_by = %s,
 
                     rejection_reason = NULL
 
-                WHERE id = ?
+                WHERE id = %s
                 AND status = 'pending'
                 """,
                 (
@@ -600,11 +598,6 @@ def register_payment_routes(
 
         try:
 
-            conn.execute(
-                "BEGIN IMMEDIATE"
-            )
-
-
             order = conn.execute(
                 """
                 SELECT
@@ -616,7 +609,7 @@ def register_payment_routes(
 
                 FROM studio_payment_orders
 
-                WHERE order_code = ?
+                WHERE order_code = %s
 
                 LIMIT 1
                 """,
@@ -665,11 +658,11 @@ def register_payment_routes(
                     verified_at =
                         CURRENT_TIMESTAMP,
 
-                    verified_by = ?,
+                    verified_by = %s,
 
-                    rejection_reason = ?
+                    rejection_reason = %s
 
-                WHERE id = ?
+                WHERE id = %s
                 AND status = 'pending'
                 """,
                 (

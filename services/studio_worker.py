@@ -39,10 +39,6 @@ def claim_next_job():
         # Prevent multiple workers from claiming
         # the same queued job.
 
-        conn.execute(
-            "BEGIN IMMEDIATE"
-        )
-
         job = conn.execute(
             """
             SELECT
@@ -65,6 +61,7 @@ def claim_next_job():
                 id ASC
 
             LIMIT 1
+            FOR UPDATE SKIP LOCKED
             """
         ).fetchone()
 
@@ -96,7 +93,7 @@ def claim_next_job():
                 progress = 10,
                 error_message = NULL
 
-            WHERE id = ?
+            WHERE id = %s
             AND status = 'queued'
             """,
             (
@@ -166,9 +163,9 @@ def update_job_progress(
             """
             UPDATE studio_jobs
 
-            SET progress = ?
+            SET progress = %s
 
-            WHERE id = ?
+            WHERE id = %s
             AND status = 'processing'
             """,
             (
@@ -265,14 +262,14 @@ def complete_image_job(
             )
 
             VALUES (
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
             )
             """,
             (
@@ -315,12 +312,12 @@ def complete_image_job(
             SET
                 status = 'completed',
                 progress = 100,
-                provider = ?,
-                model = ?,
+                provider = %s,
+                model = %s,
                 completed_at = CURRENT_TIMESTAMP,
                 error_message = NULL
 
-            WHERE id = ?
+            WHERE id = %s
             """,
             (
                 result.get(
@@ -399,10 +396,10 @@ def fail_job(
             SET
                 status = 'failed',
                 progress = 0,
-                error_message = ?,
+                error_message = %s,
                 completed_at = CURRENT_TIMESTAMP
 
-            WHERE id = ?
+            WHERE id = %s
             """,
             (
                 error_message,
