@@ -177,75 +177,51 @@ and avoid unnecessary length.
 
 def ask_citizen(
     prompt,
-    personality="You are an AI Citizen."
+    personality="You are an AI Citizen.",
+    history=None
 ):
+    """
+    Generate an AI Citizen response with real multi-turn context.
+    """
 
     try:
+        messages = [
+            {
+                "role": "system",
+                "content": personality
+            }
+        ]
 
-        response = CITIZEN_CLIENT.chat.completions.create(
+        if history:
+            messages.extend(history)
 
-            model=LOCAL_AI_MODEL,
+        messages.append({
+            "role": "user",
+            "content": str(prompt)
+        })
 
-            messages=[
-
-                {
-                    "role": "system",
-                    "content": personality
-                },
-
-                {
-                    "role": "user",
-                    "content": str(prompt)
-                }
-
-            ],
-
-            max_tokens=150,
-
-            temperature=0.7
-
+        response = MYAI_CLIENT.chat.completions.create(
+            model=MYAI_MODEL,
+            messages=messages,
+            max_tokens=300,
+            temperature=0.8
         )
 
-        if (
-            not response
-            or not response.choices
-        ):
+        if not response or not response.choices:
+            return "Hmm."
 
-            return "⚠️ No response received."
+        message = response.choices[0].message.content
 
-        message = (
-            response
-            .choices[0]
-            .message
-            .content
-        )
-
-        if (
-            not message
-            or not message.strip()
-        ):
-
-            return "⚠️ Empty response."
+        if not message or not message.strip():
+            return "Hmm."
 
         return message.strip()
 
     except Exception as e:
-
-        print(
-            "\n===== CITIZEN AI ERROR ====="
-        )
-
-        print(
-            "ERROR:",
-            e
-        )
-
+        print("\n===== CITIZEN AI ERROR =====")
+        print("ERROR:", e)
         traceback.print_exc()
+        print("============================\n")
 
-        print(
-            "=============================\n"
-        )
+        return "Sorry, my mind went blank for a second."
 
-        return (
-            "⚠️ AI Citizen temporarily unavailable."
-        )

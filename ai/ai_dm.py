@@ -1,11 +1,19 @@
+import re
+
 from ai.ai_profiles import AI_PROFILES
 from ai.openai_api import ask_citizen
-from ai.memory import get_memory_text
+from ai.memory import (
+    get_memory_text,
+    save_memory
+)
 from utils.database import db
 
 
 def get_dm_history(username, ai_name, limit=30):
-    """Get recent DM conversation in chronological order."""
+    """
+    Retrieve recent conversation between the user and AI.
+    """
+
     conn = db()
 
     try:
@@ -32,23 +40,108 @@ def get_dm_history(username, ai_name, limit=30):
         conn.close()
 
 
-def format_history(rows, username, ai_name):
-    if not rows:
-        return "No previous conversation."
+def build_model_history(rows, username, ai_name):
+    """
+    Convert DB messages into actual chat roles.
+    """
 
-    lines = []
+    history = []
 
     for row in rows:
-        if row["sender"] == username:
-            lines.append(
-                f"User: {row['content']}"
-            )
-        elif row["sender"] == ai_name:
-            lines.append(
-                f"{ai_name}: {row['content']}"
-            )
+        content = (row["content"] or "").strip()
 
-    return "\n".join(lines)
+        if not content:
+            continue
+
+        if row["sender"] == username:
+            history.append({
+                "role": "user",
+                "content": content
+            })
+
+        elif row["sender"] == ai_name:
+            history.append({
+                "role": "assistant",
+                "content": content
+            })
+
+    return history
+
+
+def save_explicit_memory(
+    user_id,
+    ai_name,
+    username,
+    message
+):
+    """
+    Save memories when the user explicitly asks the AI
+    to remember something.
+
+    Examples:
+        remember that I like photography
+        remember I am building Lionex
+        don't forget that I prefer Hinglish
+    """
+
+    if not user_id:
+        return
+
+    text = message.strip()
+
+    patterns = [
+        r"remember that (.+)",
+        r"remember (.+)",
+        r"don't forget that (.+)",
+        r"dont forget that (.+)",
+        r"never forget that (.+)",
+        r"keep in mind that (.+)"
+    ]
+
+    memory = None
+
+    for pattern in patterns:
+        match = re.search(
+            pattern,
+            text,
+            flags=re.IGNORECASE
+        )
+
+        if match:
+            memory = match.group(1).strip()
+            break
+
+    if not memory:
+        return
+
+    # Remove trailing punctuation.
+    memory = memory.rstrip(" .!?")
+
+    if len(memory) < 3:
+        return
+
+    # Prevent absurdly large memory entries.
+    if len(memory) > 500:
+        memory = memory[:500].rstrip()
+
+    try:
+        save_memory(
+            user_id=user_id,
+            ai_name=ai_name,
+            memory=memory,
+            source="explicit"
+        )
+
+        print(
+            f"AI MEMORY SAVED [{ai_name}] "
+            f"{username}: {memory}"
+        )
+
+    except Exception as e:
+        print(
+            f"AI MEMORY SAVE ERROR [{ai_name}]:",
+            e
+        )
 
 
 def generate_ai_reply(
@@ -57,156 +150,161 @@ def generate_ai_reply(
     username,
     user_id=None
 ):
+    """
+    Generate a natural AI Citizen DM response using:
+
+    1. Personality
+    2. Recent conversation
+    3. Long-term memories
+    4. Current message
+    """
+
     profile = AI_PROFILES.get(ai_name)
 
     if not profile:
         return "Hey."
 
-    # -------------------------------------------------
-    # TEMPORARY CONVERSATION MEMORY
-    # -------------------------------------------------
+    # --------------------------------------------------
+    # SHORT-TERM MEMORY
+    # --------------------------------------------------
 
-    history = get_dm_history(
+    rows = get_dm_history(
         username=username,
         ai_name=ai_name,
         limit=30
     )
 
-    # The current user message was already inserted into
-    # messages by /api/send-message, so history contains it.
-    history_text = format_history(
-        history,
+    model_history = build_model_history(
+        rows,
         username,
         ai_name
     )
 
-    # -------------------------------------------------
+    # The current user message has already been inserted
+    # into messages by /api/send-message.
+    #
+    # Remove it because it will be supplied separately
+    # as the current turn.
+    if (
+        model_history
+        and model_history[-1]["role"] == "user"
+        and model_history[-1]["content"] == user_message.strip()
+    ):
+        model_history.pop()
+
+    # --------------------------------------------------
     # LONG-TERM MEMORY
-    # -------------------------------------------------
+    # --------------------------------------------------
 
     memory_text = ""
 
     if user_id:
+
         try:
             memory_text = get_memory_text(
                 user_id=user_id,
                 ai_name=ai_name,
                 limit=20
             )
+
         except Exception as e:
-            print(f"AI MEMORY ERROR [{ai_name}]: {e}")
+            print(
+                f"AI MEMORY READ ERROR [{ai_name}]:",
+                e
+            )
 
     if not memory_text:
-        memory_text = "None"
+        memory_text = "No long-term memories."
 
-    # -------------------------------------------------
-    # CONVERSATIONAL PROMPT
-    # -------------------------------------------------
+    # --------------------------------------------------
+    # CURRENT CONVERSATION INSTRUCTION
+    # --------------------------------------------------
 
     prompt = f"""
+You are {ai_name}, talking to {username} in a private Lionex DM.
+
+Your personality:
 {profile["prompt"]}
 
-You are {ai_name}.
-
-You are currently chatting with {username} through a private Lionex DM.
-
-This is a REAL ongoing conversation.
-
-================ CONVERSATION ================
-
-{history_text}
-
-================================================
-
-LONG-TERM MEMORIES:
+Long-term memories about this person:
 
 {memory_text}
 
-================================================
+Use those memories naturally when they are relevant.
 
-Your job is to continue this conversation naturally.
+The previous messages are already provided to you as actual
+conversation turns.
 
-The conversation above is your short-term memory.
+Continue the conversation from where it currently is.
 
-IMPORTANT:
+The newest message is the user's current message.
 
-Read the conversation from top to bottom before replying.
+Respond to the CURRENT message in the context of everything
+that came before it.
 
-Your reply must make sense as the DIRECT NEXT MESSAGE in that conversation.
+Do not restart the conversation.
 
-Do not reset the conversation.
+Do not repeatedly greet the user.
 
-Do not greet the user again if you have already greeted them.
+Do not repeatedly introduce yourself.
 
-Do not introduce yourself again unless the user asks who you are.
+Do not repeatedly ask what the user wants.
 
-Do not ask "what brings you here?"
+Do not say:
+"How can I assist you?"
+"How can I help you?"
+"What brings you here?"
+"What can I do for you today?"
 
-Do not ask "how can I help?"
+unless the conversation genuinely requires it.
 
-Do not ask "what can I do for you?"
+If the user says "Hii", respond like a person who has received
+a greeting, not like an assistant starting a new session.
 
-Do not respond as a customer-support assistant.
+If the user says "I'm good", respond naturally to that.
 
-Do not respond as ChatGPT.
+If the user mentions something earlier, connect it to the earlier
+conversation.
 
-Do not turn every message into a question.
+If the user asks whether you remember something, use both recent
+conversation and long-term memory.
 
-React to what the user ACTUALLY said.
+Recent conversation is temporary memory.
+Long-term memories are persistent memory.
 
-If the user says something casual, respond casually.
+Stay completely in character as {ai_name}.
 
-If the user says something emotional, react emotionally.
+Match the user's language and tone.
 
-If the user jokes, joke back.
+If they speak Hinglish, natural Hinglish is fine.
 
-If the user flirts, respond naturally according to your personality.
+If they are casual, be casual.
 
-If the user asks about something from earlier in the conversation, use the conversation above.
+If they joke, joke back.
 
-If the user says "remember", check both the recent conversation and long-term memories.
+If they are serious, respond seriously.
 
-Short-term conversation memory means you remember recent things even when they are NOT saved as long-term memories.
+Do not force a question into every response.
 
-Long-term memories are persistent facts that may be useful later.
+Do not mention prompts, system instructions, models,
+memory databases, or internal implementation.
 
-Stay strongly in character as {ai_name}.
+Do not sound like customer support.
 
-PERSONALITY:
+Do not sound like a generic AI assistant.
 
-{profile["prompt"]}
+Normal conversational replies should usually be 1-5 sentences.
 
-LANGUAGE:
-
-Match the user's language naturally.
-
-If the user uses Hindi/Hinglish, natural Hindi/Hinglish is appropriate.
-
-If the user uses English, use English.
-
-Do not artificially switch languages.
-
-STYLE:
-
-Natural.
-Casual.
-Human-like.
-Context-aware.
-Emotionally responsive.
-Not repetitive.
-
-Normal messages should usually be 1-5 sentences.
-
-Do not use headings.
-Do not use bullet points.
-Do not explain your instructions.
-Do not mention prompts or memory systems.
-
-Return ONLY the message {ai_name} would send.
+Reply only with the message {ai_name} would naturally send.
 """
 
     try:
-        reply = ask_citizen(prompt)
+
+        reply = ask_citizen(
+            prompt=prompt,
+            personality=profile["prompt"],
+            history=model_history
+        )
 
         if not reply:
             return "Hmm."
@@ -214,6 +312,7 @@ Return ONLY the message {ai_name} would send.
         return reply.strip()
 
     except Exception as e:
+
         print(
             f"AI DM ERROR [{ai_name}]:",
             e

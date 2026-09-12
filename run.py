@@ -70,7 +70,7 @@ from auth.oauth import init_oauth
 
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
-from ai.ai_dm import generate_ai_reply
+from ai.ai_dm import generate_ai_reply, save_explicit_memory
 from ai.ai_worker import ai_post_worker
 from ai.router import handle_ai
 from ai.openai_api import ask_citizen
@@ -4084,6 +4084,13 @@ def send_message():
         if receiver in AI_PROFILES:
 
             try:
+                save_explicit_memory(
+                    user_id=user_id,
+                    ai_name=receiver,
+                    username=sender,
+                    message=content
+                )
+
                 ai_reply = generate_ai_reply(
                     ai_name=receiver,
                     user_message=content,
