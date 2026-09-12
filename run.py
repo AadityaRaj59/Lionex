@@ -71,6 +71,7 @@ from auth.oauth import init_oauth
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
 from ai.ai_dm import generate_ai_reply, save_explicit_memory
+from ai.ai_profiles import AI_PROFILES
 from ai.ai_worker import ai_post_worker
 from ai.router import handle_ai
 from ai.openai_api import ask_citizen
@@ -3844,7 +3845,10 @@ def chat_user(user2):
         if not user:
             continue
 
-        socket_online = username in users
+        socket_online = (
+            username in users
+            or username.lower() in {"nova", "atlas", "twinkle", "rogue"}
+        )
 
         last_seen_text = "Offline"
 
@@ -3906,7 +3910,13 @@ def chat_user(user2):
         user2,
     )).fetchone()
 
-    online = user2 in users
+    ai_citizens = {"nova", "atlas", "twinkle", "rogue"}
+
+    online = (
+        user2 in users
+        or user2.lower() in ai_citizens
+    )
+
     status = "Online" if online else "Offline"
 
     print("\n========== CHAT DEBUG ==========")
@@ -4228,6 +4238,11 @@ def typing():
             %s, %s, 1,
             CURRENT_TIMESTAMP
         )
+        ON CONFLICT (username)
+        DO UPDATE SET
+            typing_to = EXCLUDED.typing_to,
+            is_typing = EXCLUDED.is_typing,
+            updated_at = CURRENT_TIMESTAMP
     """, (
         session["user"],
         data["to"]
