@@ -1,37 +1,26 @@
 import os
-import sqlite3
+import psycopg
+from psycopg.rows import dict_row
 from contextlib import contextmanager
 
 
-
-DB_PATH = os.getenv("DB_PATH", "users.db")
-
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://lionex@localhost:5432/lionex"
+)
 
 
 def db():
     """
-    Create a new SQLite connection.
+    Create a new PostgreSQL connection.
     """
 
-    conn = sqlite3.connect(
-        DB_PATH,
-        timeout=30,
-        check_same_thread=False
+    conn = psycopg.connect(
+        DATABASE_URL,
+        row_factory=dict_row
     )
 
-    conn.row_factory = sqlite3.Row
-
-    # Enable foreign key constraints
-    conn.execute("PRAGMA foreign_keys = ON;")
-
-    # Better concurrency
-    conn.execute("PRAGMA journal_mode=WAL;")
-
-    # Better performance
-    conn.execute("PRAGMA synchronous=NORMAL;")
-
     return conn
-
 
 
 def close_db(conn):
@@ -43,7 +32,6 @@ def close_db(conn):
         conn.close()
 
 
-
 @contextmanager
 def get_db():
     """
@@ -51,13 +39,21 @@ def get_db():
 
     Example:
         with get_db() as conn:
-            conn.execute(...)
+            conn.execute(
+                "SELECT * FROM users WHERE username = %s",
+                (username,)
+            )
     """
 
     conn = db()
 
     try:
         yield conn
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
 
     finally:
         conn.close()
