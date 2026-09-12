@@ -1,20 +1,28 @@
-import sqlite3
+import psycopg
 from contextlib import closing
-from datetime import datetime
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
+import os
+
+load_dotenv(override=True)
+from datetime import datetime, timezone
 
 
 class ReelService:
 
-    def __init__(self, database_path):
-        self.database_path = database_path
+    def __init__(self, database_path=None):
+        self.database_url = os.getenv(
+            "DATABASE_URL",
+            "postgresql://lionex@localhost:5432/lionex"
+        )
 
     # DATABASE
 
     def get_connection(self):
-        conn = sqlite3.connect(self.database_path)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
-        return conn
+        return psycopg.connect(
+            self.database_url,
+            row_factory=dict_row
+        )
 
     # HELPERS
 
@@ -60,7 +68,7 @@ class ReelService:
             """
             SELECT id
             FROM users
-            WHERE username=?
+            WHERE username=%s
             """,
             (username,)
         )
@@ -89,7 +97,7 @@ class ReelService:
 
             WHERE
 
-                r.deleted = 0
+                r.deleted = FALSE
 
                 AND r.visibility = 'public'
 
@@ -97,9 +105,9 @@ class ReelService:
 
                 r.created_at DESC
 
-            LIMIT ?
+            LIMIT %s
 
-            OFFSET ?
+            OFFSET %s
 
             """,
 
@@ -174,7 +182,7 @@ class ReelService:
             """
             SELECT *
             FROM reels
-            WHERE id=?
+            WHERE id=%s
             """,
 
             (reel_id,),
@@ -214,7 +222,7 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?, ?, ?)
+            (%s, %s, %s, %s, %s)
             """,
 
             (
@@ -227,7 +235,7 @@ class ReelService:
 
                 0,
 
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
 
             ),
 
@@ -254,17 +262,17 @@ class ReelService:
 
             SET
 
-                watch_time=?,
+                watch_time=%s,
 
-                completed=?
+                completed=%s
 
             WHERE
 
-                reel_id=?
+                reel_id=%s
 
             AND
 
-                user_id=?
+                user_id=%s
             """,
 
             (
@@ -290,7 +298,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_likes
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -305,7 +313,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_comments
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -320,7 +328,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_shares
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -335,7 +343,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_reposts
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -350,7 +358,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_saves
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -365,7 +373,7 @@ class ReelService:
             """
             SELECT COUNT(*) AS total
             FROM reel_views
-            WHERE reel_id=?
+            WHERE reel_id=%s
             """,
 
             (reel_id,),
@@ -381,8 +389,8 @@ class ReelService:
             """
             SELECT id
             FROM reel_likes
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (reel_id, user_id),
         )
@@ -409,12 +417,12 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?)
+            (%s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -430,8 +438,8 @@ class ReelService:
         self.execute(
             """
             DELETE FROM reel_likes
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,
@@ -455,8 +463,8 @@ class ReelService:
             """
             SELECT id
             FROM reel_saves
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (reel_id, user_id),
         )
@@ -482,12 +490,12 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?)
+            (%s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -504,8 +512,8 @@ class ReelService:
             """
             DELETE
             FROM reel_saves
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,
@@ -529,8 +537,8 @@ class ReelService:
             """
             SELECT id
             FROM reel_reposts
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,
@@ -559,12 +567,12 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?)
+            (%s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -581,8 +589,8 @@ class ReelService:
             """
             DELETE
             FROM reel_reposts
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,
@@ -619,14 +627,14 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?, ?, ?)
+            (%s, %s, %s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
                 parent_comment,
                 comment,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -650,7 +658,7 @@ class ReelService:
             FROM reel_comments rc
             JOIN users u
                 ON rc.user_id = u.id
-            WHERE rc.reel_id = ?
+            WHERE rc.reel_id = %s
             ORDER BY rc.created_at DESC
             """,
             (reel_id,),
@@ -667,7 +675,7 @@ class ReelService:
             """
             SELECT *
             FROM reel_comments
-            WHERE id = ?
+            WHERE id = %s
             """,
             (comment_id,),
         )
@@ -696,8 +704,8 @@ class ReelService:
         self.execute(
             """
             UPDATE reel_comments
-            SET comment = ?
-            WHERE id = ?
+            SET comment = %s
+            WHERE id = %s
             """,
             (
                 new_text.strip(),
@@ -731,7 +739,7 @@ class ReelService:
             """
             DELETE
             FROM reel_comments
-            WHERE id = ?
+            WHERE id = %s
             """,
             (comment_id,),
         )
@@ -754,7 +762,7 @@ class ReelService:
             FROM reel_comments rc
             JOIN users u
                 ON rc.user_id = u.id
-            WHERE rc.parent_comment = ?
+            WHERE rc.parent_comment = %s
             ORDER BY rc.created_at ASC
             """,
             (parent_comment,),
@@ -785,7 +793,7 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?, ?)
+            (%s, %s, %s, %s)
             """,
 
             (
@@ -796,7 +804,7 @@ class ReelService:
 
                 shared_to,
 
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
 
             ),
 
@@ -831,7 +839,7 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?, ?)
+            (%s, %s, %s, %s)
             """,
 
             (
@@ -842,7 +850,7 @@ class ReelService:
 
                 "copy_link",
 
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
 
             ),
 
@@ -877,7 +885,7 @@ class ReelService:
 
             ON rs.user_id = u.id
 
-            WHERE rs.reel_id = ?
+            WHERE rs.reel_id = %s
 
             ORDER BY rs.created_at DESC
 
@@ -910,13 +918,13 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?, ?)
+            (%s, %s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
                 reason,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -934,8 +942,8 @@ class ReelService:
             """
             SELECT id
             FROM reel_not_interested
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,
@@ -958,12 +966,12 @@ class ReelService:
                 created_at
             )
             VALUES
-            (?, ?, ?)
+            (%s, %s, %s)
             """,
             (
                 reel_id,
                 user_id,
-                datetime.utcnow(),
+                datetime.now(timezone.utc),
             ),
         )
 
@@ -995,8 +1003,8 @@ class ReelService:
             """
             SELECT id
             FROM reel_not_interested
-            WHERE reel_id = ?
-            AND user_id = ?
+            WHERE reel_id = %s
+            AND user_id = %s
             """,
             (
                 reel_id,

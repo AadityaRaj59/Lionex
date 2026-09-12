@@ -18,7 +18,7 @@ def reels():
     if "user" not in session:
         return redirect(url_for("login"))
 
-    reel_service = ReelService("users.db")
+    reel_service = ReelService()
 
     user_id = reel_service.get_user_id(
         session["user"]
@@ -47,7 +47,7 @@ def like_reel():
 
     reel_id = data.get("reel_id")
 
-    service = ReelService("users.db")
+    service = ReelService()
 
     user_id = service.get_user_id(session["user"])
 
@@ -65,7 +65,7 @@ def add_view():
 
     reel_id = data.get("reel_id")
 
-    service = ReelService("users.db")
+    service = ReelService()
 
     user_id = service.get_user_id(session["user"])
 
@@ -85,7 +85,7 @@ def unlike_reel():
 
     reel_id = data.get("reel_id")
 
-    service = ReelService("users.db")
+    service = ReelService()
 
     user_id = service.get_user_id(session["user"])
 

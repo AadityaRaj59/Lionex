@@ -326,7 +326,7 @@ def init_db():
 
             cur.execute(query)
 
-        except sqlite3.OperationalError:
+        except Exception:
 
             # Column already exists
             pass
@@ -411,7 +411,7 @@ def init_db():
 
             cur.execute(query)
 
-        except sqlite3.OperationalError:
+        except Exception:
 
             # Column already exists
             pass
@@ -540,7 +540,7 @@ def init_db():
 
             cur.execute(query)
 
-        except sqlite3.OperationalError:
+        except Exception:
 
             # Column already exists
             pass
@@ -611,7 +611,7 @@ def init_db():
                 )
             )
 
-        except sqlite3.IntegrityError:
+        except Exception:
 
             # User already exists
             pass
@@ -680,7 +680,7 @@ def init_db():
                 )
             )
 
-        except sqlite3.IntegrityError:
+        except Exception:
 
             # AI user already exists
             pass
@@ -1290,14 +1290,14 @@ def signup():
 
             return redirect(url_for("dashboard"))
 
-        except sqlite3.IntegrityError:
+        except Exception:
 
             if conn:
                 conn.rollback()
 
             return "Username or email already exists"
 
-        except sqlite3.OperationalError as e:
+        except Exception as e:
 
             if conn:
                 conn.rollback()
@@ -1590,7 +1590,7 @@ def dashboard():
     # TRENDING REELS
     # =====================================================
 
-    reel_service = ReelService("users.db")
+    reel_service = ReelService()
 
     reels = reel_service.get_reels(
         user_id=None,
