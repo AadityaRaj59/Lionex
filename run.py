@@ -394,7 +394,7 @@ def init_db():
 
     story_upgrades = [
 
-        "ALTER TABLE stories ADD COLUMN music TEXT"
+        "ALTER TABLE stories ADD COLUMN IF NOT EXISTS music TEXT"
 
     ]
 
@@ -516,15 +516,15 @@ def init_db():
 
     message_upgrades = [
 
-        "ALTER TABLE messages ADD COLUMN seen INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN IF NOT EXISTS seen INTEGER DEFAULT 0",
 
-        "ALTER TABLE messages ADD COLUMN seen_at TEXT",
+        "ALTER TABLE messages ADD COLUMN IF NOT EXISTS seen_at TEXT",
 
-        "ALTER TABLE messages ADD COLUMN sender_deleted INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN IF NOT EXISTS sender_deleted INTEGER DEFAULT 0",
 
-        "ALTER TABLE messages ADD COLUMN receiver_deleted INTEGER DEFAULT 0",
+        "ALTER TABLE messages ADD COLUMN IF NOT EXISTS receiver_deleted INTEGER DEFAULT 0",
 
-        "ALTER TABLE messages ADD COLUMN deleted_for_everyone INTEGER DEFAULT 0"
+        "ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted_for_everyone INTEGER DEFAULT 0"
     ]
 
 
