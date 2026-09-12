@@ -4,11 +4,19 @@ from psycopg.rows import dict_row
 from contextlib import contextmanager
 
 
+# =====================================
+# PostgreSQL Configuration
+# =====================================
+
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://lionex@localhost:5432/lionex"
 )
 
+
+# =====================================
+# Database Connection
+# =====================================
 
 def db():
     """
@@ -23,6 +31,10 @@ def db():
     return conn
 
 
+# =====================================
+# Close Database
+# =====================================
+
 def close_db(conn):
     """
     Safely close a database connection.
@@ -32,17 +44,22 @@ def close_db(conn):
         conn.close()
 
 
+# =====================================
+# Database Context Manager
+# =====================================
+
 @contextmanager
 def get_db():
     """
     Context manager for automatic cleanup.
 
     Example:
+
         with get_db() as conn:
-            conn.execute(
+            row = conn.execute(
                 "SELECT * FROM users WHERE username = %s",
                 (username,)
-            )
+            ).fetchone()
     """
 
     conn = db()
