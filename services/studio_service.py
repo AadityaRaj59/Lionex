@@ -179,20 +179,21 @@ def create_generation_job(
             )
 
             VALUES (
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
             )
+            RETURNING id
             """,
             (
                 user,
@@ -211,9 +212,7 @@ def create_generation_job(
             )
         )
 
-        job_id = (
-            cursor.lastrowid
-        )
+        job_id = cursor.fetchone()["id"]
 
         conn.commit()
 
@@ -356,9 +355,9 @@ def get_generation_job(
 
             FROM studio_jobs
 
-            WHERE id = ?
+            WHERE id = %s
 
-            AND user = ?
+            AND user = %s
 
             LIMIT 1
             """,
@@ -409,7 +408,7 @@ def get_generation_job(
 
             FROM studio_outputs
 
-            WHERE job_id = ?
+            WHERE job_id = %s
 
             ORDER BY id DESC
 
@@ -551,13 +550,13 @@ def get_user_generation_jobs(
 
                 FROM studio_jobs
 
-                WHERE user = ?
+                WHERE user = %s
 
-                AND type = ?
+                AND type = %s
 
                 ORDER BY id DESC
 
-                LIMIT ?
+                LIMIT %s
                 """,
                 (
                     user,
@@ -602,11 +601,11 @@ def get_user_generation_jobs(
 
                 FROM studio_jobs
 
-                WHERE user = ?
+                WHERE user = %s
 
                 ORDER BY id DESC
 
-                LIMIT ?
+                LIMIT %s
                 """,
                 (
                     user,
