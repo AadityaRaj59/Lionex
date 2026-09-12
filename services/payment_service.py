@@ -4,7 +4,6 @@
 
 import re
 import secrets
-import sqlite3
 
 from utils.database import db
 
@@ -168,7 +167,7 @@ def get_or_create_wallet(
                 lifetime_used
             )
 
-            VALUES (?, 0, 0, 0)
+            VALUES (%s, 0, 0, 0)
             """,
             (
                 user,
@@ -191,7 +190,7 @@ def get_or_create_wallet(
 
             FROM studio_credit_wallets
 
-            WHERE user = ?
+            WHERE user = %s
             """,
             (
                 user,
@@ -268,7 +267,7 @@ def create_payment_order(
 
             FROM users
 
-            WHERE username = ?
+            WHERE username = %s
 
             LIMIT 1
             """,
@@ -302,7 +301,7 @@ def create_payment_order(
 
                 FROM studio_payment_orders
 
-                WHERE order_code = ?
+                WHERE order_code = %s
                 """,
                 (
                     candidate,
@@ -338,7 +337,7 @@ def create_payment_order(
                 status
             )
 
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """,
             (
                 order_code,
@@ -440,8 +439,8 @@ def get_payment_order(
 
             FROM studio_payment_orders
 
-            WHERE order_code = ?
-            AND user = ?
+            WHERE order_code = %s
+            AND user = %s
 
             LIMIT 1
             """,
@@ -549,8 +548,8 @@ def submit_payment_for_verification(
 
             FROM studio_payment_orders
 
-            WHERE order_code = ?
-            AND user = ?
+            WHERE order_code = %s
+            AND user = %s
 
             LIMIT 1
             """,
@@ -632,8 +631,8 @@ def submit_payment_for_verification(
 
             FROM studio_payment_orders
 
-            WHERE utr = ?
-            AND id != ?
+            WHERE utr = %s
+            AND id != %s
 
             LIMIT 1
             """,
@@ -661,7 +660,7 @@ def submit_payment_for_verification(
 
             SET
 
-                utr = ?,
+                utr = %s,
 
                 status = 'pending',
 
@@ -669,8 +668,8 @@ def submit_payment_for_verification(
 
                 rejection_reason = NULL
 
-            WHERE id = ?
-            AND user = ?
+            WHERE id = %s
+            AND user = %s
             AND status = 'created'
             """,
             (
@@ -724,7 +723,7 @@ def submit_payment_for_verification(
         }
 
 
-    except sqlite3.IntegrityError as error:
+    except Exception as error:
 
         conn.rollback()
 
