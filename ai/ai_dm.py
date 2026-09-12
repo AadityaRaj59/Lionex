@@ -9,7 +9,7 @@ from ai.memory import (
 from utils.database import db
 
 
-def get_dm_history(username, ai_name, limit=30):
+def get_dm_history(username, ai_name, limit=16):
     """
     Retrieve recent conversation between the user and AI.
     """
@@ -75,13 +75,16 @@ def save_explicit_memory(
     message
 ):
     """
-    Save memories when the user explicitly asks the AI
-    to remember something.
+    Save an explicitly requested memory for ALL AI Citizens.
 
-    Examples:
-        remember that I like photography
-        remember I am building Lionex
-        don't forget that I prefer Hinglish
+    If the user says:
+        "remember that I like photography"
+
+    the memory becomes available to:
+        Nova
+        Atlas
+        Twinkle
+        Rogue
     """
 
     if not user_id:
@@ -92,6 +95,8 @@ def save_explicit_memory(
     patterns = [
         r"remember that (.+)",
         r"remember (.+)",
+        r"save that (.+)",
+        r"save (.+)",
         r"don't forget that (.+)",
         r"dont forget that (.+)",
         r"never forget that (.+)",
@@ -114,34 +119,39 @@ def save_explicit_memory(
     if not memory:
         return
 
-    # Remove trailing punctuation.
     memory = memory.rstrip(" .!?")
 
     if len(memory) < 3:
         return
 
-    # Prevent absurdly large memory entries.
     if len(memory) > 500:
         memory = memory[:500].rstrip()
 
-    try:
-        save_memory(
-            user_id=user_id,
-            ai_name=ai_name,
-            memory=memory,
-            source="explicit"
-        )
+    # Save the same user memory for every AI Citizen.
+    for citizen_name in AI_PROFILES:
 
-        print(
-            f"AI MEMORY SAVED [{ai_name}] "
-            f"{username}: {memory}"
-        )
+        try:
 
-    except Exception as e:
-        print(
-            f"AI MEMORY SAVE ERROR [{ai_name}]:",
-            e
-        )
+            saved = save_memory(
+                user_id=user_id,
+                ai_name=citizen_name,
+                memory=memory,
+                importance=8
+            )
+
+            if saved:
+                print(
+                    f"AI MEMORY SAVED [{citizen_name}] "
+                    f"{username}: {memory}"
+                )
+
+        except Exception as e:
+
+            print(
+                f"AI MEMORY SAVE ERROR "
+                f"[{citizen_name}]:",
+                e
+            )
 
 
 def generate_ai_reply(
@@ -171,7 +181,7 @@ def generate_ai_reply(
     rows = get_dm_history(
         username=username,
         ai_name=ai_name,
-        limit=30
+        limit=16
     )
 
     model_history = build_model_history(
