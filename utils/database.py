@@ -2,6 +2,14 @@ import os
 import psycopg
 from psycopg.rows import dict_row
 from contextlib import contextmanager
+from dotenv import load_dotenv
+
+
+# =====================================
+# Load Environment Variables
+# =====================================
+
+load_dotenv(override=True)
 
 
 # =====================================
@@ -52,14 +60,6 @@ def close_db(conn):
 def get_db():
     """
     Context manager for automatic cleanup.
-
-    Example:
-
-        with get_db() as conn:
-            row = conn.execute(
-                "SELECT * FROM users WHERE username = %s",
-                (username,)
-            ).fetchone()
     """
 
     conn = db()

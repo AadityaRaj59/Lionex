@@ -1,7 +1,7 @@
-import sqlite3
 import random
 
 from ai.ai_posts import generate_post
+from utils.database import db
 
 
 AI_USERS = [
@@ -12,33 +12,49 @@ AI_USERS = [
 ]
 
 
+# =====================================
+# CREATE AI POST
+# =====================================
+
 def create_ai_post(username):
 
     content = generate_post(username)
 
-    conn = sqlite3.connect("users.db")
+    conn = db()
 
-    conn.execute("""
-        INSERT INTO posts
-        (
-            author,
-            username,
-            content,
-            type
+    try:
+        conn.execute(
+            """
+            INSERT INTO posts
+            (
+                author,
+                username,
+                content,
+                type
+            )
+            VALUES (%s, %s, %s, %s)
+            """,
+            (
+                username.capitalize(),
+                username,
+                content,
+                "ai"
+            )
         )
-        VALUES (?, ?, ?, ?)
-    """, (
-        username.capitalize(),
-        username,
-        content,
-        "ai"
-    ))
 
-    conn.commit()
-    conn.close()
+        conn.commit()
 
-    print(f"{username} posted successfully")
+        print(
+            f"{username} posted successfully"
+        )
 
+    finally:
+        conn.close()
+
+
+# =====================================
+# RUN
+# =====================================
 
 def run():
 
@@ -61,6 +77,10 @@ def run():
         if chance < threshold:
             create_ai_post(username)
 
+
+# =====================================
+# MAIN
+# =====================================
 
 if __name__ == "__main__":
     run()
