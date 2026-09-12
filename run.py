@@ -1389,7 +1389,7 @@ def dashboard():
                 content
             FROM comments
             WHERE post_id=%s
-            ORDER BY rowid ASC
+            ORDER BY id ASC
         """, (
             p["id"],
         )).fetchall()
@@ -3003,13 +3003,14 @@ def create_post():
             content
         )
         VALUES (%s, %s, %s)
+        RETURNING id
     """, (
         username,
         username,
         content
     ))
 
-    post_id = cur.lastrowid
+    post_id = cur.fetchone()["id"]
 
     # Save all uploaded images
     for image in images:
@@ -3624,9 +3625,10 @@ def new_chat():
     cur = conn.execute("""
         INSERT INTO conversations (username, title)
         VALUES (%s, %s)
+        RETURNING id
     """, (session["user"], "New Chat"))
 
-    chat_id = cur.lastrowid
+    chat_id = cur.fetchone()["id"]
 
     conn.commit()
     conn.close()
@@ -4516,7 +4518,7 @@ def notifications():
         FROM friend_requests
         WHERE receiver=%s
         AND status='pending'
-        ORDER BY rowid DESC
+        ORDER BY id DESC
     """, (
         session["user"],
     )).fetchall()
