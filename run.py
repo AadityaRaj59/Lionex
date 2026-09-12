@@ -1828,12 +1828,13 @@ def view_story(story_id):
     # =====================================================
 
     conn.execute("""
-        INSERT OR IGNORE INTO story_views
+        INSERT INTO story_views
         (
             story_id,
             username
         )
         VALUES (%s, %s)
+        ON CONFLICT (story_id, username) DO NOTHING
     """, (
         story_id,
         session["user"],
@@ -4172,8 +4173,9 @@ def accept(req_id):
         u1, u2 = sorted([sender, receiver])
 
         conn.execute("""
-            INSERT OR IGNORE INTO connections (user1, user2)
+            INSERT INTO connections (user1, user2)
             VALUES (%s, %s)
+            ON CONFLICT (user1, user2) DO NOTHING
         """, (u1, u2))
 
         conn.commit()
@@ -4212,7 +4214,7 @@ def typing():
     conn = db()
 
     conn.execute("""
-        INSERT OR REPLACE INTO typing_status
+        INSERT INTO typing_status
         (
             username,
             typing_to,
@@ -4379,9 +4381,10 @@ def send_request(username):
         u1, u2 = sorted([sender, receiver])
 
         conn.execute("""
-            INSERT OR IGNORE INTO connections
+            INSERT INTO connections
             (user1, user2)
             VALUES (%s, %s)
+            ON CONFLICT (user1, user2) DO NOTHING
         """, (u1, u2))
 
         conn.commit()
@@ -4403,9 +4406,10 @@ def send_request(username):
         u1, u2 = sorted([sender, receiver])
 
         conn.execute("""
-            INSERT OR IGNORE INTO connections
+            INSERT INTO connections
             (user1, user2)
             VALUES (%s, %s)
+            ON CONFLICT (user1, user2) DO NOTHING
         """, (u1, u2))
 
         conn.execute("""

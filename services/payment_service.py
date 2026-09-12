@@ -159,15 +159,16 @@ def get_or_create_wallet(
 
         conn.execute(
             """
-            INSERT OR IGNORE INTO studio_credit_wallets
+            INSERT INTO studio_credit_wallets
             (
-                user,
+                "user",
                 balance,
                 lifetime_purchased,
                 lifetime_used
             )
 
             VALUES (%s, 0, 0, 0)
+            ON CONFLICT ("user") DO NOTHING
             """,
             (
                 user,
@@ -737,13 +738,6 @@ def submit_payment_for_verification(
             raise ValueError(
                 "This transaction reference has already been submitted."
             )
-
-        raise
-
-
-    except Exception:
-
-        conn.rollback()
 
         raise
 
