@@ -1,17 +1,13 @@
-import sqlite3
 from datetime import datetime, timedelta
 
 from .ai_profiles import AI_PROFILES
 from .openai_api import ask_citizen
+from utils.database import db
 
 
-
-def db():
-
-    conn = sqlite3.connect("users.db")
-    conn.row_factory = sqlite3.Row
-
-    return conn
+# =====================================
+# GENERATE AI POST
+# =====================================
 
 def generate_post(username):
 
@@ -38,6 +34,9 @@ Rules:
     return ask_citizen(prompt)
 
 
+# =====================================
+# CREATE AI POST
+# =====================================
 
 def create_ai_post(username):
 
@@ -53,7 +52,8 @@ def create_ai_post(username):
 
     try:
 
-        conn.execute("""
+        conn.execute(
+            """
             INSERT INTO posts
             (
                 author,
@@ -62,19 +62,20 @@ def create_ai_post(username):
                 type,
                 expires_at
             )
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            username,
-            username,
-            content,
-            "ai",
-            expires_at
-        ))
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (
+                username,
+                username,
+                content,
+                "ai",
+                expires_at
+            )
+        )
 
         conn.commit()
 
     finally:
-
         conn.close()
 
     print(
@@ -83,6 +84,9 @@ def create_ai_post(username):
     )
 
 
-if __name__ == "__main__":
+# =====================================
+# MAIN
+# =====================================
 
+if __name__ == "__main__":
     create_ai_post("nova")
