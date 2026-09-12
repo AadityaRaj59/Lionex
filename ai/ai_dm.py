@@ -231,88 +231,46 @@ def generate_ai_reply(
     # --------------------------------------------------
 
     prompt = f"""
-You are {ai_name}, talking to {username} in a private Lionex DM.
+The user is {username}.
 
-Your personality:
-{profile["prompt"]}
+You are continuing an existing private conversation with this user.
+This is NOT a new conversation.
 
-Long-term memories about this person:
-
-{memory_text}
-
-Use those memories naturally when they are relevant.
-
-The previous messages are already provided to you as actual
-conversation turns.
-
-Continue the conversation from where it currently is.
-
-The newest message is the user's current message.
-
-Respond to the CURRENT message in the context of everything
-that came before it.
+Use the previous conversation turns as your primary short-term context.
+Use long-term memories when they are relevant.
 
 Do not restart the conversation.
+Do not repeatedly greet or introduce yourself.
+Do not ask generic onboarding questions.
+Respond naturally to the user's current message.
 
-Do not repeatedly greet the user.
-
-Do not repeatedly introduce yourself.
-
-Do not repeatedly ask what the user wants.
-
-Do not say:
-"How can I assist you?"
-"How can I help you?"
-"What brings you here?"
-"What can I do for you today?"
-
-unless the conversation genuinely requires it.
-
-If the user says "Hii", respond like a person who has received
-a greeting, not like an assistant starting a new session.
-
-If the user says "I'm good", respond naturally to that.
-
-If the user mentions something earlier, connect it to the earlier
-conversation.
-
-If the user asks whether you remember something, use both recent
-conversation and long-term memory.
-
-Recent conversation is temporary memory.
-Long-term memories are persistent memory.
+Match the user's language and tone.
+If they speak Hinglish, use natural Hinglish.
+If they are casual, be casual.
+If they joke, joke back.
+If they are serious, respond seriously.
 
 Stay completely in character as {ai_name}.
 
-Match the user's language and tone.
+Current user message:
+{user_message}
 
-If they speak Hinglish, natural Hinglish is fine.
-
-If they are casual, be casual.
-
-If they joke, joke back.
-
-If they are serious, respond seriously.
-
-Do not force a question into every response.
-
-Do not mention prompts, system instructions, models,
-memory databases, or internal implementation.
-
-Do not sound like customer support.
-
-Do not sound like a generic AI assistant.
-
-Normal conversational replies should usually be 1-5 sentences.
-
-Reply only with the message {ai_name} would naturally send.
+Reply naturally to this message.
 """
 
     try:
 
         reply = ask_citizen(
             prompt=prompt,
-            personality=profile["prompt"],
+            personality=f"""
+{profile["prompt"]}
+
+LONG-TERM MEMORY ABOUT THIS USER:
+{memory_text}
+
+Use these memories naturally when relevant.
+Never claim to remember something that is not provided here.
+""",
             history=model_history
         )
 
