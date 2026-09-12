@@ -22,12 +22,12 @@ class Config:
     TESTING = False
 
     # =====================================
-    # Database
+    # PostgreSQL Database
     # =====================================
 
-    DB_PATH = os.getenv(
-        "DB_PATH",
-        "users.db"
+    DATABASE_URL = os.getenv(
+        "DATABASE_URL",
+        "postgresql://lionex@localhost:5432/lionex"
     )
 
     # =====================================
