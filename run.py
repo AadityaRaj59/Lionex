@@ -3297,6 +3297,10 @@ def view_post(post_id):
         (post_id,)
     ).fetchone()
 
+    if not post:
+        conn.close()
+        return "Post not found", 404
+
     comments = conn.execute(
         "SELECT * FROM comments WHERE post_id=%s ORDER BY id DESC",
         (post_id,)
