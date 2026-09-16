@@ -129,12 +129,6 @@ app.secret_key = app.config["SECRET_KEY"]
 
 csrf = CSRFProtect(app)
 
-@app.context_processor
-def inject_csrf_token():
-    from flask_wtf.csrf import generate_csrf
-    return {"csrf_token": generate_csrf()}
-
-
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",

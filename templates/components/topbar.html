@@ -19,6 +19,8 @@
             <form
                 method="POST"
                 action="/search-user">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
                 <i data-lucide="search"></i>
 
@@ -87,6 +89,8 @@
             method="POST"
             action="/search-user"
             class="mobile-search-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
             <i data-lucide="search"></i>
 

@@ -99,6 +99,8 @@ textarea{
 action="/edit-profile"
 method="POST"
 enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
 {% if user.banner_pic %}
 <img

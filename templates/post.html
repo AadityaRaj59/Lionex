@@ -271,6 +271,8 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
             method="POST"
             action="/add-comment/{{ post.id }}"
             class="comment-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
                 <input
                 type="text"

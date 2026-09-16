@@ -467,6 +467,8 @@
         method="POST"
         action="/add-story"
         enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
 
         <!-- ================= STORY MEDIA ================= -->

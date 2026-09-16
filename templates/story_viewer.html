@@ -304,6 +304,8 @@
     action="/story/{{ story.id }}/delete"
     class="story-delete-form"
     onsubmit="return confirm('Delete this story?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
 <button
     type="submit"
