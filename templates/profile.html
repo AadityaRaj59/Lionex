@@ -207,7 +207,7 @@
 
                     {% else %}
 
-                    <a href="/send-request/{{ profile_user.username }}">
+                    <form method="POST" action="/send-request/{{ profile_user.username }}" style="display:inline;">
 
                         <button class="primary-button">
 
@@ -215,7 +215,7 @@
 
                         </button>
 
-                    </a>
+                    </form>
 
                     <a href="/chat/{{ profile_user.username }}">
 

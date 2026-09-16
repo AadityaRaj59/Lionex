@@ -4254,7 +4254,7 @@ def send_message():
 
 
 # ================== ACCEPT REQUEST =================
-@app.route("/accept/<int:req_id>")
+@app.route("/accept/<int:req_id>", methods=["POST"])
 def accept(req_id):
     if "user" not in session:
         return redirect("/login")
@@ -4293,7 +4293,7 @@ def accept(req_id):
 
 
 # ================== REJECT REQUEST =================
-@app.route("/reject/<int:req_id>")
+@app.route("/reject/<int:req_id>", methods=["POST"])
 def reject(req_id):
     if "user" not in session:
         return redirect("/login")
@@ -4400,7 +4400,7 @@ def is_typing(user2):
 
 
 # ================== DELETE POST ==================
-@app.route("/delete-post/<int:post_id>")
+@app.route("/delete-post/<int:post_id>", methods=["POST"])
 def delete_post(post_id):
 
     if "user" not in session:
@@ -4471,7 +4471,7 @@ def delete_post(post_id):
     )
  
 # ================= SEND MESSAGE =================
-@app.route("/send-request/<username>")
+@app.route("/send-request/<username>", methods=["POST"])
 def send_request(username):
 
     if "user" not in session:
