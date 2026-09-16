@@ -3619,63 +3619,159 @@ def reset_feed():
     
     
 # ===================Create a new chat=============================
+# =================== CREATE A NEW CHAT ===================
+
 @app.route("/api/new-chat", methods=["POST"])
 def new_chat():
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
     conn = db()
 
-    cur = conn.execute("""
-        INSERT INTO conversations (username, title)
-        VALUES (%s, %s)
-        RETURNING id
-    """, (session["user"], "New Chat"))
+    try:
+        cur = conn.execute("""
+            INSERT INTO conversations (username, title)
+            VALUES (%s, %s)
+            RETURNING id
+        """, (
+            session["user"],
+            "New Chat"
+        ))
 
-    chat_id = cur.fetchone()["id"]
+        chat_id = cur.fetchone()["id"]
 
-    conn.commit()
-    conn.close()
+        conn.commit()
 
-    return {"chat_id": chat_id}
-    
+        return {"chat_id": chat_id}
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
+
 @app.route("/api/chats")
 def get_chats():
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
     conn = db()
 
-    rows = conn.execute("""
-        SELECT id, title FROM conversations
-        WHERE username=%s
-        ORDER BY id DESC
-    """, (session["user"],)).fetchall()
+    try:
+        rows = conn.execute("""
+            SELECT id, title
+            FROM conversations
+            WHERE username=%s
+            ORDER BY id DESC
+        """, (
+            session["user"],
+        )).fetchall()
 
-    conn.close()
+        return {
+            "chats": [dict(row) for row in rows]
+        }
 
-    return {"chats": [dict(r) for r in rows]}
-    
+    finally:
+        conn.close()
+
+
+# =================== CHAT HISTORY ===================
+
 @app.route("/api/chat-history/<int:chat_id>")
 def chat_history(chat_id):
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
     conn = db()
 
-    rows = conn.execute("""
-        SELECT role, content FROM chat_messages
-        WHERE conversation_id=%s
-        ORDER BY id ASC
-    """, (chat_id,)).fetchall()
+    try:
+        conversation = conn.execute("""
+            SELECT id
+            FROM conversations
+            WHERE id=%s
+              AND username=%s
+        """, (
+            chat_id,
+            session["user"]
+        )).fetchone()
 
-    conn.close()
+        if not conversation:
+            return {"error": "chat not found"}, 404
 
-    return {"history": [dict(r) for r in rows]}
-    
+        rows = conn.execute("""
+            SELECT role, content
+            FROM chat_messages
+            WHERE conversation_id=%s
+            ORDER BY id ASC
+        """, (
+            chat_id,
+        )).fetchall()
+
+        return {
+            "history": [dict(row) for row in rows]
+        }
+
+    finally:
+        conn.close()
+
+
+# =================== DELETE CHAT ===================
+
 @app.route("/api/delete-chat/<int:chat_id>", methods=["POST"])
 def delete_chat(chat_id):
+
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
     conn = db()
 
-    conn.execute("DELETE FROM chat_messages WHERE conversation_id=%s", (chat_id,))
-    conn.execute("DELETE FROM conversations WHERE id=%s", (chat_id,))
+    try:
+        conversation = conn.execute("""
+            SELECT id
+            FROM conversations
+            WHERE id=%s
+              AND username=%s
+        """, (
+            chat_id,
+            session["user"]
+        )).fetchone()
 
-    conn.commit()
-    conn.close()
+        if not conversation:
+            return {"error": "chat not found"}, 404
 
-    return {"status": "deleted"}
-    
+        conn.execute("""
+            DELETE FROM chat_messages
+            WHERE conversation_id=%s
+        """, (
+            chat_id,
+        ))
+
+        conn.execute("""
+            DELETE FROM conversations
+            WHERE id=%s
+              AND username=%s
+        """, (
+            chat_id,
+            session["user"]
+        ))
+
+        conn.commit()
+
+        return {
+            "status": "deleted"
+        }
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
 # ================= GET MESSAGES =================
 @app.route("/api/ping")
 def ping():
