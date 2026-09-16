@@ -349,12 +349,16 @@ async function callUser(username = null, avatar = null) {
 
         console.log("✅ Local Description Set");
 
+        const callId = crypto.randomUUID();
+        window.callId = callId;
+
         callSocket.emit("call-user", {
 
             from: window.currentUser,
             to: receiver,
             offer: peerConnection.localDescription,
-            avatar: receiverAvatar
+            avatar: receiverAvatar,
+            call_id: callId
 
         });
 
@@ -447,8 +451,8 @@ if (window.acceptBtn) {
                 {
 
                     to: window.getCurrentCaller(),
-
-                    answer: answer
+                    answer: answer,
+                    call_id: window.callId
 
                 }
 

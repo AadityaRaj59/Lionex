@@ -162,7 +162,9 @@ function startRingingTimeout() {
 
             {
 
-                to: currentCaller
+                to: currentCaller,
+                call_id: window.callId,
+                reason: "no_answer"
 
             }
 
@@ -240,6 +242,7 @@ function resetCallState() {
     callInProgress = false;
 
     window.pendingOffer = null;
+    window.callId = null;
 
     if (window.localStream) {
 
@@ -362,6 +365,7 @@ socket.on("incoming-call", (data) => {
     }
 
     window.pendingOffer = data.offer;
+    window.callId = data.call_id;
 
     console.log("Incoming call:", data.from);
 
@@ -497,7 +501,8 @@ if (endBtn) {
 
                 {
 
-                    to: currentCaller
+                    to: currentCaller,
+                    call_id: window.callId
 
                 }
 
@@ -533,7 +538,8 @@ if (declineBtn) {
 
             {
 
-                to: currentCaller
+                to: currentCaller,
+                call_id: window.callId
 
             }
 
@@ -626,7 +632,8 @@ window.addEventListener("beforeunload", () => {
 
             {
 
-                to: currentCaller
+                to: currentCaller,
+                call_id: window.callId
 
             }
 

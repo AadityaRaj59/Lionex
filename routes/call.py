@@ -105,10 +105,11 @@ def register_call_events(socketio):
         if not isinstance(data, dict):
             return
 
-        caller = data.get("from")
+        caller = sid_to_user.get(request.sid)
         receiver = data.get("to")
         offer = data.get("offer")
         avatar = data.get("avatar", "")
+        call_id = data.get("call_id")
 
         if not caller or not receiver or offer is None:
             print("[CALL] Invalid payload")
@@ -134,12 +135,30 @@ def register_call_events(socketio):
 
             return
 
+        if not call_id:
+            print("[CALL] Missing call ID")
+            return
+
+        try:
+            UUID(str(call_id))
+        except (ValueError, AttributeError, TypeError):
+            print("[CALL] Invalid call ID")
+            return
+
+        create_call_log(
+            call_id=call_id,
+            caller=caller,
+            receiver=receiver,
+            call_type="voice"
+        )
+
         socketio.emit(
             "incoming-call",
             {
                 "from": caller,
                 "offer": offer,
-                "avatar": avatar
+                "avatar": avatar,
+                "call_id": call_id
             },
             room=users[receiver]
         )
@@ -158,8 +177,15 @@ def register_call_events(socketio):
 
         caller = data.get("to")
         answer = data.get("answer")
+        call_id = data.get("call_id")
 
-        if not caller or answer is None:
+        if not caller or answer is None or not call_id:
+            return
+
+        try:
+            UUID(str(call_id))
+        except (ValueError, AttributeError, TypeError):
+            print("[CALL ACCEPT] Invalid call ID")
             return
 
         if caller not in users:
@@ -168,10 +194,13 @@ def register_call_events(socketio):
 
             return
 
+        mark_call_accepted(call_id)
+
         socketio.emit(
             "call-accepted",
             {
-                "answer": answer
+                "answer": answer,
+                "call_id": call_id
             },
             room=users[caller]
         )
@@ -189,16 +218,27 @@ def register_call_events(socketio):
             return
 
         caller = data.get("to")
+        call_id = data.get("call_id")
 
-        if not caller:
+        if not caller or not call_id:
+            return
+
+        try:
+            UUID(str(call_id))
+        except (ValueError, AttributeError, TypeError):
+            print("[CALL REJECT] Invalid call ID")
             return
 
         if caller not in users:
             return
 
+        mark_call_rejected(call_id)
+
         socketio.emit(
             "call-rejected",
-            {},
+            {
+                "call_id": call_id
+            },
             room=users[caller]
         )
 
@@ -248,16 +288,31 @@ def register_call_events(socketio):
             return
 
         receiver = data.get("to")
+        call_id = data.get("call_id")
+        reason = data.get("reason", "ended")
 
-        if not receiver:
+        if not receiver or not call_id:
+            return
+
+        try:
+            UUID(str(call_id))
+        except (ValueError, AttributeError, TypeError):
+            print("[CALL END] Invalid call ID")
             return
 
         if receiver not in users:
             return
 
+        if reason == "no_answer":
+            mark_call_missed(call_id)
+        else:
+            mark_call_ended(call_id, reason)
+
         socketio.emit(
             "call-ended",
-            {},
+            {
+                "call_id": call_id
+            },
             room=users[receiver]
         )
 
