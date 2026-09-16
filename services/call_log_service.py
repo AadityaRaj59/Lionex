@@ -1,14 +1,7 @@
-from datetime import datetime, timezone
-
 from utils.database import get_db
 
 
-def create_call_log(
-    call_id,
-    caller,
-    receiver,
-    call_type="voice"
-):
+def create_call_log(call_id, caller, receiver, call_type="voice"):
     with get_db() as conn:
         row = conn.execute(
             """
