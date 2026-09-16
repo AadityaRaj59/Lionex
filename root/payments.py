@@ -10,7 +10,7 @@ from flask import (
 )
 
 from utils.database import db
-
+from root.auth import require_root
 
 # =========================================================
 # REGISTER PAYMENT ROUTES
@@ -27,6 +27,7 @@ def register_payment_routes(
     @root_bp.route(
         "/root/payments"
     )
+    @require_root
     def root_payments():
 
         conn = db()
