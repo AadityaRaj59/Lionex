@@ -339,6 +339,7 @@ def create_payment_order(
             )
 
             VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 order_code,
@@ -350,7 +351,7 @@ def create_payment_order(
             )
         )
 
-        order_id = cursor.lastrowid
+        order_id = cursor.fetchone()["id"]
 
         conn.commit()
 

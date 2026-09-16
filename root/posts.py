@@ -32,7 +32,7 @@ def register_post_routes(root_bp):
             images = conn.execute("""
                 SELECT image_path
                 FROM post_images
-                WHERE post_id=?
+                WHERE post_id=%s
             """, (
                 post["id"],
             )).fetchall()
@@ -45,7 +45,7 @@ def register_post_routes(root_bp):
             comments_count = conn.execute("""
                 SELECT COUNT(*) AS c
                 FROM comments
-                WHERE post_id=?
+                WHERE post_id=%s
             """, (
                 post["id"],
             )).fetchone()["c"]
@@ -53,7 +53,7 @@ def register_post_routes(root_bp):
             likes_count = conn.execute("""
                 SELECT COUNT(*) AS c
                 FROM likes
-                WHERE post_id=?
+                WHERE post_id=%s
             """, (
                 post["id"],
             )).fetchone()["c"]
@@ -84,28 +84,28 @@ def register_post_routes(root_bp):
 
         conn.execute("""
             DELETE FROM likes
-            WHERE post_id=?
+            WHERE post_id=%s
         """, (
             post_id,
         ))
 
         conn.execute("""
             DELETE FROM comments
-            WHERE post_id=?
+            WHERE post_id=%s
         """, (
             post_id,
         ))
 
         conn.execute("""
             DELETE FROM post_images
-            WHERE post_id=?
+            WHERE post_id=%s
         """, (
             post_id,
         ))
 
         conn.execute("""
             DELETE FROM posts
-            WHERE id=?
+            WHERE id=%s
         """, (
             post_id,
         ))
@@ -132,7 +132,7 @@ def register_post_routes(root_bp):
         conn.execute("""
             UPDATE posts
             SET pinned=1
-            WHERE id=?
+            WHERE id=%s
         """, (
             post_id,
         ))
@@ -159,7 +159,7 @@ def register_post_routes(root_bp):
         conn.execute("""
             UPDATE posts
             SET pinned=0
-            WHERE id=?
+            WHERE id=%s
         """, (
             post_id,
         ))

@@ -10,7 +10,7 @@ def get_user(username):
     user = conn.execute("""
         SELECT *
         FROM users
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     )).fetchone()
@@ -37,7 +37,7 @@ def verify_user(username):
     conn.execute("""
         UPDATE users
         SET verified=1
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -65,7 +65,7 @@ def unverify_user(username):
     conn.execute("""
         UPDATE users
         SET verified=0
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -93,7 +93,7 @@ def ban_user(username):
     conn.execute("""
         UPDATE users
         SET banned=1
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -118,7 +118,7 @@ def unban_user(username):
     conn.execute("""
         UPDATE users
         SET banned=0
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -155,8 +155,8 @@ def promote_user(username):
 
     conn.execute("""
         UPDATE users
-        SET role=?
-        WHERE username=?
+        SET role=%s
+        WHERE username=%s
     """, (
         new_role,
         username
@@ -194,8 +194,8 @@ def demote_user(username):
 
     conn.execute("""
         UPDATE users
-        SET role=?
-        WHERE username=?
+        SET role=%s
+        WHERE username=%s
     """, (
         new_role,
         username
@@ -224,7 +224,7 @@ def delete_user(username):
     conn.execute("""
         UPDATE users
         SET deleted=1
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -249,7 +249,7 @@ def hide_user(username):
     conn.execute("""
         UPDATE users
         SET hidden=1
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))
@@ -274,7 +274,7 @@ def unhide_user(username):
     conn.execute("""
         UPDATE users
         SET hidden=0
-        WHERE username=?
+        WHERE username=%s
     """, (
         username,
     ))

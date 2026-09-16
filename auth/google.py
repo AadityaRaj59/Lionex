@@ -68,7 +68,7 @@ def google_callback():
         """
         SELECT *
         FROM users
-        WHERE google_id = ?
+        WHERE google_id = %s
         """,
         (google_id,)
     )
@@ -84,7 +84,7 @@ def google_callback():
         """
         SELECT *
         FROM users
-        WHERE email = ?
+        WHERE email = %s
         """,
         (email,)
     )
@@ -97,9 +97,9 @@ def google_callback():
             """
             UPDATE users
             SET
-                google_id = ?,
+                google_id = %s,
                 auth_provider = 'google'
-            WHERE id = ?
+            WHERE id = %s
             """,
             (
                 google_id,

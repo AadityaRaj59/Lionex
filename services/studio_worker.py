@@ -271,6 +271,7 @@ def complete_image_job(
                 %s,
                 %s
             )
+            RETURNING id
             """,
             (
                 job_id,
@@ -296,9 +297,7 @@ def complete_image_job(
         )
 
 
-        output_id = (
-            cursor.lastrowid
-        )
+        output_id = cursor.fetchone()["id"]
 
 
         # =================================================

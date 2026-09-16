@@ -78,7 +78,7 @@ def upload_video():
 
             SELECT id
             FROM users
-            WHERE username = ?
+            WHERE username = %s
 
         """, (username,)).fetchone()
 
@@ -128,7 +128,7 @@ def upload_video():
 
                 VALUES(
 
-                    ?,?,?,?,?,?,?,?,?,?,?,?,?,?
+                    %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
 
                 )
 
@@ -179,7 +179,7 @@ def upload_video():
 
                 VALUES(
 
-                    ?,?,?,?,?
+                    %s,%s,%s,%s,%s
 
                 )
 

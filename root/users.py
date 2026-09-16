@@ -51,7 +51,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()
@@ -65,7 +65,7 @@ def register_user_routes(root_bp):
         post_count = conn.execute("""
             SELECT COUNT(*) AS c
             FROM posts
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()["c"]
@@ -73,7 +73,7 @@ def register_user_routes(root_bp):
         comment_count = conn.execute("""
             SELECT COUNT(*) AS c
             FROM comments
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()["c"]
@@ -81,8 +81,8 @@ def register_user_routes(root_bp):
         message_count = conn.execute("""
             SELECT COUNT(*) AS c
             FROM messages
-            WHERE sender=?
-               OR receiver=?
+            WHERE sender=%s
+               OR receiver=%s
         """, (
             username,
             username
@@ -91,8 +91,8 @@ def register_user_routes(root_bp):
         connection_count = conn.execute("""
             SELECT COUNT(*) AS c
             FROM connections
-            WHERE user1=?
-               OR user2=?
+            WHERE user1=%s
+               OR user2=%s
         """, (
             username,
             username
@@ -122,7 +122,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()
@@ -136,7 +136,7 @@ def register_user_routes(root_bp):
         posts = conn.execute("""
             SELECT *
             FROM posts
-            WHERE username=?
+            WHERE username=%s
             ORDER BY id DESC
         """, (
             username,
@@ -163,7 +163,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()
@@ -177,7 +177,7 @@ def register_user_routes(root_bp):
         comments = conn.execute("""
             SELECT *
             FROM comments
-            WHERE username=?
+            WHERE username=%s
             ORDER BY id DESC
         """, (
             username,
@@ -204,7 +204,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()
@@ -218,8 +218,8 @@ def register_user_routes(root_bp):
         messages = conn.execute("""
             SELECT *
             FROM messages
-            WHERE sender=?
-               OR receiver=?
+            WHERE sender=%s
+               OR receiver=%s
             ORDER BY id DESC
         """, (
             username,
@@ -247,7 +247,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()
@@ -261,8 +261,8 @@ def register_user_routes(root_bp):
         connections = conn.execute("""
             SELECT *
             FROM connections
-            WHERE user1=?
-               OR user2=?
+            WHERE user1=%s
+               OR user2=%s
             ORDER BY id DESC
         """, (
             username,
@@ -290,7 +290,7 @@ def register_user_routes(root_bp):
         user = conn.execute("""
             SELECT *
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             username,
         )).fetchone()

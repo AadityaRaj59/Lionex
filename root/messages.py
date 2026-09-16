@@ -99,13 +99,13 @@ def register_message_routes(root_bp):
             FROM messages
             WHERE
             (
-                sender=?
-                AND receiver=?
+                sender=%s
+                AND receiver=%s
             )
             OR
             (
-                sender=?
-                AND receiver=?
+                sender=%s
+                AND receiver=%s
             )
             ORDER BY id ASC
         """, (
