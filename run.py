@@ -24,6 +24,7 @@ from root.auth import require_root
 # FLASK
 # =====================================================
 
+from flask_wtf.csrf import CSRFProtect
 from flask import (
     Flask,
     render_template,
@@ -125,6 +126,14 @@ app.wsgi_app = ProxyFix(
 )
 
 app.secret_key = app.config["SECRET_KEY"]
+
+csrf = CSRFProtect(app)
+
+@app.context_processor
+def inject_csrf_token():
+    from flask_wtf.csrf import generate_csrf
+    return {"csrf_token": generate_csrf()}
+
 
 socketio = SocketIO(
     app,

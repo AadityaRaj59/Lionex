@@ -19,6 +19,8 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/post_lionex.css') }}">
 
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 <body>
@@ -396,5 +398,7 @@ Publish
 
 <script src="{{ url_for('static', filename='js/post_lionex.js') }}"></script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 </html>

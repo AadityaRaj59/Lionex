@@ -237,6 +237,8 @@
     height: 18px;
 }
     </style>
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 <body>
@@ -393,5 +395,7 @@
 
 </script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 </html>

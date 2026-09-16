@@ -29,6 +29,8 @@
 
     <script src="https://unpkg.com/lucide@latest"></script>
 
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 
@@ -232,6 +234,8 @@
     </script>
 
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 
 </html>

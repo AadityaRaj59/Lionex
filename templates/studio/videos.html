@@ -35,6 +35,8 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/video.css') }}"
     >
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 <body>
@@ -1131,6 +1133,8 @@ Advanced Controls
 
 <script src="{{ url_for('static', filename='js/video_gen.js') }}"></script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 
 </html>

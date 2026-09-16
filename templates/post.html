@@ -18,6 +18,8 @@ href="{{ url_for('static', filename='css/dashboard.css') }}">
 rel="stylesheet"
 href="{{ url_for('static', filename='css/mobile.css') }}">
 
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 <body>
@@ -382,6 +384,8 @@ function showToast(text){
 
 </script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 
 </html>

@@ -40,6 +40,8 @@
     href="{{ url_for('static', filename='css/call.css') }}"
 >
 
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 <body>
@@ -1575,6 +1577,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <script src="{{ url_for('static', filename='js/call.js') }}"></script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 
 </html>

@@ -49,6 +49,8 @@
     rel="stylesheet"
     href="{{ url_for('static', filename='css/image.css') }}"
 >
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 
 
@@ -1148,5 +1150,7 @@
 <script src="{{ url_for('static', filename='js/generation_animation.js') }}"></script>
 <script src="{{ url_for('static', filename='js/image_gen.js') }}"></script>
 
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 </html>
