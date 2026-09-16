@@ -21,7 +21,7 @@ def is_root():
         user = conn.execute("""
             SELECT role
             FROM users
-            WHERE username=?
+            WHERE username=%s
         """, (
             session["user"],
         )).fetchone()
