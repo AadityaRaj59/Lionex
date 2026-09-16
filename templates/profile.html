@@ -36,6 +36,9 @@
 
 <body>
 
+{% include "components/call_modal.html" %}
+
+<div class="profile-layout">
 <div class="profile-layout">
 
     <!-- LEFT SIDEBAR -->
@@ -910,6 +913,8 @@
 </script>
 
 
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
 <script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
 </body>
 
