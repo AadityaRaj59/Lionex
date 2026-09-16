@@ -1,5 +1,14 @@
 from flask import request
 from flask_socketio import emit
+from uuid import UUID
+
+from services.call_log_service import (
+    create_call_log,
+    mark_call_accepted,
+    mark_call_rejected,
+    mark_call_ended,
+    mark_call_missed
+)
 
 users = {}
 sid_to_user = {}
@@ -36,7 +45,15 @@ def register_call_events(socketio):
 
         username = sid_to_user.pop(sid, None)
 
-        if username and users.get(username) == sid:
+        if not username:
+            print("\n========== DISCONNECT ==========")
+            print("Username : None")
+            print("Socket   :", sid)
+            print("Ignoring unregistered socket")
+            print("================================")
+            return
+
+        if users.get(username) == sid:
             del users[username]
 
         print("\n========== DISCONNECT ==========")
