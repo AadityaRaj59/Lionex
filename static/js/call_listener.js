@@ -335,6 +335,8 @@ function resetCallState() {
 
 socket.on("incoming-call", (data) => {
 
+    window.callDirection = "incoming";
+
     currentCaller = data.from;
 
     openCall(
@@ -370,6 +372,11 @@ socket.on("incoming-call", (data) => {
 ========================================================= */
 
 socket.on("presence-update", (data) => {
+    // Do not overwrite an incoming call with presence status.
+    if (window.callDirection === "incoming") {
+        return;
+    }
+
 
     if (!currentCaller) return;
 
@@ -405,7 +412,20 @@ socket.on("presence-update", (data) => {
    USER OFFLINE
 ========================================================= */
 
-socket.on("user-offline", () => {
+socket.on("user-offline", (data) => {
+
+    if (!currentCaller) return;
+
+    // Ignore offline events while receiving an incoming call.
+    if (window.callDirection === "incoming") {
+        console.log("Ignoring user-offline during incoming call:", data);
+        return;
+    }
+
+    // Only react to the current caller.
+    if (data && data.user && data.user !== currentCaller) {
+        return;
+    }
 
     callStatus.textContent = "User Offline";
 
