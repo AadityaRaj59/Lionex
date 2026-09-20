@@ -7,6 +7,7 @@ from ai.memory import (
     save_memory
 )
 from utils.database import db
+from services.encryption_service import decrypt_text
 
 
 def get_dm_history(username, ai_name, limit=16):
@@ -34,7 +35,28 @@ def get_dm_history(username, ai_name, limit=16):
             limit
         )).fetchall()
 
-        return list(reversed(rows))
+        decrypted_rows = []
+
+        for row in reversed(rows):
+
+            row = dict(row)
+
+            try:
+                row["content"] = decrypt_text(row["content"])
+
+            except Exception as e:
+
+                print(
+                    f"[AI DM DECRYPT ERROR] sender={row['sender']} "
+                    f"receiver={row['receiver']}:",
+                    e
+                )
+
+                continue
+
+            decrypted_rows.append(row)
+
+        return decrypted_rows
 
     finally:
         conn.close()

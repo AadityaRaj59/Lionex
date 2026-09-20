@@ -4152,14 +4152,11 @@ def get_messages(user2):
             try:
                 msg["content"] = decrypt_text(msg["content"])
 
-            except Exception as e:
+            except Exception:
 
-                print(
-                    f"[MESSAGE DECRYPT ERROR] message_id={msg['id']}:",
-                    e
-                )
-
-                msg["content"] = "[Unable to decrypt message]"
+                # Legacy messages were stored before AES encryption.
+                # Keep them readable until migration is completed.
+                msg["content"] = msg["content"]
 
         messages.append(msg)
 
@@ -4245,6 +4242,8 @@ def send_message():
                     user_id=user_id
                 )
 
+                encrypted_ai_reply = encrypt_text(ai_reply)
+
                 conn.execute("""
                     INSERT INTO messages
                     (
@@ -4256,7 +4255,7 @@ def send_message():
                 """, (
                     receiver,
                     sender,
-                    ai_reply
+                    encrypted_ai_reply
                 ))
 
             except Exception as e:
