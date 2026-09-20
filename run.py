@@ -51,6 +51,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from config.settings import Config
 from utils.database import db
 
+from services.encryption_service import encrypt_text, decrypt_text
 from services.reel_service import ReelService
 # MyStudio database initialization
 from models.studio import create_studio_tables
@@ -4146,6 +4147,20 @@ def get_messages(user2):
 
             msg["content"] = "This message was deleted"
 
+        else:
+
+            try:
+                msg["content"] = decrypt_text(msg["content"])
+
+            except Exception as e:
+
+                print(
+                    f"[MESSAGE DECRYPT ERROR] message_id={msg['id']}:",
+                    e
+                )
+
+                msg["content"] = "[Unable to decrypt message]"
+
         messages.append(msg)
 
     conn.close()
@@ -4195,6 +4210,8 @@ def send_message():
         user_id = user_row["id"] if user_row else None
 
         # Save user's message first.
+        encrypted_content = encrypt_text(content)
+
         conn.execute("""
             INSERT INTO messages
             (
@@ -4206,7 +4223,7 @@ def send_message():
         """, (
             sender,
             receiver,
-            content
+            encrypted_content
         ))
 
         # ================= AI CITIZEN REPLY =================
