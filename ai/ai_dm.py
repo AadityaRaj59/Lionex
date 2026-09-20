@@ -8,6 +8,7 @@ from ai.memory import (
 )
 from utils.database import db
 from services.encryption_service import decrypt_text
+from services.encryption_service import decrypt_text
 
 
 def get_dm_history(username, ai_name, limit=16):
@@ -70,7 +71,18 @@ def build_model_history(rows, username, ai_name):
     history = []
 
     for row in rows:
-        content = (row["content"] or "").strip()
+
+        try:
+            content = decrypt_text(row["content"])
+
+        except Exception as e:
+            print(
+                f"[AI DM DECRYPT ERROR]:",
+                e
+            )
+            continue
+
+        content = (content or "").strip()
 
         if not content:
             continue

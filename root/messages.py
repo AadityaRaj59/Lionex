@@ -3,6 +3,7 @@ from flask import (
 )
 
 from root.auth import require_root
+from services.encryption_service import decrypt_text
 
 
 def register_message_routes(root_bp):
@@ -27,6 +28,18 @@ def register_message_routes(root_bp):
 
         for msg in messages:
 
+            try:
+                decrypted_content = decrypt_text(
+                    msg["content"]
+                ) if msg["content"] else ""
+
+            except Exception as e:
+                print(
+                    f"[ROOT MESSAGE DECRYPT ERROR] message_id={msg['id']}:",
+                    e
+                )
+                decrypted_content = "[Unable to decrypt message]"
+
             enriched_messages.append({
 
                 "id": msg["id"],
@@ -35,9 +48,7 @@ def register_message_routes(root_bp):
 
                 "receiver": msg["receiver"],
 
-                "content": msg["content"]
-                    if "content" in msg.keys()
-                    else "",
+                "content": decrypted_content,
 
                 # ================= FUTURE SUPPORT =================
 
@@ -119,6 +130,18 @@ def register_message_routes(root_bp):
 
         for msg in messages:
 
+            try:
+                decrypted_content = decrypt_text(
+                    msg["content"]
+                ) if msg["content"] else ""
+
+            except Exception as e:
+                print(
+                    f"[ROOT CONVERSATION DECRYPT ERROR] message_id={msg['id']}:",
+                    e
+                )
+                decrypted_content = "[Unable to decrypt message]"
+
             conversation.append({
 
                 "id": msg["id"],
@@ -127,9 +150,7 @@ def register_message_routes(root_bp):
 
                 "receiver": msg["receiver"],
 
-                "content": msg["content"]
-                    if "content" in msg.keys()
-                    else "",
+                "content": decrypted_content,
 
                 # Future DM Attachments
 
