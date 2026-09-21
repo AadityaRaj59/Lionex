@@ -5,6 +5,7 @@ from flask import (
 )
 
 from root.auth import require_root
+from services.encryption_service import decrypt_text
 
 
 def register_user_routes(root_bp):
@@ -225,6 +226,33 @@ def register_user_routes(root_bp):
             username,
             username
         )).fetchall()
+
+        decrypted_messages = []
+
+        for msg in messages:
+
+            msg = dict(msg)
+
+            try:
+                msg["content"] = (
+                    decrypt_text(msg["content"])
+                    if msg.get("content")
+                    else ""
+                )
+
+            except Exception as e:
+
+                print(
+                    f"[ROOT USER MESSAGE DECRYPT ERROR] "
+                    f"message_id={msg.get('id')}:",
+                    e
+                )
+
+                msg["content"] = "[Unable to decrypt message]"
+
+            decrypted_messages.append(msg)
+
+        messages = decrypted_messages
 
         conn.close()
 

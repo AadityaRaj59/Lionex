@@ -72,17 +72,7 @@ def build_model_history(rows, username, ai_name):
 
     for row in rows:
 
-        try:
-            content = decrypt_text(row["content"])
-
-        except Exception as e:
-            print(
-                f"[AI DM DECRYPT ERROR]:",
-                e
-            )
-            continue
-
-        content = (content or "").strip()
+        content = (row["content"] or "").strip()
 
         if not content:
             continue

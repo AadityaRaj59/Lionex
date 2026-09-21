@@ -4152,11 +4152,14 @@ def get_messages(user2):
             try:
                 msg["content"] = decrypt_text(msg["content"])
 
-            except Exception:
+            except Exception as e:
 
-                # Legacy messages were stored before AES encryption.
-                # Keep them readable until migration is completed.
-                msg["content"] = msg["content"]
+                print(
+                    f"[MESSAGE DECRYPT ERROR] message_id={msg['id']}:",
+                    e
+                )
+
+                msg["content"] = "[Unable to decrypt message]"
 
         messages.append(msg)
 
