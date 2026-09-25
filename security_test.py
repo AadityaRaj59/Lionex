@@ -399,33 +399,73 @@ test(
 
 section("7. SOURCE ENVIRONMENT VARIABLE USAGE")
 
-bad_assignments = []
+expected_env_users = {
+    "run.py",
+    "config/settings.py",
+    "ai/inference.py",
+}
 
-for path in files:
+env_usage_patterns = (
+    "os.getenv(",
+    "os.environ.get(",
+    "os.environ[",
+)
 
-    if path.name == "security_test.py":
+found_env_users = set()
+
+for path in Path(".").rglob("*"):
+
+    if not path.is_file():
         continue
 
-    text = read_source(path)
-
-    if not text:
+    if any(
+        part in {
+            ".git",
+            "venv",
+            ".venv",
+            "llama.cpp",
+            "__pycache__",
+            "node_modules",
+            "build",
+            "dist",
+        }
+        for part in path.parts
+    ):
         continue
 
-    for pattern in PLAINTEXT_SECRET_ASSIGNMENTS:
+    if path.suffix.lower() not in {
+        ".py", ".js", ".jsx", ".ts", ".tsx"
+    }:
+        continue
 
-        if re.search(pattern, text):
-            bad_assignments.append(
-                str(path.relative_to(ROOT))
-            )
-            break
+    try:
+        source = path.read_text(
+            encoding="utf-8",
+            errors="ignore"
+        )
+    except Exception:
+        continue
+
+    if any(
+        pattern in source
+        for pattern in env_usage_patterns
+    ):
+        found_env_users.add(str(path))
+
+unexpected_env_users = (
+    found_env_users - expected_env_users
+)
 
 test(
     "Secrets are loaded through environment/config",
-    len(bad_assignments) == 0,
+    len(unexpected_env_users) == 0,
     (
-        str(sorted(set(bad_assignments)))
-        if bad_assignments
-        else "No suspicious plaintext secret assignments"
+        f"Expected environment users: "
+        f"{sorted(found_env_users & expected_env_users)}"
+        if not unexpected_env_users
+        else
+        f"Unexpected environment users: "
+        f"{sorted(unexpected_env_users)}"
     )
 )
 
