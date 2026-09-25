@@ -2824,7 +2824,6 @@ def search_user():
         search_results=users
     )
 
-    
 # ================= RESET PASSWORD =================
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):

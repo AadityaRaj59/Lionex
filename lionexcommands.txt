@@ -1,1 +1,17 @@
 sudo service postgresql start
+
+Conclusion
+35 comments
+In this section, you learned about the following topics:
+
+What generative AI is and how it fits in ML
+History of ML at Amazon
+Generative AI services available from Amazon
+Why generative AI is important
+Business use cases and values for generative AI
+Risks and benefits of generative AI
+Reflecting on what you have learnt, which areas and applications of Generative AI have you found most useful?
+
+How will you apply what you have learned to your work?
+
+Discuss in the comments.
