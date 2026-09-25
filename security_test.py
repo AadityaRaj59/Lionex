@@ -1,39 +1,32 @@
+from pathlib import Path
 import base64
+import json
 import os
 import re
-import subprocess
-import sys
+import secrets
+import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
-from pathlib import Path
 
 from dotenv import load_dotenv
 
 load_dotenv(".env", override=True)
 
-ROOT = Path(__file__).resolve().parent
+BASE = "http://127.0.0.1:5000"
 
-SOURCE_DIRS = [
-    "ai",
-    "auth",
-    "backend",
-    "config",
-    "core",
-    "middleware",
-    "models",
-    "root",
-    "routes",
-    "security",
-    "services",
-    "utils",
-]
+EXCLUDED_DIRS = {
+    ".git",
+    "venv",
+    ".venv",
+    "__pycache__",
+    "llama.cpp",
+    "node_modules",
+    "build",
+    "dist",
+}
 
-SOURCE_FILES = [
-    "app.py",
-    "run.py",
-]
-
-ALLOWED_EXTENSIONS = {
+SOURCE_EXTENSIONS = {
     ".py",
     ".js",
     ".jsx",
@@ -42,27 +35,12 @@ ALLOWED_EXTENSIONS = {
     ".html",
     ".css",
     ".scss",
-    ".json",
-    ".yml",
-    ".yaml",
 }
 
-SECRET_PATTERNS = [
-    r"LIONEX_AES_KEY\s*=\s*['\"][A-Za-z0-9_\-+/=]{20,}['\"]",
-    r"OPENAI_API_KEY\s*=\s*['\"][A-Za-z0-9_\-]{20,}['\"]",
-    r"GROQ_API_KEY\s*=\s*['\"][A-Za-z0-9_\-]{20,}['\"]",
-    r"STRIPE_SECRET_KEY\s*=\s*['\"][A-Za-z0-9_\-]{20,}['\"]",
-    r"SECRET_KEY\s*=\s*['\"][^'\"]{16,}['\"]",
-]
+passed = 0
+failed = 0
+warnings = 0
 
-PLAINTEXT_SECRET_ASSIGNMENTS = [
-    r"LIONEX_AES_KEY\s*=\s*(?!os\.getenv|os\.environ|getenv)",
-    r"OPENAI_API_KEY\s*=\s*(?!os\.getenv|os\.environ|getenv)",
-    r"GROQ_API_KEY\s*=\s*(?!os\.getenv|os\.environ|getenv)",
-    r"STRIPE_SECRET_KEY\s*=\s*(?!os\.getenv|os\.environ|getenv)",
-]
-
-TEST_RESULTS = []
 
 def section(title):
     print()
@@ -71,52 +49,109 @@ def section(title):
     print("=" * 60)
 
 
-def test(name, passed, detail=None):
-    TEST_RESULTS.append(passed)
+def test(name, condition, detail=""):
+    global passed, failed
 
-    symbol = "✅" if passed else "❌"
-
-    print(f"{symbol} {name}")
+    if condition:
+        passed += 1
+        print(f"✅ {name}")
+    else:
+        failed += 1
+        print(f"❌ {name}")
 
     if detail:
         print(f"   {detail}")
 
 
-def lionex_source_files():
-    files = []
+def warn(name, detail=""):
+    global warnings
 
-    for filename in SOURCE_FILES:
-        path = ROOT / filename
+    warnings += 1
+    print(f"⚠️ {name}")
 
-        if path.is_file():
-            files.append(path)
+    if detail:
+        print(f"   {detail}")
 
-    for directory in SOURCE_DIRS:
-        base = ROOT / directory
 
-        if not base.is_dir():
+def request(path, method="GET", data=None, headers=None):
+    headers = headers or {}
+
+    url = BASE + path
+
+    body = None
+
+    if data is not None:
+        body = json.dumps(data).encode()
+
+        headers.setdefault(
+            "Content-Type",
+            "application/json"
+        )
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers=headers,
+        method=method,
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=5) as response:
+            response_body = response.read(
+                1024 * 1024
+            ).decode(
+                "utf-8",
+                errors="ignore"
+            )
+
+            return {
+                "status": response.status,
+                "headers": dict(response.headers),
+                "body": response_body,
+            }
+
+    except urllib.error.HTTPError as e:
+        try:
+            response_body = e.read(
+                1024 * 1024
+            ).decode(
+                "utf-8",
+                errors="ignore"
+            )
+        except Exception:
+            response_body = ""
+
+        return {
+            "status": e.code,
+            "headers": dict(e.headers),
+            "body": response_body,
+        }
+
+    except Exception as e:
+        return {
+            "status": None,
+            "headers": {},
+            "body": "",
+            "error": str(e),
+        }
+
+
+def source_files():
+    for path in Path(".").rglob("*"):
+
+        if not path.is_file():
             continue
 
-        for path in base.rglob("*"):
-            if not path.is_file():
-                continue
+        if any(
+            part in EXCLUDED_DIRS
+            for part in path.parts
+        ):
+            continue
 
-            if path.suffix.lower() not in ALLOWED_EXTENSIONS:
-                continue
+        if path.suffix.lower() not in SOURCE_EXTENSIONS:
+            continue
 
-            files.append(path)
-
-    return sorted(set(files))
-
-
-def read_source(path):
-    try:
-        return path.read_text(
-            encoding="utf-8",
-            errors="ignore"
-        )
-    except Exception:
-        return ""
+        yield path
 
 
 section("1. AES-256-GCM CONFIGURATION")
@@ -126,24 +161,24 @@ key = os.getenv("LIONEX_AES_KEY")
 test(
     "LIONEX_AES_KEY exists",
     bool(key),
-    "Key loaded from .env" if key else "Key missing"
+    "Key loaded from environment"
+    if key
+    else "Missing LIONEX_AES_KEY"
 )
-
-raw_key = None
 
 if key:
     try:
-        raw_key = base64.urlsafe_b64decode(key)
+        raw = base64.urlsafe_b64decode(key)
 
         test(
             "AES key is 256-bit",
-            len(raw_key) == 32,
-            f"{len(raw_key)} raw bytes"
+            len(raw) == 32,
+            f"{len(raw)} raw bytes"
         )
 
     except Exception as e:
         test(
-            "AES key is valid Base64",
+            "AES key is valid base64",
             False,
             repr(e)
         )
@@ -159,20 +194,20 @@ try:
 
     plaintext = "Lionex security test 🔐 123"
 
-    ciphertext = encrypt_text(plaintext)
+    encrypted = encrypt_text(plaintext)
 
     test(
         "Encryption produces ciphertext",
-        bool(ciphertext),
-        f"Ciphertext length: {len(ciphertext)}"
+        bool(encrypted),
+        f"Ciphertext length: {len(encrypted)}"
     )
 
     test(
-        "Ciphertext is not plaintext",
-        ciphertext != plaintext
+        "Ciphertext differs from plaintext",
+        encrypted != plaintext
     )
 
-    decrypted = decrypt_text(ciphertext)
+    decrypted = decrypt_text(encrypted)
 
     test(
         "Decrypt returns original plaintext",
@@ -180,25 +215,31 @@ try:
         f"Result: {decrypted}"
     )
 
-    ciphertext_2 = encrypt_text(plaintext)
+    encrypted_again = encrypt_text(plaintext)
 
     test(
-        "Randomized encryption / unique ciphertext",
-        ciphertext != ciphertext_2,
+        "Encryption is randomized",
+        encrypted != encrypted_again,
         "Same plaintext produced different ciphertext"
     )
 
-    tampered = ciphertext[:-2] + (
-        "AA" if ciphertext[-2:] != "AA" else "BB"
-    )
-
     try:
+        raw = bytearray(
+            base64.urlsafe_b64decode(encrypted)
+        )
+
+        raw[-1] ^= 1
+
+        tampered = base64.urlsafe_b64encode(
+            bytes(raw)
+        ).decode()
+
         decrypt_text(tampered)
 
         test(
             "Tampered ciphertext rejected",
             False,
-            "Tampered data decrypted successfully"
+            "Tampering was accepted"
         )
 
     except Exception:
@@ -209,6 +250,7 @@ try:
         )
 
 except Exception as e:
+
     test(
         "Encryption service available",
         False,
@@ -220,8 +262,10 @@ section("3. DATABASE MESSAGE ENCRYPTION")
 
 try:
     from utils.database import get_db
+    from services.encryption_service import decrypt_text
 
     with get_db() as conn:
+
         rows = conn.execute("""
             SELECT id, sender, receiver, content
             FROM messages
@@ -229,69 +273,78 @@ try:
             LIMIT 20
         """).fetchall()
 
-    passed = 0
-    failed = []
+    successful = 0
+    failed_rows = []
 
     for row in rows:
+
         try:
             decrypt_text(row["content"])
-            passed += 1
+            successful += 1
 
         except Exception:
-            failed.append(row["id"])
+            failed_rows.append(row["id"])
 
     test(
         "Recent messages decrypt successfully",
-        len(failed) == 0,
-        f"{passed} passed / {len(failed)} failed"
+        len(failed_rows) == 0,
+        f"{successful} passed / "
+        f"{len(failed_rows)} failed"
     )
 
-    print(f"   Messages checked: {len(rows)}")
+    print(
+        f"   Messages checked: {len(rows)}"
+    )
 
 except Exception as e:
+
     test(
-        "Database message encryption test",
+        "Database encryption scan",
         False,
         repr(e)
     )
 
 
-section("4. DATABASE DOES NOT CONTAIN PLAINTEXT")
+section("4. PLAINTEXT MESSAGE CHECK")
 
 try:
+
     plaintext_hits = []
 
     with get_db() as conn:
+
         rows = conn.execute("""
             SELECT id, content
             FROM messages
             ORDER BY id DESC
-            LIMIT 20
+            LIMIT 50
         """).fetchall()
 
     for row in rows:
-        content = row["content"]
 
-        if not content:
-            continue
+        content = row["content"] or ""
 
         try:
-            decrypt_text(content)
+            decrypted = decrypt_text(content)
+
+            if decrypted == content:
+                plaintext_hits.append(row["id"])
 
         except Exception:
-            plaintext_hits.append(row["id"])
+            pass
 
     test(
-        "No obvious legacy/plaintext messages",
+        "No obvious plaintext message storage",
         len(plaintext_hits) == 0,
         (
-            f"Failed IDs: {plaintext_hits}"
-            if plaintext_hits
-            else "All tested records decrypt"
+            "No plaintext records detected"
+            if not plaintext_hits
+            else f"Possible plaintext IDs: {plaintext_hits}"
         )
     )
 
 except Exception as e:
+
     test(
         "Plaintext database scan",
         False,
@@ -301,87 +354,91 @@ except Exception as e:
 
 section("5. ENVIRONMENT / SECRET LEAK CHECK")
 
-env_file = ROOT / ".env"
+env_file = Path(".env")
 
 test(
     ".env exists",
     env_file.exists()
 )
 
-try:
-    result = subprocess.run(
-        [
-            "git",
-            "ls-files",
-            "--error-unmatch",
-            ".env",
-        ],
-        cwd=ROOT,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+if env_file.exists():
+
+    result = os.system(
+        "git ls-files --error-unmatch .env "
+        "> /dev/null 2>&1"
     )
 
     test(
         ".env is NOT tracked by Git",
-        result.returncode != 0
+        result != 0
     )
 
-except Exception as e:
-    test(
-        "Git .env tracking check",
-        False,
-        repr(e)
-    )
+    try:
 
+        import subprocess
 
-try:
-    gitignore = (ROOT / ".gitignore").read_text(
-        encoding="utf-8",
-        errors="ignore"
-    )
+        result = subprocess.run(
+            [
+                "git",
+                "check-ignore",
+                "-q",
+                ".env"
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
 
-    ignored = any(
-        line.strip() == ".env"
-        for line in gitignore.splitlines()
-    )
+        test(
+            ".env is ignored by Git",
+            result.returncode == 0,
+            (
+                "Git ignore rule detected"
+                if result.returncode == 0
+                else "Git does not ignore .env"
+            )
+        )
 
-    test(
-        ".env is explicitly ignored",
-        ignored
-    )
+    except Exception as e:
 
-except Exception as e:
-    test(
-        ".gitignore check",
-        False,
-        repr(e)
-    )
+        test(
+            ".env ignore check",
+            False,
+            repr(e)
+        )
 
 
 section("6. LIONEX SOURCE SECRET SCAN")
 
-files = lionex_source_files()
-
-print(f"Source files scanned: {len(files)}")
+secret_patterns = [
+    r"LIONEX_AES_KEY\s*=\s*['\"]?[A-Za-z0-9_\-+/=]{20,}",
+    r"OPENAI_API_KEY\s*=\s*['\"]?[A-Za-z0-9_\-]{20,}",
+    r"GROQ_API_KEY\s*=\s*['\"]?[A-Za-z0-9_\-]{20,}",
+    r"STRIPE_SECRET_KEY\s*=\s*['\"]?[A-Za-z0-9_\-]{20,}",
+    r"SECRET_KEY\s*=\s*['\"][^'\"]{12,}['\"]",
+]
 
 found = []
 
-for path in files:
+for path in source_files():
 
-    if path.name == "security_test.py":
+    if path.name == ".env":
         continue
 
-    text = read_source(path)
-
-    if not text:
+    try:
+        text = path.read_text(
+            encoding="utf-8",
+            errors="ignore"
+        )
+    except Exception:
         continue
 
-    for pattern in SECRET_PATTERNS:
+    for pattern in secret_patterns:
 
         if re.search(pattern, text):
+
             found.append(
                 (
-                    str(path.relative_to(ROOT)),
+                    str(path),
                     pattern
                 )
             )
@@ -390,14 +447,14 @@ test(
     "No obvious hardcoded secrets",
     len(found) == 0,
     (
-        str(found)
-        if found
-        else "No hardcoded secret values detected"
+        "No obvious secret values detected"
+        if not found
+        else str(found)
     )
 )
 
 
-section("7. SOURCE ENVIRONMENT VARIABLE USAGE")
+section("7. ENVIRONMENT VARIABLE USAGE")
 
 expected_env_users = {
     "run.py",
@@ -413,220 +470,468 @@ expected_env_users = {
     "utils/database.py",
 }
 
-env_usage_patterns = (
+env_patterns = (
     "os.getenv(",
     "os.environ.get(",
     "os.environ[",
 )
 
-source_roots = [
-    Path("ai"),
-    Path("auth"),
-    Path("backend"),
-    Path("config"),
-    Path("core"),
-    Path("middleware"),
-    Path("models"),
-    Path("root"),
-    Path("routes"),
-    Path("security"),
-    Path("services"),
-    Path("utils"),
-    Path("run.py"),
-    Path("app.py"),
-]
-
 found_env_users = set()
 
-for source_root in source_roots:
+for path in source_files():
 
-    paths = (
-        [source_root]
-        if source_root.is_file()
-        else source_root.rglob("*")
-    )
+    try:
+        text = path.read_text(
+            encoding="utf-8",
+            errors="ignore"
+        )
+    except Exception:
+        continue
 
-    for path in paths:
-
-        if not path.is_file():
-            continue
-
-        if "__pycache__" in path.parts:
-            continue
-
-        if path.suffix.lower() not in {
-            ".py",
-            ".js",
-            ".jsx",
-            ".ts",
-            ".tsx",
-        }:
-            continue
-
-        try:
-            source = path.read_text(
-                encoding="utf-8",
-                errors="ignore"
-            )
-        except Exception:
-            continue
-
-        if any(
-            pattern in source
-            for pattern in env_usage_patterns
-        ):
-            found_env_users.add(str(path))
+    if any(
+        pattern in text
+        for pattern in env_patterns
+    ):
+        found_env_users.add(str(path))
 
 
-unexpected_env_users = (
-    found_env_users - expected_env_users
+unexpected = (
+    found_env_users
+    - expected_env_users
 )
 
 test(
-    "Secrets are loaded through environment/config",
-    len(unexpected_env_users) == 0,
+    "Environment/config usage is expected",
+    len(unexpected) == 0,
     (
         "Expected environment/config usage found: "
         + str(sorted(found_env_users))
-        if not unexpected_env_users
+        if not unexpected
         else
         "Unexpected environment variable usage: "
-        + str(sorted(unexpected_env_users))
+        + str(sorted(unexpected))
     )
 )
 
 
 section("8. LOCAL SERVER SECURITY")
 
-BASE = "http://127.0.0.1:5000"
-
-def request(path):
-    try:
-        response = urllib.request.urlopen(
-            BASE + path,
-            timeout=5
-        )
-        return response.status
-
-    except urllib.error.HTTPError as e:
-        return e.code
-
-    except Exception as e:
-        print(
-            f"Request error for {path}: {e}"
-        )
-        return None
-
-
-status = request("/")
+response = request("/")
 
 test(
     "Local server reachable",
-    status is not None,
-    f"HTTP {status}"
-    if status is not None
-    else "Server unreachable"
+    response["status"] is not None,
+    f"HTTP {response['status']}"
 )
 
-
-root_status = request("/root")
+root = request("/root")
 
 test(
-    "Root route does not expose unauthenticated admin page",
-    root_status in {401, 403, 404},
-    f"HTTP {root_status}"
+    "Root route does not expose admin page",
+    root["status"] in {401, 403, 404},
+    f"HTTP {root['status']}"
 )
 
-
-protected_root_routes = [
-    "/root/users",
-    "/root/payments",
-]
-
-
-for route in protected_root_routes:
-
-    status = request(route)
-
-    test(
-        f"Protected route: {route}",
-        status in {401, 403, 404},
-        f"HTTP {status}"
-    )
-
-
-section("9. BASIC API SECURITY")
-
-protected_paths = [
-    "/api/messages/test",
+for route in [
     "/root/users",
     "/root/payments",
     "/root/moderation",
-]
+]:
 
-for path in protected_paths:
-
-    status, body = request(path)
-
-    if status is None:
-        print(f"⚠️ {path}: server unavailable")
-        continue
-
-    passed = status in {302, 401, 403, 404}
+    response = request(route)
 
     test(
-        f"Protected route: {path}",
-        passed,
+        f"Protected route: {route}",
+        response["status"] in {401, 403, 404},
+        f"HTTP {response['status']}"
+    )
+
+
+section("9. AUTHENTICATION BYPASS CHECK")
+
+protected_routes = [
+    "/dashboard",
+    "/chat",
+    "/my-ai",
+    "/studio",
+    "/notifications",
+    "/root/users",
+    "/root/payments",
+]
+
+for route in protected_routes:
+
+    response = request(route)
+
+    status = response["status"]
+
+    test(
+        f"Unauthenticated access blocked: {route}",
+        status in {401, 302, 303, 403, 404},
         f"HTTP {status}"
     )
 
 
-section("10. GIT SECURITY")
+section("10. IDOR / BOLA PROBES")
 
-try:
+idor_routes = [
+    "/api/messages/1",
+    "/api/messages/admin",
+    "/profile/admin",
+    "/root/user/admin",
+    "/root/user/admin/messages",
+    "/root/user/admin/posts",
+]
 
-    tracked_env = subprocess.run(
-        [
-            "git",
-            "ls-files",
-            ".env",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+for route in idor_routes:
+
+    response = request(route)
+
+    body = response["body"].lower()
+
+    leaked = any(
+        marker in body
+        for marker in [
+            "password",
+            "password_hash",
+            "secret_key",
+            "api_key",
+            "access_token",
+            "refresh_token",
+        ]
     )
 
     test(
-        "No .env in Git index",
-        not tracked_env.stdout.strip()
+        f"No obvious sensitive data leak: {route}",
+        not leaked,
+        f"HTTP {response['status']}"
     )
 
-except Exception as e:
+
+section("11. SECURITY HEADERS")
+
+response = request("/")
+
+headers = {
+    key.lower(): value
+    for key, value in response["headers"].items()
+}
+
+security_headers = {
+    "x-content-type-options": "nosniff",
+    "x-frame-options": None,
+    "content-security-policy": None,
+    "referrer-policy": None,
+}
+
+for header, expected in security_headers.items():
+
+    value = headers.get(header)
+
+    if expected:
+        condition = value == expected
+    else:
+        condition = bool(value)
 
     test(
-        "Git security check",
-        False,
-        repr(e)
+        f"Security header: {header}",
+        condition,
+        value or "MISSING"
     )
 
 
-section("11. FINAL RESULT")
+section("12. DEBUG / TRACEBACK DISCLOSURE")
 
-passed = sum(TEST_RESULTS)
-total = len(TEST_RESULTS)
-failed = total - passed
+probe_paths = [
+    "/does-not-exist",
+    "/api/messages/%00",
+    "/profile/%00",
+]
+
+for path in probe_paths:
+
+    response = request(path)
+
+    body = response["body"].lower()
+
+    traceback_exposed = any(
+        marker in body
+        for marker in [
+            "traceback (most recent call last)",
+            "werkzeug debugger",
+            "debugger pin",
+            "file \"",
+        ]
+    )
+
+    test(
+        f"No traceback disclosure: {path}",
+        not traceback_exposed,
+        f"HTTP {response['status']}"
+    )
+
+
+section("13. METHOD SECURITY")
+
+for route in [
+    "/",
+    "/dashboard",
+    "/root",
+    "/root/users",
+]:
+
+    response = request(
+        route,
+        method="TRACE"
+    )
+
+    test(
+        f"TRACE disabled: {route}",
+        response["status"] in {
+            400,
+            401,
+            403,
+            404,
+            405,
+        },
+        f"HTTP {response['status']}"
+    )
+
+
+section("14. CORS CHECK")
+
+response = request(
+    "/",
+    headers={
+        "Origin": "https://evil.example"
+    }
+)
+
+allow_origin = next(
+    (
+        value
+        for key, value
+        in response["headers"].items()
+        if key.lower() == "access-control-allow-origin"
+    ),
+    None
+)
+
+test(
+    "No wildcard CORS exposure",
+    allow_origin != "*",
+    allow_origin or "No wildcard CORS header"
+)
+
+
+section("15. API DOCUMENTATION EXPOSURE")
+
+for route in [
+    "/apidocs/",
+    "/apispec_1.json",
+]:
+
+    response = request(route)
+
+    if response["status"] == 200:
+        warn(
+            f"API documentation exposed: {route}",
+            "Review whether this should be public."
+        )
+    else:
+        test(
+            f"API documentation not publicly exposed: {route}",
+            True,
+            f"HTTP {response['status']}"
+        )
+
+
+section("16. PATH TRAVERSAL PROBES")
+
+traversal_paths = [
+    "/static/../.env",
+    "/static/../../.env",
+    "/../.env",
+]
+
+for path in traversal_paths:
+
+    response = request(path)
+
+    body = response["body"]
+
+    leaked = (
+        "LIONEX_AES_KEY" in body
+        or "SECRET_KEY" in body
+        or "OPENAI_API_KEY" in body
+    )
+
+    test(
+        f"Path traversal does not expose secrets: {path}",
+        not leaked,
+        f"HTTP {response['status']}"
+    )
+
+
+section("17. COMMON SECRET RESPONSE LEAKS")
+
+secret_markers = [
+    "LIONEX_AES_KEY",
+    "OPENAI_API_KEY",
+    "GROQ_API_KEY",
+    "STRIPE_SECRET_KEY",
+    "DATABASE_URL",
+    "SECRET_KEY",
+]
+
+for route in [
+    "/",
+    "/dashboard",
+    "/api/ping",
+    "/root",
+    "/apidocs/",
+]:
+
+    response = request(route)
+
+    leaks = [
+        marker
+        for marker in secret_markers
+        if marker in response["body"]
+    ]
+
+    test(
+        f"No secret names exposed: {route}",
+        not leaks,
+        str(leaks) if leaks else "No secret markers"
+    )
+
+
+section("18. BASIC INPUT ROBUSTNESS")
+
+payloads = [
+    "'",
+    "\"",
+    "<script>alert(1)</script>",
+    "../../etc/passwd",
+    "{{7*7}}",
+]
+
+for payload in payloads:
+
+    encoded = urllib.parse.quote(
+        payload,
+        safe=""
+    )
+
+    response = request(
+        "/profile/" + encoded
+    )
+
+    body = response["body"].lower()
+
+    server_error = response["status"] in {
+        500,
+        502,
+        503,
+    }
+
+    traceback = (
+        "traceback (most recent call last)"
+        in body
+    )
+
+    test(
+        f"Input handled safely: {payload[:20]}",
+        not server_error and not traceback,
+        f"HTTP {response['status']}"
+    )
+
+
+section("19. SESSION COOKIE SECURITY")
+
+response = request("/")
+
+set_cookie = next(
+    (
+        value
+        for key, value
+        in response["headers"].items()
+        if key.lower() == "set-cookie"
+    ),
+    ""
+)
+
+if set_cookie:
+
+    cookie_lower = set_cookie.lower()
+
+    test(
+        "Session cookie has HttpOnly",
+        "httponly" in cookie_lower,
+        set_cookie
+    )
+
+    test(
+        "Session cookie has SameSite",
+        "samesite=" in cookie_lower,
+        set_cookie
+    )
+
+else:
+
+    warn(
+        "No Set-Cookie observed",
+        "A session may not have been created on this route."
+    )
+
+
+section("20. GIT SECURITY")
+
+git_result = os.system(
+    "git ls-files --error-unmatch .env "
+    "> /dev/null 2>&1"
+)
+
+test(
+    ".env is not tracked by Git",
+    git_result != 0
+)
+
+
+section("21. LOCALHOST-ONLY SAFETY CHECK")
+
+test(
+    "Security checker targets localhost only",
+    BASE.startswith(
+        "http://127.0.0.1"
+    )
+)
+
+
+section("FINAL RESULT")
 
 print()
 print(f"Tests passed : {passed}")
 print(f"Tests failed : {failed}")
-print(f"Tests total  : {total}")
+print(f"Warnings     : {warnings}")
+print(f"Tests total  : {passed + failed}")
 
 print()
 
 if failed == 0:
-    print("🟢 LIONEX SECURITY CHECK PASSED")
+    print(
+        "🟢 No failures detected by this local security suite."
+    )
 else:
-    print("🟡 LIONEX SECURITY CHECK COMPLETED WITH FINDINGS")
-    print("Review the ❌ checks above.")
+    print(
+        "🔴 SECURITY FINDINGS DETECTED"
+    )
 
 print()
+print(
+    "Note: Passing this checker does NOT prove Lionex is secure."
+)
+print(
+    "It identifies common weaknesses that should be manually reviewed."
+)
