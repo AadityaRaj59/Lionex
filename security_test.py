@@ -401,8 +401,16 @@ section("7. SOURCE ENVIRONMENT VARIABLE USAGE")
 
 expected_env_users = {
     "run.py",
+    "app.py",
     "config/settings.py",
     "ai/inference.py",
+    "ai/groq_api.py",
+    "ai/memory.py",
+    "ai/openai_api.py",
+    "services/encryption_service.py",
+    "services/image_generation_service.py",
+    "services/reel_service.py",
+    "utils/database.py",
 }
 
 env_usage_patterns = (
