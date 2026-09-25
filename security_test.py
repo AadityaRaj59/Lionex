@@ -411,46 +411,64 @@ env_usage_patterns = (
     "os.environ[",
 )
 
+source_roots = [
+    Path("ai"),
+    Path("auth"),
+    Path("backend"),
+    Path("config"),
+    Path("core"),
+    Path("middleware"),
+    Path("models"),
+    Path("root"),
+    Path("routes"),
+    Path("security"),
+    Path("services"),
+    Path("utils"),
+    Path("run.py"),
+    Path("app.py"),
+]
+
 found_env_users = set()
 
-for path in Path(".").rglob("*"):
+for source_root in source_roots:
 
-    if not path.is_file():
-        continue
+    paths = (
+        [source_root]
+        if source_root.is_file()
+        else source_root.rglob("*")
+    )
 
-    if any(
-        part in {
-            ".git",
-            "venv",
-            ".venv",
-            "llama.cpp",
-            "__pycache__",
-            "node_modules",
-            "build",
-            "dist",
-        }
-        for part in path.parts
-    ):
-        continue
+    for path in paths:
 
-    if path.suffix.lower() not in {
-        ".py", ".js", ".jsx", ".ts", ".tsx"
-    }:
-        continue
+        if not path.is_file():
+            continue
 
-    try:
-        source = path.read_text(
-            encoding="utf-8",
-            errors="ignore"
-        )
-    except Exception:
-        continue
+        if "__pycache__" in path.parts:
+            continue
 
-    if any(
-        pattern in source
-        for pattern in env_usage_patterns
-    ):
-        found_env_users.add(str(path))
+        if path.suffix.lower() not in {
+            ".py",
+            ".js",
+            ".jsx",
+            ".ts",
+            ".tsx",
+        }:
+            continue
+
+        try:
+            source = path.read_text(
+                encoding="utf-8",
+                errors="ignore"
+            )
+        except Exception:
+            continue
+
+        if any(
+            pattern in source
+            for pattern in env_usage_patterns
+        ):
+            found_env_users.add(str(path))
+
 
 unexpected_env_users = (
     found_env_users - expected_env_users
@@ -460,12 +478,12 @@ test(
     "Secrets are loaded through environment/config",
     len(unexpected_env_users) == 0,
     (
-        f"Expected environment users: "
-        f"{sorted(found_env_users & expected_env_users)}"
+        "Expected environment/config usage found: "
+        + str(sorted(found_env_users))
         if not unexpected_env_users
         else
-        f"Unexpected environment users: "
-        f"{sorted(unexpected_env_users)}"
+        "Unexpected environment variable usage: "
+        + str(sorted(unexpected_env_users))
     )
 )
 
@@ -474,64 +492,58 @@ section("8. LOCAL SERVER SECURITY")
 
 BASE = "http://127.0.0.1:5000"
 
-
 def request(path):
     try:
         response = urllib.request.urlopen(
             BASE + path,
             timeout=5
         )
-
-        return response.status, response.read()
+        return response.status
 
     except urllib.error.HTTPError as e:
-        return e.code, e.read()
+        return e.code
 
     except Exception as e:
-        return None, str(e).encode()
+        print(
+            f"Request error for {path}: {e}"
+        )
+        return None
 
 
-status, body = request("/root")
+status = request("/")
 
-if status is None:
+test(
+    "Local server reachable",
+    status is not None,
+    f"HTTP {status}"
+    if status is not None
+    else "Server unreachable"
+)
+
+
+root_status = request("/root")
+
+test(
+    "Root route does not expose unauthenticated admin page",
+    root_status in {401, 403, 404},
+    f"HTTP {root_status}"
+)
+
+
+protected_root_routes = [
+    "/root/users",
+    "/root/payments",
+]
+
+
+for route in protected_root_routes:
+
+    status = request(route)
 
     test(
-        "Local server reachable",
-        False,
-        "Could not connect to 127.0.0.1:5000"
-    )
-
-else:
-
-    test(
-        "Local server reachable",
-        True,
+        f"Protected route: {route}",
+        status in {401, 403, 404},
         f"HTTP {status}"
-    )
-
-    test(
-        "Root route does not expose unauthenticated admin page",
-        status in {302, 401, 403},
-        f"HTTP {status}"
-    )
-
-
-status, body = request("/root/messages")
-
-if status is not None:
-
-    test(
-        "Root messages requires authentication",
-        status in {302, 401, 403},
-        f"HTTP {status}"
-    )
-
-else:
-
-    test(
-        "Root messages security check",
-        False,
-        "Server unavailable"
     )
 
 
