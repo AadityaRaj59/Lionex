@@ -5,16 +5,16 @@ from contextlib import contextmanager
 from dotenv import load_dotenv
 
 
-# =====================================
+# 
 # Load Environment Variables
-# =====================================
+# 
 
 load_dotenv(override=True)
 
 
-# =====================================
+# 
 # PostgreSQL Configuration
-# =====================================
+# 
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -22,9 +22,9 @@ DATABASE_URL = os.getenv(
 )
 
 
-# =====================================
+# 
 # Database Connection
-# =====================================
+# 
 
 def db():
     """
@@ -39,9 +39,9 @@ def db():
     return conn
 
 
-# =====================================
+# 
 # Close Database
-# =====================================
+# 
 
 def close_db(conn):
     """
@@ -52,9 +52,9 @@ def close_db(conn):
         conn.close()
 
 
-# =====================================
+# 
 # Database Context Manager
-# =====================================
+# 
 
 @contextmanager
 def get_db():

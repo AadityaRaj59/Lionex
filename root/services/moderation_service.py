@@ -1,7 +1,7 @@
 from utils.database import db
 
 
-# ================= GET USER =================
+#  GET USER 
 
 def get_user(username):
 
@@ -20,7 +20,7 @@ def get_user(username):
     return user
 
 
-# ================= VERIFY USER =================
+#  VERIFY USER 
 
 def verify_user(username):
 
@@ -48,7 +48,7 @@ def verify_user(username):
     return True
 
 
-# ================= UNVERIFY USER =================
+#  UNVERIFY USER 
 
 def unverify_user(username):
 
@@ -76,7 +76,7 @@ def unverify_user(username):
     return True
 
 
-# ================= BAN USER =================
+#  BAN USER 
 
 def ban_user(username):
 
@@ -104,7 +104,7 @@ def ban_user(username):
     return True
 
 
-# ================= UNBAN USER =================
+#  UNBAN USER 
 
 def unban_user(username):
 
@@ -129,7 +129,7 @@ def unban_user(username):
     return True
 
 
-# ================= PROMOTE USER =================
+#  PROMOTE USER 
 
 def promote_user(username):
 
@@ -168,7 +168,7 @@ def promote_user(username):
     return True
 
 
-# ================= DEMOTE USER =================
+#  DEMOTE USER 
 
 def demote_user(username):
 
@@ -207,7 +207,7 @@ def demote_user(username):
     return True
 
 
-# ================= SOFT DELETE USER =================
+#  SOFT DELETE USER 
 
 def delete_user(username):
 
@@ -235,7 +235,7 @@ def delete_user(username):
     return True
 
 
-# ================= HIDE USER =================
+#  HIDE USER 
 
 def hide_user(username):
 
@@ -260,7 +260,7 @@ def hide_user(username):
     return True
 
 
-# ================= UNHIDE USER =================
+#  UNHIDE USER 
 
 def unhide_user(username):
 

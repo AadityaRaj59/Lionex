@@ -6,7 +6,7 @@ from utils.database import db
 dashboard_bp = Blueprint("dashboard", __name__)
 
 
-# ================= COMMENTS =================
+#  COMMENTS 
 def get_comments(post_id):
     conn = db()
 
@@ -27,7 +27,7 @@ def get_comments(post_id):
         conn.close()
 
 
-# ================= DASHBOARD =================
+#  DASHBOARD 
 @dashboard_bp.route("/dashboard")
 def dashboard():
 
@@ -81,7 +81,7 @@ def dashboard():
     )
 
 
-# ================= ADD COMMENT =================
+#  ADD COMMENT 
 @dashboard_bp.route("/add-comment/<int:post_id>", methods=["POST"])
 def add_comment(post_id):
 
@@ -112,7 +112,7 @@ def add_comment(post_id):
     return redirect(url_for("dashboard.dashboard"))
 
 
-# ================= USER SEARCH =================
+#  USER SEARCH 
 @dashboard_bp.route("/search-user", methods=["POST"])
 def search_user():
 

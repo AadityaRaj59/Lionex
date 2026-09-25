@@ -25,18 +25,18 @@ def broadcast_presence(socketio):
 
 def register_call_events(socketio):
 
-    # =====================================================
+    # 
     # CONNECT
-    # =====================================================
+    # 
 
     @socketio.on("connect")
     def handle_connect():
 
         print(f"\n🟢 CONNECT : {request.sid}")
 
-    # =====================================================
+    # 
     # DISCONNECT
-    # =====================================================
+    # 
 
     @socketio.on("disconnect")
     def handle_disconnect():
@@ -64,9 +64,9 @@ def register_call_events(socketio):
 
         broadcast_presence(socketio)
 
-    # =====================================================
+    # 
     # REGISTER
-    # =====================================================
+    # 
 
     @socketio.on("register")
     def register(data):
@@ -95,9 +95,9 @@ def register_call_events(socketio):
 
         broadcast_presence(socketio)
 
-    # =====================================================
+    # 
     # CALL USER
-    # =====================================================
+    # 
 
     @socketio.on("call-user")
     def call_user(data):
@@ -165,9 +165,9 @@ def register_call_events(socketio):
 
         print(f"[CALL] Incoming call delivered -> {receiver}")
 
-    # =====================================================
+    # 
     # ACCEPT CALL
-    # =====================================================
+    # 
 
     @socketio.on("accept-call")
     def accept_call(data):
@@ -207,9 +207,9 @@ def register_call_events(socketio):
 
         print(f"[CALL ACCEPTED] {caller}")
 
-    # =====================================================
+    # 
     # REJECT CALL
-    # =====================================================
+    # 
 
     @socketio.on("reject-call")
     def reject_call(data):
@@ -244,9 +244,9 @@ def register_call_events(socketio):
 
         print(f"[CALL REJECTED] {caller}")
 
-    # =====================================================
+    # 
     # ICE CANDIDATE
-    # =====================================================
+    # 
 
     @socketio.on("ice-candidate")
     def ice_candidate(data):
@@ -277,9 +277,9 @@ def register_call_events(socketio):
             room=users[receiver]
         )
 
-    # =====================================================
+    # 
     # END CALL
-    # =====================================================
+    # 
 
     @socketio.on("end-call")
     def end_call(data):

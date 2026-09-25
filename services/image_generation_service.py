@@ -1,6 +1,6 @@
-# =========================================================
+# 
 # LIONEX MYSTUDIO — IMAGE GENERATION SERVICE
-# =========================================================
+# 
 
 import os
 import uuid
@@ -14,9 +14,9 @@ import requests
 from dotenv import load_dotenv
 
 
-# =========================================================
+# 
 # PATHS / ENVIRONMENT
-# =========================================================
+# 
 
 BASE_DIR = (
     Path(__file__)
@@ -35,9 +35,9 @@ load_dotenv(
 )
 
 
-# =========================================================
+# 
 # UPLOAD ROOT
-# =========================================================
+# 
 
 UPLOAD_ROOT = (
     BASE_DIR
@@ -46,9 +46,9 @@ UPLOAD_ROOT = (
 )
 
 
-# =========================================================
+# 
 # POLLINATIONS CONFIG
-# =========================================================
+# 
 
 POLLINATIONS_BASE_URL = (
     "https://gen.pollinations.ai"
@@ -57,9 +57,9 @@ POLLINATIONS_BASE_URL = (
 REQUEST_TIMEOUT = 180
 
 
-# =========================================================
+# 
 # IMAGE MODELS
-# =========================================================
+# 
 #
 # These aliases are intentionally centralized.
 #
@@ -89,7 +89,7 @@ REQUEST_TIMEOUT = 180
 # p-image
 # p-image-edit
 #
-# =========================================================
+# 
 
 MODEL_ALIASES = {
 
@@ -178,9 +178,9 @@ MODEL_ALIASES = {
 }
 
 
-# =========================================================
+# 
 # QUALITY ESCALATION
-# =========================================================
+# 
 #
 # Used when the frontend later sends:
 #
@@ -203,7 +203,7 @@ MODEL_ALIASES = {
 # Maximum:
 #     GPT Image 2
 #
-# =========================================================
+# 
 
 QUALITY_MODEL_CHAIN = [
 
@@ -218,9 +218,9 @@ QUALITY_MODEL_CHAIN = [
 ]
 
 
-# =========================================================
+# 
 # SUPPORTED RESOLUTIONS
-# =========================================================
+# 
 
 VALID_RESOLUTIONS = {
 
@@ -235,9 +235,9 @@ VALID_RESOLUTIONS = {
 }
 
 
-# =========================================================
+# 
 # SUPPORTED ASPECT RATIOS
-# =========================================================
+# 
 
 VALID_ASPECT_RATIOS = {
 
@@ -266,9 +266,9 @@ VALID_ASPECT_RATIOS = {
 }
 
 
-# =========================================================
+# 
 # API KEY
-# =========================================================
+# 
 
 def get_pollinations_api_key():
 
@@ -285,9 +285,9 @@ def get_pollinations_api_key():
     return api_key
 
 
-# =========================================================
+# 
 # SAFE USER FOLDER
-# =========================================================
+# 
 
 def safe_user_folder(
     user
@@ -331,9 +331,9 @@ def safe_user_folder(
     return safe_name
 
 
-# =========================================================
+# 
 # USER GENERATION DIRECTORY
-# =========================================================
+# 
 
 def get_generation_directory(
     user,
@@ -380,9 +380,9 @@ def get_generation_directory(
     return directory
 
 
-# =========================================================
+# 
 # NORMALIZE RESOLUTION
-# =========================================================
+# 
 
 def normalize_resolution(
     resolution
@@ -450,9 +450,9 @@ def normalize_resolution(
     return value
 
 
-# =========================================================
+# 
 # NORMALIZE ASPECT RATIO
-# =========================================================
+# 
 
 def normalize_aspect_ratio(
     aspect_ratio
@@ -477,9 +477,9 @@ def normalize_aspect_ratio(
     return value
 
 
-# =========================================================
+# 
 # DIMENSIONS
-# =========================================================
+# 
 
 def get_dimensions(
     resolution,
@@ -582,9 +582,9 @@ def get_dimensions(
     )
 
 
-# =========================================================
+# 
 # BUILD PROMPT
-# =========================================================
+# 
 
 def build_prompt(
     prompt,
@@ -631,9 +631,9 @@ def build_prompt(
     return final_prompt
 
 
-# =========================================================
+# 
 # RESOLVE MODEL
-# =========================================================
+# 
 
 def resolve_model(
     model="auto",
@@ -702,9 +702,9 @@ def resolve_model(
     ]
 
 
-# =========================================================
+# 
 # FILE EXTENSION
-# =========================================================
+# 
 
 def get_extension(
     mime_type
@@ -750,9 +750,9 @@ def get_extension(
     return ".jpg"
 
 
-# =========================================================
+# 
 # SAVE GENERATED IMAGE
-# =========================================================
+# 
 
 def save_generated_image(
     user,
@@ -821,9 +821,9 @@ def save_generated_image(
     )
 
 
-# =========================================================
+# 
 # POLLINATIONS REQUEST
-# =========================================================
+# 
 
 def request_pollinations_image(
     prompt,
@@ -967,9 +967,9 @@ def request_pollinations_image(
     )
 
 
-# =========================================================
+# 
 # GENERATE IMAGE
-# =========================================================
+# 
 
 def generate_image(
     user,

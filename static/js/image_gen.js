@@ -430,9 +430,9 @@ function showLoading() {
     );
 
 
-    // ==========================================
+    // 
     // START LIONEX GENERATION ANIMATION
-    // ==========================================
+    // 
 
     if (
         window.LionexGeneration &&

@@ -1,6 +1,6 @@
-# =========================================================
+# 
 # LIONEX ROOT — PAYMENT MANAGEMENT
-# =========================================================
+# 
 
 from flask import (
     render_template,
@@ -12,17 +12,17 @@ from flask import (
 from utils.database import db
 from root.auth import require_root
 
-# =========================================================
+# 
 # REGISTER PAYMENT ROUTES
-# =========================================================
+# 
 
 def register_payment_routes(
     root_bp
 ):
 
-    # =====================================================
+    # 
     # PAYMENT DASHBOARD
-    # =====================================================
+    # 
 
     @root_bp.route(
         "/root/payments"
@@ -34,9 +34,9 @@ def register_payment_routes(
 
         try:
 
-            # =============================================
+            # 
             # PENDING PAYMENTS
-            # =============================================
+            # 
 
             pending_payments = conn.execute(
                 """
@@ -64,9 +64,9 @@ def register_payment_routes(
             ).fetchall()
 
 
-            # =============================================
+            # 
             # RECENT PROCESSED PAYMENTS
-            # =============================================
+            # 
 
             processed_payments = conn.execute(
                 """
@@ -126,9 +126,9 @@ def register_payment_routes(
             conn.close()
 
 
-    # =====================================================
+    # 
     # APPROVE PAYMENT
-    # =====================================================
+    # 
 
     @root_bp.route(
         "/root/api/payments/<order_code>/approve",
@@ -156,13 +156,13 @@ def register_payment_routes(
 
         try:
 
-            # =============================================
+            # 
             # LOCK DATABASE FOR ATOMIC APPROVAL
-            # =============================================
+            # 
 
-            # =============================================
+            # 
             # FETCH PAYMENT ORDER
-            # =============================================
+            # 
 
             order = conn.execute(
                 """
@@ -205,9 +205,9 @@ def register_payment_routes(
                 }), 404
 
 
-            # =============================================
+            # 
             # IDEMPOTENCY / STATE CHECK
-            # =============================================
+            # 
 
             if order["status"] == "approved":
 
@@ -251,13 +251,13 @@ def register_payment_routes(
                 }), 400
 
 
-            # =============================================
+            # 
             # FINAL DUPLICATE-CREDIT PROTECTION
             #
             # Even if the HTTP request is replayed,
             # the same payment order must never generate
             # credits more than once.
-            # =============================================
+            # 
 
             existing_credit = conn.execute(
                 """
@@ -289,9 +289,9 @@ def register_payment_routes(
                 }), 409
 
 
-            # =============================================
+            # 
             # GET OR CREATE USER WALLET
-            # =============================================
+            # 
 
             conn.execute(
                 """
@@ -354,9 +354,9 @@ def register_payment_routes(
             )
 
 
-            # =============================================
+            # 
             # UPDATE WALLET
-            # =============================================
+            # 
 
             conn.execute(
                 """
@@ -382,9 +382,9 @@ def register_payment_routes(
             )
 
 
-            # =============================================
+            # 
             # CREATE PERMANENT CREDIT LEDGER ENTRY
-            # =============================================
+            # 
 
             conn.execute(
                 """
@@ -425,9 +425,9 @@ def register_payment_routes(
             )
 
 
-            # =============================================
+            # 
             # MARK PAYMENT APPROVED
-            # =============================================
+            # 
 
             cursor = conn.execute(
                 """
@@ -461,9 +461,9 @@ def register_payment_routes(
                 )
 
 
-            # =============================================
+            # 
             # COMMIT EVERYTHING TOGETHER
-            # =============================================
+            # 
 
             conn.commit()
 
@@ -532,9 +532,9 @@ def register_payment_routes(
             conn.close()
 
 
-    # =====================================================
+    # 
     # REJECT PAYMENT
-    # =====================================================
+    # 
 
     @root_bp.route(
         "/root/api/payments/<order_code>/reject",

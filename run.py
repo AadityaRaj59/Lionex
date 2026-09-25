@@ -15,14 +15,14 @@ from datetime import datetime, timedelta
 from email.mime.text import MIMEText
 
 
-# ======================================
+# 
 # ROOT
-# ======================================
+# 
 from root.auth import require_root
 
-# =====================================================
+# 
 # FLASK
-# =====================================================
+# 
 
 from flask_wtf.csrf import CSRFProtect
 from flask import (
@@ -44,9 +44,9 @@ from werkzeug.security import (
 )
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-# =====================================================
+# 
 # CONFIG & DATABASE
-# =====================================================
+# 
 
 from config.settings import Config
 from utils.database import db
@@ -60,15 +60,15 @@ from models.studio import create_studio_tables
 from services.studio_worker import (
     studio_generation_worker
 )
-# =====================================================
+# 
 # AUTH
-# =====================================================
+# 
 
 from auth.oauth import init_oauth
 
-# =====================================================
+# 
 # AI
-# =====================================================
+# 
 
 from ai.ai_comments import generate_ai_comment
 from ai.ai_social import generate_social_reply
@@ -85,21 +85,21 @@ from ai.memory import (
 )
 from ai.lionex_identity import get_lionex_identity_prompt
 
-# =====================================================
+# 
 # ROOT
-# =====================================================
+# 
 
 from root.routes import root_bp
 
-# =====================================================
+# 
 # SOCKET
-# =====================================================
+# 
 
 from routes.call import register_call_events
 
-# =====================================================
+# 
 # BLUEPRINTS
-# =====================================================
+# 
 
 from routes.video import video_bp
 from routes.studio import studio_bp
@@ -111,9 +111,9 @@ from routes.reels import reels_bp
 # from routes.dashboard import dashboard_bp
 # from routes.notifications import notifications_bp
 # from routes.search import search_bp
-# =====================================================
+# 
 # APP CONFIG
-# =====================================================
+# 
 
 app = Flask(__name__)
 
@@ -142,9 +142,9 @@ register_call_events(socketio)
 
 init_oauth(app)
 
-# =====================================================
+# 
 # REGISTER BLUEPRINTS
-# =====================================================
+# 
 
 app.register_blueprint(root_bp)
 app.register_blueprint(video_bp)
@@ -158,9 +158,9 @@ app.register_blueprint(reels_bp)
 # app.register_blueprint(dashboard_bp)
 # app.register_blueprint(notifications_bp)
 # app.register_blueprint(search_bp)
-# =====================================================
+# 
 # STORAGE PATHS
-# =====================================================
+# 
 
 UPLOAD_FOLDER = app.config["UPLOAD_FOLDER"]
 
@@ -191,9 +191,9 @@ os.makedirs(
     exist_ok=True
 )
 
-# =====================================================
+# 
 # USER MEDIA STRUCTURE (Created Automatically)
-# =====================================================
+# 
 
 """
 Each user will have:
@@ -217,14 +217,14 @@ These folders are created automatically
 when the user uploads media for the first time.
 """
 
-# ================= MAIL =================
+#  MAIL 
 
 MAIL_SERVER = app.config["MAIL_SERVER"]
 MAIL_PORT = app.config["MAIL_PORT"]
 MAIL_USERNAME = app.config["MAIL_USERNAME"]
 MAIL_PASSWORD = app.config["MAIL_PASSWORD"]
 
-# ================= AI =================
+#  AI 
 
 GNEWS_API_KEY = app.config["GNEWS_API_KEY"]
 
@@ -236,20 +236,20 @@ OPENAI_BASE_URL = app.config["OPENAI_BASE_URL"]
 
 GROQ_API_KEY = app.config["GROQ_API_KEY"]
 
-# ================= GOOGLE OAUTH =================
+#  GOOGLE OAUTH 
 
 GOOGLE_CLIENT_ID = app.config["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = app.config["GOOGLE_CLIENT_SECRET"]
 
-# ================= DATABASE =================
+#  DATABASE 
 def init_db():
 
     conn = db()
     cur = conn.cursor()
 
-    # =========================================================
+    # 
     # CHAT MESSAGES
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS chat_messages (
@@ -262,9 +262,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # CONVERSATIONS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS conversations (
@@ -276,9 +276,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # USERS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -294,9 +294,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # USER PROFILE / ACCOUNT UPGRADES
-    # =========================================================
+    # 
 
     user_upgrades = [
 
@@ -331,9 +331,9 @@ def init_db():
         cur.execute(query)
 
 
-    # =========================================================
+    # 
     # PASSWORD RESETS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS password_resets (
@@ -345,9 +345,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # POSTS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS posts (
@@ -364,9 +364,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # POST IMAGES
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS post_images (
@@ -377,9 +377,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # STORIES
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS stories (
@@ -393,9 +393,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # STORY UPGRADES
-    # =========================================================
+    # 
 
     story_upgrades = [
 
@@ -416,9 +416,9 @@ def init_db():
             pass
 
 
-    # =========================================================
+    # 
     # STORY VIEWS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS story_views (
@@ -431,9 +431,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # LIKES
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS likes (
@@ -444,9 +444,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # COMMENTS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS comments (
@@ -458,9 +458,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # FRIEND REQUESTS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS friend_requests (
@@ -472,9 +472,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # CONNECTIONS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS connections (
@@ -486,9 +486,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # MESSAGES
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS messages (
@@ -501,9 +501,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # TYPING STATUS
-    # =========================================================
+    # 
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS typing_status (
@@ -515,9 +515,9 @@ def init_db():
     """)
 
 
-    # =========================================================
+    # 
     # MESSAGE UPGRADES
-    # =========================================================
+    # 
 
     message_upgrades = [
 
@@ -545,9 +545,9 @@ def init_db():
             pass
 
 
-    # =========================================================
+    # 
     # DEMO USERS
-    # =========================================================
+    # 
 
     users = [
 
@@ -616,9 +616,9 @@ def init_db():
             pass
 
 
-    # =========================================================
+    # 
     # AI USERS
-    # =========================================================
+    # 
 
     ai_bots = [
 
@@ -685,15 +685,15 @@ def init_db():
             pass
 
 
-    # =========================================================
+    # 
     # COMMIT
-    # =========================================================
+    # 
 
     conn.commit()
 
     conn.close()    
 
-# ================= EMAIL =================
+#  EMAIL 
 def send_reset_email(to_email, link):
     msg = MIMEText(f"Click the link to reset your password:\n\n{link}")
     msg["Subject"] = "Lionex Password Reset"
@@ -817,7 +817,7 @@ def lionex_ai_worker():
 
             conn = db()
 
-            # ================= NEWS AI =================
+            #  NEWS AI 
 
             for category in ["ai", "crypto", "space"]:
 
@@ -825,7 +825,7 @@ def lionex_ai_worker():
                 link = None
                 image_url = None
 
-                # ===== AI NEWS =====
+                #  AI NEWS 
 
                 if category == "ai":
 
@@ -863,7 +863,7 @@ def lionex_ai_worker():
                             e
                         )
 
-                # ===== CRYPTO =====
+                #  CRYPTO 
 
                 elif category == "crypto":
 
@@ -900,7 +900,7 @@ def lionex_ai_worker():
                             e
                         )
 
-                # ===== SPACE =====
+                #  SPACE 
 
                 elif category == "space":
 
@@ -979,7 +979,7 @@ def lionex_ai_worker():
                         title
                     )
 
-            # ================= VISUAL AI =================
+            #  VISUAL AI 
 
             if random.random() < 0.8:
 
@@ -1088,7 +1088,7 @@ def lionex_ai_worker():
                     conn.close()
                 except Exception as e:
                     print("Close error:", e)
-#=================LOGIN===================
+#LOGIN
 @app.route("/", methods=["GET", "POST"])
 def login():
 
@@ -1149,7 +1149,7 @@ def login():
     return render_template(
         "login.html"
     )
-#================ Image Generation==================
+# Image Generation
 def generate_image(prompt):
     IMAGE_API_URL = os.getenv(
         "IMAGE_API_URL"
@@ -1218,7 +1218,7 @@ def generate_image(prompt):
     return (
         f"/static/uploads/generated/{filename}"
     )        
-# ================= SIGNUP =================
+#  SIGNUP 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
 
@@ -1324,11 +1324,11 @@ def signup():
         google_signup=google_signup
     )
     
-# ================= DASHBOARD =================
+#  DASHBOARD 
 @app.route("/dashboard")
 def dashboard():
 
-    # ================= AUTH =================
+    #  AUTH 
 
     if "user" not in session:
         return redirect(url_for("login"))
@@ -1336,9 +1336,9 @@ def dashboard():
     conn = db()
 
 
-    # =====================================================
+    # 
     # REMOVE EXPIRED POSTS
-    # =====================================================
+    # 
 
     conn.execute("""
         DELETE FROM posts
@@ -1351,9 +1351,9 @@ def dashboard():
     conn.commit()
 
 
-    # =====================================================
+    # 
     # FETCH POSTS
-    # =====================================================
+    # 
 
     posts = conn.execute("""
         SELECT
@@ -1369,13 +1369,13 @@ def dashboard():
     feed = []
 
 
-    # =====================================================
+    # 
     # BUILD FEED
-    # =====================================================
+    # 
 
     for p in posts:
 
-        # ================= LIKES =================
+        #  LIKES 
 
         likes = conn.execute("""
             SELECT COUNT(*) AS c
@@ -1386,7 +1386,7 @@ def dashboard():
         )).fetchone()["c"]
 
 
-        # ================= COMMENTS =================
+        #  COMMENTS 
 
         comments = conn.execute("""
             SELECT
@@ -1400,7 +1400,7 @@ def dashboard():
         )).fetchall()
 
 
-        # ================= MULTIPLE IMAGES =================
+        #  MULTIPLE IMAGES 
 
         images = conn.execute("""
             SELECT image_path
@@ -1418,11 +1418,11 @@ def dashboard():
         ]
 
 
-        # ================= FEED OBJECT =================
+        #  FEED OBJECT 
 
         feed.append({
 
-            # ================= BASIC =================
+            #  BASIC 
 
             "id": p["id"],
 
@@ -1433,7 +1433,7 @@ def dashboard():
             "handle": "@" + (p["username"] or ""),
 
 
-            # ================= PROFILE PICTURE =================
+            #  PROFILE PICTURE 
 
             "profile_pic": (
                 p["profile_pic"]
@@ -1442,12 +1442,12 @@ def dashboard():
             ),
 
 
-            # ================= CONTENT =================
+            #  CONTENT 
 
             "content": p["content"] or "",
 
 
-            # ================= LINK =================
+            #  LINK 
 
             "link": (
                 p["link"]
@@ -1456,7 +1456,7 @@ def dashboard():
             ),
 
 
-            # ================= SINGLE IMAGE =================
+            #  SINGLE IMAGE 
 
             "image": (
                 p["image"]
@@ -1465,12 +1465,12 @@ def dashboard():
             ),
 
 
-            # ================= MULTIPLE IMAGES =================
+            #  MULTIPLE IMAGES 
 
             "images": image_list,
 
 
-            # ================= MEDIA =================
+            #  MEDIA 
 
             "media_type": (
                 p["media_type"]
@@ -1521,14 +1521,14 @@ def dashboard():
             ),
 
 
-            # ================= ENGAGEMENT =================
+            #  ENGAGEMENT 
 
             "likes": likes,
 
             "comments": comments or [],
 
 
-            # ================= TIME =================
+            #  TIME 
 
             "time": (
                 p["created_at"]
@@ -1539,9 +1539,9 @@ def dashboard():
         })
 
 
-    # =====================================================
+    # 
     # STORIES
-    # =====================================================
+    # 
 
     stories = conn.execute("""
         SELECT
@@ -1585,9 +1585,9 @@ def dashboard():
     ]
 
 
-    # =====================================================
+    # 
     # TRENDING REELS
-    # =====================================================
+    # 
 
     reel_service = ReelService()
 
@@ -1607,14 +1607,14 @@ def dashboard():
     ]
 
 
-    # ================= CLOSE DATABASE =================
+    #  CLOSE DATABASE 
 
     conn.close()
 
 
-    # =====================================================
+    # 
     # RENDER DASHBOARD
-    # =====================================================
+    # 
 
     return render_template(
         "dashboard.html",
@@ -1778,9 +1778,9 @@ def view_story(story_id):
     conn = db()
 
 
-    # =====================================================
+    # 
     # CURRENT STORY
-    # =====================================================
+    # 
 
     story = conn.execute("""
         SELECT
@@ -1807,9 +1807,9 @@ def view_story(story_id):
         )
 
 
-    # =====================================================
+    # 
     # ALL ACTIVE STORIES FROM THIS USER
-    # =====================================================
+    # 
 
     user_stories = conn.execute("""
         SELECT
@@ -1828,9 +1828,9 @@ def view_story(story_id):
     )).fetchall()
 
 
-    # =====================================================
+    # 
     # MARK CURRENT STORY AS VIEWED
-    # =====================================================
+    # 
 
     conn.execute("""
         INSERT INTO story_views
@@ -1849,9 +1849,9 @@ def view_story(story_id):
     conn.commit()
 
 
-    # =====================================================
+    # 
     # CURRENT STORY POSITION
-    # =====================================================
+    # 
 
     story_ids = [
         s["id"]
@@ -1873,9 +1873,9 @@ def view_story(story_id):
     conn.close()
 
 
-    # =====================================================
+    # 
     # STORY VIEWER
-    # =====================================================
+    # 
 
     return render_template(
         "story_viewer.html",
@@ -1999,13 +1999,13 @@ def api_chat():
         description: User is not authenticated
     """
 
-    # ================= AUTH =================
+    #  AUTH 
 
     if "user" not in session:
         return {"error": "unauthorized"}, 401
 
 
-    # ================= REQUEST =================
+    #  REQUEST 
 
     data = request.get_json(silent=True) or {}
 
@@ -2034,7 +2034,7 @@ def api_chat():
         }, 413
 
 
-    # ================= SAVE USER MESSAGE =================
+    #  SAVE USER MESSAGE 
 
     conn = db()
 
@@ -2055,7 +2055,7 @@ def api_chat():
     conn.commit()
 
 
-    # ================= IMAGE REQUEST DETECTION =================
+    #  IMAGE REQUEST DETECTION 
 
     lower_prompt = prompt.lower().strip()
 
@@ -2178,7 +2178,7 @@ def api_chat():
     )
 
 
-    # ================= CODE SAFETY =================
+    #  CODE SAFETY 
     #
     # These requests should NEVER be treated as image
     # generation even if words like "create", "make",
@@ -2229,7 +2229,7 @@ def api_chat():
     )
 
 
-    # ================= FINAL IMAGE DECISION =================
+    #  FINAL IMAGE DECISION 
 
     if has_image:
         # An attached image is an analysis request.
@@ -2244,7 +2244,7 @@ def api_chat():
             has_explicit_image_request
             or has_verb_and_object
         )
-    # ================= IMAGE GENERATION =================
+    #  IMAGE GENERATION 
 
     if is_image_request:
 
@@ -2299,7 +2299,7 @@ def api_chat():
             }
 
 
-    # ================= CONVERSATION HISTORY =================
+    #  CONVERSATION HISTORY 
 
     rows = conn.execute("""
         SELECT role, content
@@ -2323,7 +2323,7 @@ def api_chat():
         )
 
 
-    # ================= CONVERSATION TITLE =================
+    #  CONVERSATION TITLE 
 
     count = conn.execute("""
         SELECT COUNT(*) AS c
@@ -2348,7 +2348,7 @@ def api_chat():
         conn.commit()
 
 
-    # ================= USER =================
+    #  USER 
 
     user_row = conn.execute("""
         SELECT id
@@ -2362,7 +2362,7 @@ def api_chat():
     user_id = user_row["id"]
 
 
-    # ================= MEMORY =================
+    #  MEMORY 
 
     memory_text = get_memory_text(
         user_id=user_id,
@@ -2374,7 +2374,7 @@ def api_chat():
     lower_prompt = prompt.lower()
 
 
-    # ================= SAVE MEMORY =================
+    #  SAVE MEMORY 
 
     if (
         "remember" in lower_prompt
@@ -2391,7 +2391,7 @@ def api_chat():
         )
 
 
-    # ================= FORGET MEMORY =================
+    #  FORGET MEMORY 
 
     if (
         "forget this" in lower_prompt
@@ -2407,7 +2407,7 @@ def api_chat():
         )
 
 
-    # ================= SOLACE PERSONALITY =================
+    #  SOLACE PERSONALITY 
 
     personality = """
 You are Solace.
@@ -2434,12 +2434,12 @@ You adapt naturally to the user's language and communication style.
 """
 
 
-    # ================= PROTECTED LIONEX KNOWLEDGE =================
+    #  PROTECTED LIONEX KNOWLEDGE 
 
     protected_identity = get_lionex_identity_prompt()
 
 
-    # ================= SOLACE SYSTEM PROMPT =================
+    #  SOLACE SYSTEM PROMPT 
 
     full_prompt = f"""
 {personality}
@@ -2495,7 +2495,7 @@ User:
 """
 
 
-    # ================= IMAGE VISION =================
+    #  IMAGE VISION 
 
     if has_image:
 
@@ -2585,12 +2585,12 @@ User:
             }
 
 
-    # ================= CLOSE DATABASE =================
+    #  CLOSE DATABASE 
 
     conn.close()
 
 
-    # ================= AI GENERATION =================
+    #  AI GENERATION 
 
     def generate():
 
@@ -2670,7 +2670,7 @@ User:
                 )
 
 
-    # ================= STREAM RESPONSE =================
+    #  STREAM RESPONSE 
 
     return Response(
         stream_with_context(
@@ -2678,7 +2678,7 @@ User:
         ),
         content_type="text/plain"
     )
-# ================= USER SEARCH =================
+#  USER SEARCH 
 @app.route("/search-user", methods=["POST"])
 def search_user():
 
@@ -2692,7 +2692,7 @@ def search_user():
 
     conn = db()
 
-    # ================= SEARCH USERS =================
+    #  SEARCH USERS 
 
     users = conn.execute("""
         SELECT
@@ -2714,7 +2714,7 @@ def search_user():
         f"%{query}%"
     )).fetchall()
 
-    # ================= POSTS =================
+    #  POSTS 
 
     posts = conn.execute("""
         SELECT *
@@ -2824,7 +2824,7 @@ def search_user():
         search_results=users
     )
 
-# ================= RESET PASSWORD =================
+#  RESET PASSWORD 
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
 
@@ -2889,7 +2889,7 @@ def reset_password(token):
     return render_template("reset_password.html")
 
 
-# ================= FORGOT PASSWORD =================
+#  FORGOT PASSWORD 
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
 
@@ -2960,13 +2960,13 @@ def forgot_password():
 
     return render_template("forgot_password.html")
     
-# ================= LOGOUT =================
+#  LOGOUT 
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
 
-# ================= CREATE POST =================
+#  CREATE POST 
 @app.route("/create-post", methods=["POST"])
 def create_post():
 
@@ -3083,7 +3083,7 @@ def image_post():
         "post_lionex.html"
     )
 
-# ================= LIKE =================
+#  LIKE 
 @app.route("/like-post", methods=["POST"])
 def like_post():
 
@@ -3131,7 +3131,7 @@ def like_post():
 
     return {"likes": likes, "liked": liked}
     
-# ================= COMMENT =================
+#  COMMENT 
 @app.route("/add-comment/<int:post_id>", methods=["POST"])
 def add_comment(post_id):
 
@@ -3144,7 +3144,7 @@ def add_comment(post_id):
 
     conn = db()
 
-    # ================= USER COMMENT =================
+    #  USER COMMENT 
 
     conn.execute("""
         INSERT INTO comments
@@ -3160,7 +3160,7 @@ def add_comment(post_id):
         content
     ))
 
-    # ================= AI CITIZEN MENTIONS =================
+    #  AI CITIZEN MENTIONS 
 
     from ai.ai_profiles import AI_PROFILES
 
@@ -3192,7 +3192,7 @@ def add_comment(post_id):
             if not reply:
                 continue
 
-            # ================= FIRST AI REPLY =================
+            #  FIRST AI REPLY 
 
             conn.execute("""
                 INSERT INTO comments
@@ -3208,7 +3208,7 @@ def add_comment(post_id):
                 reply
             ))
 
-            # ================= AI TO AI =================
+            #  AI TO AI 
 
             ai_mentions_in_reply = re.findall(
                 r"@(\w+)",
@@ -3286,7 +3286,7 @@ def add_comment(post_id):
         + f"#post-{post_id}"
     )
 
-# ================= VIEW SINGLE POST =================
+#  VIEW SINGLE POST 
 @app.route("/post/<int:post_id>")
 def view_post(post_id):
 
@@ -3320,7 +3320,7 @@ def view_post(post_id):
         likes=likes
     )
 
-# ================= PROFILE =================
+#  PROFILE 
 @app.route("/profile/<username>")
 def profile(username):
 
@@ -3481,9 +3481,9 @@ def edit_profile():
         exist_ok=True
     )
 
-    # ==========================================
+    # 
     # PROFILE PICTURE
-    # ==========================================
+    # 
 
     if profile_pic and profile_pic.filename:
 
@@ -3508,9 +3508,9 @@ def edit_profile():
             )
         )
 
-    # ==========================================
+    # 
     # BANNER
-    # ==========================================
+    # 
 
     if banner_pic and banner_pic.filename:
 
@@ -3535,9 +3535,9 @@ def edit_profile():
             )
         )
 
-    # ==========================================
+    # 
     # PROFILE INFO
-    # ==========================================
+    # 
 
     conn.execute(
         """
@@ -3571,7 +3571,7 @@ def edit_profile():
     )
     
 
-# ================= EDIT BIO =================
+#  EDIT BIO 
 @app.route("/edit-profile-page")
 def edit_profile_page():
 
@@ -3593,7 +3593,7 @@ def edit_profile_page():
         user=user
     )
 
-# ================= UPLOAD PIC =================
+#  UPLOAD PIC 
 @app.route("/upload-pic", methods=["POST"])
 def upload_pic():
 
@@ -3625,8 +3625,8 @@ def reset_feed():
     conn.close()
     
     
-# ===================Create a new chat=============================
-# =================== CREATE A NEW CHAT ===================
+# Create a new chat
+#  CREATE A NEW CHAT 
 
 @app.route("/api/new-chat", methods=["POST"])
 def new_chat():
@@ -3686,7 +3686,7 @@ def get_chats():
         conn.close()
 
 
-# =================== CHAT HISTORY ===================
+#  CHAT HISTORY 
 
 @app.route("/api/chat-history/<int:chat_id>")
 def chat_history(chat_id):
@@ -3727,7 +3727,7 @@ def chat_history(chat_id):
         conn.close()
 
 
-# =================== DELETE CHAT ===================
+#  DELETE CHAT 
 
 @app.route("/api/delete-chat/<int:chat_id>", methods=["POST"])
 def delete_chat(chat_id):
@@ -3779,7 +3779,7 @@ def delete_chat(chat_id):
 
     finally:
         conn.close()
-# ================= GET MESSAGES =================
+#  GET MESSAGES 
 @app.route("/api/ping")
 def ping():
 
@@ -3912,7 +3912,7 @@ def chat_user(user2):
 
     conn = db()
 
-    # ================= GET FRIENDS =================
+    #  GET FRIENDS 
 
     connections = conn.execute("""
         SELECT user1, user2
@@ -4001,7 +4001,7 @@ def chat_user(user2):
 
         })
 
-    # ================= TARGET USER =================
+    #  TARGET USER 
 
     target_user = conn.execute("""
         SELECT
@@ -4085,7 +4085,7 @@ def get_messages(user2):
 
     conn = db()
 
-    # ================= MARK AS SEEN =================
+    #  MARK AS SEEN 
 
     conn.execute("""
         UPDATE messages
@@ -4102,7 +4102,7 @@ def get_messages(user2):
 
     conn.commit()
 
-    # ================= LOAD CHAT =================
+    #  LOAD CHAT 
 
     rows = conn.execute("""
         SELECT
@@ -4169,7 +4169,7 @@ def get_messages(user2):
     }  
     
 
-# ================= SEND MESSAGE =================
+#  SEND MESSAGE 
 @app.route("/api/send-message", methods=["POST"])
 def send_message():
 
@@ -4225,7 +4225,7 @@ def send_message():
             encrypted_content
         ))
 
-        # ================= AI CITIZEN REPLY =================
+        #  AI CITIZEN REPLY 
 
         if receiver in AI_PROFILES:
 
@@ -4278,7 +4278,7 @@ def send_message():
         conn.close()
 
 
-# ================== ACCEPT REQUEST =================
+#  ACCEPT REQUEST 
 @app.route("/accept/<int:req_id>", methods=["POST"])
 def accept(req_id):
     if "user" not in session:
@@ -4317,7 +4317,7 @@ def accept(req_id):
     return redirect("/notifications")
 
 
-# ================== REJECT REQUEST =================
+#  REJECT REQUEST 
 @app.route("/reject/<int:req_id>", methods=["POST"])
 def reject(req_id):
     if "user" not in session:
@@ -4424,7 +4424,7 @@ def is_typing(user2):
     
 
 
-# ================== DELETE POST ==================
+#  DELETE POST 
 @app.route("/delete-post/<int:post_id>", methods=["POST"])
 def delete_post(post_id):
 
@@ -4495,7 +4495,7 @@ def delete_post(post_id):
         )
     )
  
-# ================= SEND MESSAGE =================
+#  SEND MESSAGE 
 @app.route("/send-request/<username>", methods=["POST"])
 def send_request(username):
 
@@ -4510,7 +4510,7 @@ def send_request(username):
 
     conn = db()
 
-    # ================= AI CITIZENS =================
+    #  AI CITIZENS 
 
     from ai.ai_profiles import AI_PROFILES
 
@@ -4530,7 +4530,7 @@ def send_request(username):
 
         return redirect("/chat/" + receiver)
 
-    # ================= NORMAL USERS =================
+    #  NORMAL USERS 
 
     reverse = conn.execute("""
         SELECT *
@@ -4592,7 +4592,7 @@ def send_request(username):
     return redirect("/profile/" + receiver)
     
     
-#===================ROOT HTML===========================
+#ROOT HTML
 @app.route("/root")
 def root():
 
@@ -4666,7 +4666,7 @@ def notifications():
         user=session["user"],
         requests=requests
     )
-#===================GIF's====================================
+#GIF's
 @app.route("/api/gifs/trending")
 def trending_gifs():
 
@@ -4702,9 +4702,9 @@ def search_gifs():
     return r.json()
     
     
-# =====================================================
+# 
 # MAIN
-# =====================================================
+# 
 
 if __name__ == "__main__":
 

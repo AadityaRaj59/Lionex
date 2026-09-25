@@ -9,7 +9,7 @@ from root.auth import require_root
 
 def register_ai_routes(root_bp):
 
-    # ================= AI DASHBOARD =================
+    #  AI DASHBOARD 
 
     @root_bp.route("/root/ai")
     @require_root
@@ -56,7 +56,7 @@ def register_ai_routes(root_bp):
             citizens=citizens
         )
 
-    # ================= AI PROFILE =================
+    #  AI PROFILE 
 
     @root_bp.route(
         "/root/ai/<username>"
@@ -79,7 +79,7 @@ def register_ai_routes(root_bp):
             profile=profile
         )
 
-    # ================= MEMORY =================
+    #  MEMORY 
 
     @root_bp.route(
         "/root/ai/<username>/memory"
@@ -109,7 +109,7 @@ def register_ai_routes(root_bp):
             memory=memory
         )
 
-    # ================= FORCE POST =================
+    #  FORCE POST 
 
     @root_bp.route(
         "/root/ai/<username>/force-post"
@@ -137,7 +137,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= FORCE COMMENT =================
+    #  FORCE COMMENT 
 
     @root_bp.route(
         "/root/ai/<username>/force-comment"
@@ -165,7 +165,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= FORCE DM =================
+    #  FORCE DM 
 
     @root_bp.route(
         "/root/ai/<username>/force-dm"
@@ -184,7 +184,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= FORCE NEWS POST =================
+    #  FORCE NEWS POST 
 
     @root_bp.route(
         "/root/ai/<username>/force-news"
@@ -201,7 +201,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= ENABLE AI =================
+    #  ENABLE AI 
 
     @root_bp.route(
         "/root/ai/<username>/enable"
@@ -218,7 +218,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= DISABLE AI =================
+    #  DISABLE AI 
 
     @root_bp.route(
         "/root/ai/<username>/disable"
@@ -235,7 +235,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= RESET MEMORY =================
+    #  RESET MEMORY 
 
     @root_bp.route(
         "/root/ai/<username>/reset-memory"
@@ -254,7 +254,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= PERSONALITY EDITOR =================
+    #  PERSONALITY EDITOR 
 
     @root_bp.route(
         "/root/ai/<username>/personality"
@@ -271,7 +271,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= AI ANALYTICS =================
+    #  AI ANALYTICS 
 
     @root_bp.route(
         "/root/ai/<username>/analytics"
@@ -292,7 +292,7 @@ def register_ai_routes(root_bp):
             )
         )
 
-    # ================= AI SAFETY =================
+    #  AI SAFETY 
 
     @root_bp.route(
         "/root/ai/<username>/safety"

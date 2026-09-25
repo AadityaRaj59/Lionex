@@ -20,7 +20,7 @@ from root.services.moderation_service import (
 
 def register_moderation_routes(root_bp):
 
-    # ================= VERIFY =================
+    #  VERIFY 
 
     @root_bp.route("/root/user/<username>/verify")
     @require_root
@@ -35,7 +35,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= UNVERIFY =================
+    #  UNVERIFY 
 
     @root_bp.route("/root/user/<username>/unverify")
     @require_root
@@ -50,7 +50,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= BAN =================
+    #  BAN 
 
     @root_bp.route("/root/user/<username>/ban")
     @require_root
@@ -65,7 +65,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= UNBAN =================
+    #  UNBAN 
 
     @root_bp.route("/root/user/<username>/unban")
     @require_root
@@ -80,7 +80,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= PROMOTE =================
+    #  PROMOTE 
 
     @root_bp.route("/root/user/<username>/promote")
     @require_root
@@ -95,7 +95,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= DEMOTE =================
+    #  DEMOTE 
 
     @root_bp.route("/root/user/<username>/demote")
     @require_root
@@ -110,7 +110,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= DELETE =================
+    #  DELETE 
 
     @root_bp.route("/root/user/<username>/delete")
     @require_root
@@ -124,7 +124,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= HIDE =================
+    #  HIDE 
 
     @root_bp.route("/root/user/<username>/hide")
     @require_root
@@ -139,7 +139,7 @@ def register_moderation_routes(root_bp):
             )
         )
 
-    # ================= UNHIDE =================
+    #  UNHIDE 
 
     @root_bp.route("/root/user/<username>/unhide")
     @require_root

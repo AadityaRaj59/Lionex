@@ -5,9 +5,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# ============================================================
+# 
 # Lion v1.1 — Local Qwen Configuration
-# ============================================================
+# 
 
 LOCAL_AI_URL = os.getenv(
     "LOCAL_AI_URL",
@@ -20,9 +20,9 @@ LOCAL_AI_MODEL = os.getenv(
 )
 
 
-# ============================================================
+# 
 # Lion v1.0 — Groq Configuration
-# ============================================================
+# 
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
@@ -37,9 +37,9 @@ GROQ_AI_MODEL = os.getenv(
 )
 
 
-# ============================================================
+# 
 # Lion v1.1
-# ============================================================
+# 
 
 def ask_lion_v1_1(messages, temperature=0.7, max_tokens=500):
     """
@@ -82,9 +82,9 @@ def ask_lion_v1_1(messages, temperature=0.7, max_tokens=500):
         )
 
 
-# ============================================================
+# 
 # Lion Vision — Local Qwen2.5-VL
-# ============================================================
+# 
 
 def ask_vision(messages, temperature=0.4, max_tokens=700):
     """
@@ -132,9 +132,9 @@ def ask_vision(messages, temperature=0.4, max_tokens=700):
         )
 
 
-# ============================================================
+# 
 # Lion v1.0
-# ============================================================
+# 
 
 def ask_lion_v1_0(messages, temperature=0.7, max_tokens=500):
     """
@@ -188,9 +188,9 @@ def ask_lion_v1_0(messages, temperature=0.7, max_tokens=500):
         )
 
 
-# ============================================================
+# 
 # Main Lion Inference Gateway
-# ============================================================
+# 
 
 def ask_ai(
     messages,

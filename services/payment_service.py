@@ -1,6 +1,6 @@
-# =========================================================
+# 
 # LIONEX MYSTUDIO — PAYMENT & CREDIT SERVICE
-# =========================================================
+# 
 
 import re
 import secrets
@@ -8,9 +8,9 @@ import secrets
 from utils.database import db
 
 
-# =========================================================
+# 
 # SERVER-SIDE CREDIT PACKAGES
-# =========================================================
+# 
 
 CREDIT_PACKAGES = {
 
@@ -35,9 +35,9 @@ CREDIT_PACKAGES = {
 }
 
 
-# =========================================================
+# 
 # GENERATE ORDER CODE
-# =========================================================
+# 
 
 def generate_order_code():
     """
@@ -53,9 +53,9 @@ def generate_order_code():
     )
 
 
-# =========================================================
+# 
 # NORMALIZE UTR / TRANSACTION REFERENCE
-# =========================================================
+# 
 
 def normalize_utr(
     utr
@@ -89,9 +89,9 @@ def normalize_utr(
     return utr
 
 
-# =========================================================
+# 
 # VALIDATE UTR / TRANSACTION REFERENCE
-# =========================================================
+# 
 
 def validate_utr(
     utr
@@ -139,9 +139,9 @@ def validate_utr(
     return utr
 
 
-# =========================================================
+# 
 # GET / CREATE USER WALLET
-# =========================================================
+# 
 
 def get_or_create_wallet(
     user
@@ -213,9 +213,9 @@ def get_or_create_wallet(
         conn.close()
 
 
-# =========================================================
+# 
 # CREATE PAYMENT ORDER
-# =========================================================
+# 
 
 def create_payment_order(
     user,
@@ -258,9 +258,9 @@ def create_payment_order(
 
     try:
 
-        # =================================================
+        # 
         # VERIFY USER EXISTS
-        # =================================================
+        # 
 
         existing_user = conn.execute(
             """
@@ -284,9 +284,9 @@ def create_payment_order(
             )
 
 
-        # =================================================
+        # 
         # GENERATE UNIQUE ORDER CODE
-        # =================================================
+        # 
 
         order_code = None
 
@@ -322,9 +322,9 @@ def create_payment_order(
             )
 
 
-        # =================================================
+        # 
         # CREATE ORDER
-        # =================================================
+        # 
 
         cursor = conn.execute(
             """
@@ -400,9 +400,9 @@ def create_payment_order(
         conn.close()
 
 
-# =========================================================
+# 
 # GET PAYMENT ORDER
-# =========================================================
+# 
 
 def get_payment_order(
     order_code,
@@ -467,9 +467,9 @@ def get_payment_order(
         conn.close()
 
 
-# =========================================================
+# 
 # SUBMIT PAYMENT FOR VERIFICATION
-# =========================================================
+# 
 
 def submit_payment_for_verification(
     user,
@@ -523,13 +523,13 @@ def submit_payment_for_verification(
 
     try:
 
-        # =================================================
+        # 
         # BEGIN WRITE TRANSACTION
-        # =================================================
+        # 
 
-        # =================================================
+        # 
         # FETCH ORDER OWNED BY CURRENT USER
-        # =================================================
+        # 
 
         order = conn.execute(
             """
@@ -565,9 +565,9 @@ def submit_payment_for_verification(
             )
 
 
-        # =================================================
+        # 
         # ORDER STATE VALIDATION
-        # =================================================
+        # 
 
         if order["status"] != "created":
 
@@ -616,9 +616,9 @@ def submit_payment_for_verification(
             )
 
 
-        # =================================================
+        # 
         # CHECK DUPLICATE TRANSACTION REFERENCE
-        # =================================================
+        # 
 
         duplicate = conn.execute(
             """
@@ -648,9 +648,9 @@ def submit_payment_for_verification(
             )
 
 
-        # =================================================
+        # 
         # MOVE ORDER TO PENDING
-        # =================================================
+        # 
 
         cursor = conn.execute(
             """
@@ -688,9 +688,9 @@ def submit_payment_for_verification(
         conn.commit()
 
 
-        # =================================================
+        # 
         # RETURN PENDING ORDER
-        # =================================================
+        # 
 
         return {
 

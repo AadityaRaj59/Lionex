@@ -9,7 +9,7 @@ from root.auth import require_root
 
 def register_post_routes(root_bp):
 
-    # ================= ALL POSTS =================
+    #  ALL POSTS 
 
     @root_bp.route("/root/posts")
     @require_root
@@ -72,7 +72,7 @@ def register_post_routes(root_bp):
             feed=feed
         )
 
-    # ================= DELETE POST =================
+    #  DELETE POST 
 
     @root_bp.route("/root/post/<int:post_id>/delete")
     @require_root
@@ -119,7 +119,7 @@ def register_post_routes(root_bp):
             )
         )
 
-    # ================= PIN POST =================
+    #  PIN POST 
 
     @root_bp.route("/root/post/<int:post_id>/pin")
     @require_root
@@ -146,7 +146,7 @@ def register_post_routes(root_bp):
             )
         )
 
-    # ================= UNPIN POST =================
+    #  UNPIN POST 
 
     @root_bp.route("/root/post/<int:post_id>/unpin")
     @require_root

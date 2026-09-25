@@ -7,9 +7,9 @@ from utils.database import db
 auth_bp = Blueprint("auth", __name__)
 
 
-# =====================================
+# 
 # Login
-# =====================================
+# 
 
 @auth_bp.route("/", methods=["GET", "POST"])
 def login():

@@ -6,9 +6,9 @@ users = {}
 
 def register_call_events(socketio):
 
-    # ======================================================
+    # 
     # REGISTER
-    # ======================================================
+    # 
 
     @socketio.on("register")
     def register(data):
@@ -23,9 +23,9 @@ def register_call_events(socketio):
         print(f"[CALL] {username} connected")
         print("[ONLINE USERS]", list(users.keys()))
 
-    # ======================================================
+    # 
     # DISCONNECT
-    # ======================================================
+    # 
 
     @socketio.on("disconnect")
     def disconnect():
@@ -43,9 +43,9 @@ def register_call_events(socketio):
 
                 break
 
-    # ======================================================
+    # 
     # CALL USER
-    # ======================================================
+    # 
 
     @socketio.on("call-user")
     def call_user(data):
@@ -87,9 +87,9 @@ def register_call_events(socketio):
 
         print(f"[CALL] Incoming call emitted to {receiver}")
 
-    # ======================================================
+    # 
     # ACCEPT CALL
-    # ======================================================
+    # 
 
     @socketio.on("accept-call")
     def accept_call(data):
@@ -113,9 +113,9 @@ def register_call_events(socketio):
             room=users[receiver]
         )
 
-    # ======================================================
+    # 
     # REJECT CALL
-    # ======================================================
+    # 
 
     @socketio.on("reject-call")
     def reject_call(data):
@@ -133,9 +133,9 @@ def register_call_events(socketio):
             room=users[receiver]
         )
 
-    # ======================================================
+    # 
     # ICE CANDIDATES
-    # ======================================================
+    # 
 
     @socketio.on("ice-candidate")
     def ice_candidate(data):
@@ -155,9 +155,9 @@ def register_call_events(socketio):
             room=users[receiver]
         )
 
-    # ======================================================
+    # 
     # END CALL
-    # ======================================================
+    # 
 
     @socketio.on("end-call")
     def end_call(data):

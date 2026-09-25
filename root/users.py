@@ -10,7 +10,7 @@ from services.encryption_service import decrypt_text
 
 def register_user_routes(root_bp):
 
-    # ================= USERS LIST =================
+    #  USERS LIST 
 
     @root_bp.route("/root/users")
     @require_root
@@ -39,7 +39,7 @@ def register_user_routes(root_bp):
             users=users
         )
 
-    # ================= USER OVERVIEW =================
+    #  USER OVERVIEW 
 
     @root_bp.route("/root/user/<username>")
     @require_root
@@ -110,7 +110,7 @@ def register_user_routes(root_bp):
             connection_count=connection_count
         )
 
-    # ================= USER POSTS =================
+    #  USER POSTS 
 
     @root_bp.route("/root/user/<username>/posts")
     @require_root
@@ -151,7 +151,7 @@ def register_user_routes(root_bp):
             posts=posts
         )
 
-    # ================= USER COMMENTS =================
+    #  USER COMMENTS 
 
     @root_bp.route("/root/user/<username>/comments")
     @require_root
@@ -192,7 +192,7 @@ def register_user_routes(root_bp):
             comments=comments
         )
 
-    # ================= USER MESSAGES =================
+    #  USER MESSAGES 
 
     @root_bp.route("/root/user/<username>/messages")
     @require_root
@@ -262,7 +262,7 @@ def register_user_routes(root_bp):
             messages=messages
         )
 
-    # ================= USER CONNECTIONS =================
+    #  USER CONNECTIONS 
 
     @root_bp.route("/root/user/<username>/connections")
     @require_root
@@ -305,7 +305,7 @@ def register_user_routes(root_bp):
             connections=connections
         )
 
-    # ================= LOGIN AS USER =================
+    #  LOGIN AS USER 
 
     @root_bp.route("/root/login-as/<username>")
     @require_root
@@ -340,7 +340,7 @@ def register_user_routes(root_bp):
             f"/profile/{username}"
         )
 
-    # ================= RETURN TO ROOT =================
+    #  RETURN TO ROOT 
 
     @root_bp.route("/root/return")
     def root_return():

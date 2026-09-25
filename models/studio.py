@@ -1,9 +1,9 @@
 from utils.database import db
 
 
-# =========================================================
+# 
 # LIONEX MYSTUDIO — DATABASE TABLES
-# =========================================================
+# 
 
 def create_studio_tables():
     """
@@ -25,9 +25,9 @@ def create_studio_tables():
 
     try:
 
-        # =================================================
+        # 
         # STUDIO JOBS
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -70,9 +70,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # GENERATED OUTPUTS
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -106,9 +106,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # PROJECTS
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -129,9 +129,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # FAVORITES
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -153,7 +153,7 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # CREDIT WALLETS
         #
         # One wallet per Lionex user.
@@ -167,7 +167,7 @@ def create_studio_tables():
         #
         # lifetime_used:
         #     Total credits consumed by generations.
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -195,7 +195,7 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # PAYMENT ORDERS
         #
         # Flow:
@@ -213,7 +213,7 @@ def create_studio_tables():
         #
         # Example:
         # ₹299 = 29900 paise
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -261,7 +261,7 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # CREDIT TRANSACTION LEDGER
         #
         # Every credit movement must eventually be recorded.
@@ -278,7 +278,7 @@ def create_studio_tables():
         #     Negative for deductions.
         #
         # This table gives us a permanent audit trail.
-        # =================================================
+        # 
 
         conn.execute(
             """
@@ -317,14 +317,14 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # SAFE MIGRATIONS
         #
         # CREATE TABLE IF NOT EXISTS does NOT add columns
         # to databases where the table already exists.
         #
         # These migrations safely upgrade older Lionex DBs.
-        # =================================================
+        # 
 
         _ensure_column(
             conn,
@@ -362,9 +362,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # GENERATION INDEXES
-        # =================================================
+        # 
 
         # Helps Studio worker quickly find queued jobs.
 
@@ -438,9 +438,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # PAYMENT INDEXES
-        # =================================================
+        # 
 
         # User payment history.
 
@@ -472,9 +472,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # CREDIT TRANSACTION INDEXES
-        # =================================================
+        # 
 
         # User credit history.
 
@@ -520,9 +520,9 @@ def create_studio_tables():
         )
 
 
-        # =================================================
+        # 
         # COMMIT
-        # =================================================
+        # 
 
         conn.commit()
 
@@ -543,9 +543,9 @@ def create_studio_tables():
         conn.close()
 
 
-# =========================================================
+# 
 # SAFE COLUMN MIGRATION
-# =========================================================
+# 
 
 def _ensure_column(
     conn,

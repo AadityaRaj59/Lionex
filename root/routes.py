@@ -11,7 +11,7 @@ root_bp = Blueprint(
 )
 
 
-# ================= ROOT DASHBOARD =================
+#  ROOT DASHBOARD 
 
 @root_bp.route("/root")
 @require_root
@@ -60,7 +60,7 @@ def dashboard():
     )
 
 
-# ================= MODULE REGISTRATION =================
+#  MODULE REGISTRATION 
 
 from root.users import register_user_routes
 from root.moderation import register_moderation_routes

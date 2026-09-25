@@ -3,9 +3,9 @@ let soundEnabled = false;
 
 console.log("Lionex Reels Loaded");
 
-// ==========================================
+// 
 // AUTOPLAY
-// ==========================================
+// 
 
 let activeVideo = null;
 
@@ -208,9 +208,9 @@ document.querySelectorAll(".reel-video").forEach(video => {
 
 });
 
-// =============================
+// 
 // Like Button
-// =============================
+// 
 
 document.querySelectorAll(".like-btn").forEach(button => {
 

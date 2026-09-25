@@ -21,9 +21,9 @@ from services.studio_service import (
 )
 
 
-# =====================================================
+# 
 # BLUEPRINT
-# =====================================================
+# 
 
 studio_bp = Blueprint(
     "studio",
@@ -32,9 +32,9 @@ studio_bp = Blueprint(
 )
 
 
-# =====================================================
+# 
 # AUTH HELPER
-# =====================================================
+# 
 
 def _require_login_page():
 
@@ -47,12 +47,12 @@ def _require_login_page():
     return None
 
 
-# =====================================================
+# 
 # GET USER GENERATION HISTORY
 #
 # URL:
 # /studio/api/history
-# =====================================================
+# 
 
 @studio_bp.route(
     "/api/history",
@@ -93,9 +93,9 @@ def generation_history():
             "error": "Unable to fetch generation history."
         }), 500
         
-# =====================================================
+# 
 # CREDIT WALLET HELPER
-# =====================================================
+# 
 
 def _get_credit_balance():
 
@@ -125,9 +125,9 @@ def _get_credit_balance():
 
         return 0
 
-# =====================================================
+# 
 # MYSTUDIO — HOME
-# =====================================================
+# 
 
 @studio_bp.route("")
 @studio_bp.route("/")
@@ -144,9 +144,9 @@ def home():
         credit_balance=_get_credit_balance()
     )
 
-# =====================================================
+# 
 # MYSTUDIO — VIDEO GENERATION PAGE
-# =====================================================
+# 
 
 @studio_bp.route("/videos")
 def videos():
@@ -162,9 +162,9 @@ def videos():
         credit_balance=_get_credit_balance()
     )
 
-# =====================================================
+# 
 # MYSTUDIO — IMAGE GENERATION PAGE
-# =====================================================
+# 
 
 @studio_bp.route("/images")
 def images():
@@ -181,9 +181,9 @@ def images():
     )
 
 
-# =====================================================
+# 
 # MYSTUDIO — CREDITS PAGE
-# =====================================================
+# 
 
 @studio_bp.route("/credits")
 def credits():
@@ -199,12 +199,12 @@ def credits():
         credit_balance=_get_credit_balance()
     )
     
-# =====================================================
+# 
 # CREATE GENERATION JOB
 #
 # URL:
 # /studio/api/generate
-# =====================================================
+# 
 
 @studio_bp.route(
     "/api/generate",
@@ -296,12 +296,12 @@ def generate():
         }), 500
 
 
-# =====================================================
+# 
 # GET GENERATION JOB
 #
 # URL:
 # /studio/api/jobs/<job_id>
-# =====================================================
+# 
 
 @studio_bp.route(
     "/api/jobs/<int:job_id>",
@@ -366,12 +366,12 @@ def get_job(
         }), 500
 
 
-# =====================================================
+# 
 # CREATE PAYMENT ORDER
 #
 # URL:
 # /studio/api/payments/orders
-# =====================================================
+# 
 
 @studio_bp.route(
     "/api/payments/orders",
@@ -476,12 +476,12 @@ def create_payment():
         }), 500
 
 
-# =====================================================
+# 
 # SUBMIT PAYMENT FOR VERIFICATION
 #
 # URL:
 # /studio/api/payments/<order_code>/submit
-# =====================================================
+# 
 
 @studio_bp.route(
     "/api/payments/<order_code>/submit",

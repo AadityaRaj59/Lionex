@@ -5,9 +5,9 @@ from .openai_api import ask_citizen
 from utils.database import db
 
 
-# =====================================
+# 
 # GENERATE AI POST
-# =====================================
+# 
 
 def generate_post(username):
 
@@ -34,9 +34,9 @@ Rules:
     return ask_citizen(prompt)
 
 
-# =====================================
+# 
 # CREATE AI POST
-# =====================================
+# 
 
 def create_ai_post(username):
 
@@ -84,9 +84,9 @@ def create_ai_post(username):
     )
 
 
-# =====================================
+# 
 # MAIN
-# =====================================
+# 
 
 if __name__ == "__main__":
     create_ai_post("nova")

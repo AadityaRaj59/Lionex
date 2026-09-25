@@ -8,7 +8,7 @@ from services.encryption_service import decrypt_text
 
 def register_message_routes(root_bp):
 
-    # ================= ALL MESSAGES =================
+    #  ALL MESSAGES 
 
     @root_bp.route("/root/messages")
     @require_root
@@ -50,7 +50,7 @@ def register_message_routes(root_bp):
 
                 "content": decrypted_content,
 
-                # ================= FUTURE SUPPORT =================
+                #  FUTURE SUPPORT 
 
                 # Images sent in DM
                 "image": msg["image"]
@@ -90,7 +90,7 @@ def register_message_routes(root_bp):
             messages=enriched_messages
         )
 
-    # ================= CONVERSATION VIEW =================
+    #  CONVERSATION VIEW 
 
     @root_bp.route(
         "/root/messages/<user1>/<user2>"

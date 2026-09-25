@@ -6,9 +6,9 @@ document.addEventListener(
     "DOMContentLoaded",
     () => {
 
-        // =================================================
+        // 
         // STATES
-        // =================================================
+        // 
 
         const packageState =
             document.getElementById("packageState");
@@ -23,17 +23,17 @@ document.addEventListener(
             document.getElementById("pendingState");
 
 
-        // =================================================
+        // 
         // PACKAGE CARDS
-        // =================================================
+        // 
 
         const packageCards =
             document.querySelectorAll(".package-card");
 
 
-        // =================================================
+        // 
         // CHECKOUT ELEMENTS
-        // =================================================
+        // 
 
         const selectedPackageName =
             document.getElementById(
@@ -66,9 +66,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // VERIFICATION ELEMENTS
-        // =================================================
+        // 
 
         const verificationOrderId =
             document.getElementById(
@@ -91,9 +91,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // PENDING ELEMENTS
-        // =================================================
+        // 
 
         const pendingOrderId =
             document.getElementById(
@@ -116,9 +116,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // BUTTONS
-        // =================================================
+        // 
 
         const backToPackages =
             document.getElementById(
@@ -141,9 +141,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // LOCAL STATE
-        // =================================================
+        // 
 
         let selectedPackage = null;
 
@@ -152,9 +152,9 @@ document.addEventListener(
         let verificationSubmissionInProgress = false;
 
 
-        // =================================================
+        // 
         // SHOW STATE
-        // =================================================
+        // 
 
         function showState(state) {
 
@@ -197,9 +197,9 @@ document.addEventListener(
         }
 
 
-        // =================================================
+        // 
         // FORMAT RUPEES
-        // =================================================
+        // 
 
         function formatRupees(amount) {
 
@@ -214,9 +214,9 @@ document.addEventListener(
         }
 
 
-        // =================================================
+        // 
         // READ JSON RESPONSE SAFELY
-        // =================================================
+        // 
 
         async function readJsonResponse(
             response
@@ -239,9 +239,9 @@ document.addEventListener(
         }
 
 
-        // =================================================
+        // 
         // CREATE REAL PAYMENT ORDER
-        // =================================================
+        // 
 
         async function createOrder(
             packageCode
@@ -318,9 +318,9 @@ document.addEventListener(
         }
 
 
-        // =================================================
+        // 
         // PACKAGE SELECTION
-        // =================================================
+        // 
 
         packageCards.forEach(
             card => {
@@ -385,9 +385,9 @@ document.addEventListener(
                             );
 
 
-                            // =================================
+                            // 
                             // CREATE SERVER ORDER
-                            // =================================
+                            // 
 
                             const order =
                                 await createOrder(
@@ -401,9 +401,9 @@ document.addEventListener(
                             );
 
 
-                            // =================================
+                            // 
                             // SERVER RESPONSE IS AUTHORITATIVE
-                            // =================================
+                            // 
 
                             selectedPackage = {
 
@@ -437,9 +437,9 @@ document.addEventListener(
                             };
 
 
-                            // =================================
+                            // 
                             // UPDATE CHECKOUT UI
-                            // =================================
+                            // 
 
                             if (
                                 selectedPackageName
@@ -512,9 +512,9 @@ document.addEventListener(
                             }
 
 
-                            // =================================
+                            // 
                             // OPEN PAYMENT SCREEN
-                            // =================================
+                            // 
 
                             showState(
                                 paymentState
@@ -569,9 +569,9 @@ document.addEventListener(
         );
 
 
-        // =================================================
+        // 
         // BACK TO PACKAGES
-        // =================================================
+        // 
 
         backToPackages
             ?.addEventListener(
@@ -615,9 +615,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // USER SAYS PAYMENT IS COMPLETE
-        // =================================================
+        // 
 
         paymentCompletedButton
             ?.addEventListener(
@@ -686,9 +686,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // BACK TO PAYMENT QR
-        // =================================================
+        // 
 
         backToPayment
             ?.addEventListener(
@@ -720,9 +720,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // UTR INPUT
-        // =================================================
+        // 
 
         utrInput
             ?.addEventListener(
@@ -738,9 +738,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // SUBMIT PAYMENT FOR MANUAL VERIFICATION
-        // =================================================
+        // 
 
         submitVerificationButton
             ?.addEventListener(
@@ -832,9 +832,9 @@ document.addEventListener(
 
                     try {
 
-                        // =================================
+                        // 
                         // SUBMIT UTR TO BACKEND
-                        // =================================
+                        // 
 
                         const response =
                             await fetch(
@@ -896,9 +896,9 @@ document.addEventListener(
                         }
 
 
-                        // =================================
+                        // 
                         // CONFIRMED SERVER ORDER
-                        // =================================
+                        // 
 
                         const submittedOrder =
                             data.order;
@@ -908,9 +908,9 @@ document.addEventListener(
                             submittedOrder.status;
 
 
-                        // =================================
+                        // 
                         // POPULATE PENDING SCREEN
-                        // =================================
+                        // 
 
                         if (
                             pendingOrderId
@@ -960,9 +960,9 @@ document.addEventListener(
                         }
 
 
-                        // =================================
+                        // 
                         // SHOW PAYMENT SUBMITTED
-                        // =================================
+                        // 
 
                         showState(
                             pendingState
@@ -1007,9 +1007,9 @@ document.addEventListener(
             );
 
 
-        // =================================================
+        // 
         // INITIAL STATE
-        // =================================================
+        // 
 
         /*
          * Do not forcibly switch screens if HTML already

@@ -1,6 +1,6 @@
-// ======================================================
+// 
 // LIONEX CREATE PAGE
-// ======================================================
+// 
 
 const mediaInput =
 document.getElementById("mediaInput");
@@ -38,9 +38,9 @@ document.querySelectorAll(".content-card");
 let currentMode = "image";
 
 
-// ======================================================
+// 
 // BROWSE BUTTON
-// ======================================================
+// 
 
 browseButton.onclick = () => {
 
@@ -49,17 +49,17 @@ browseButton.onclick = () => {
 };
 
 
-// ======================================================
+// 
 // CONTENT TYPE SWITCHING
-// ======================================================
+// 
 
 cards.forEach(card => {
 
     card.addEventListener("click", () => {
 
-        // ==========================================
+        // 
         // Active Card
-        // ==========================================
+        // 
 
         cards.forEach(c =>
             c.classList.remove("active")
@@ -67,17 +67,17 @@ cards.forEach(card => {
 
         card.classList.add("active");
 
-        // ==========================================
+        // 
         // Current Mode
-        // ==========================================
+        // 
 
         currentMode = card.dataset.type;
 
         mediaTypeInput.value = currentMode;
 
-        // ==========================================
+        // 
         // Reset UI
-        // ==========================================
+        // 
 
         mediaInput.value = "";
 
@@ -87,9 +87,9 @@ cards.forEach(card => {
 
         uploadZone.classList.remove("dragover");
 
-        // ==========================================
+        // 
         // IMAGE
-        // ==========================================
+        // 
 
         if (currentMode === "image") {
 
@@ -113,9 +113,9 @@ cards.forEach(card => {
 
         }
 
-        // ==========================================
+        // 
         // FEED VIDEO
-        // ==========================================
+        // 
 
         else if (currentMode === "video") {
 
@@ -140,9 +140,9 @@ cards.forEach(card => {
 
         }
 
-        // ==========================================
+        // 
         // REEL
-        // ==========================================
+        // 
 
         else if (currentMode === "reel") {
 
@@ -167,9 +167,9 @@ cards.forEach(card => {
 
         }
 
-        // ==========================================
+        // 
         // FUTURE CONTENT TYPES
-        // ==========================================
+        // 
 
         /*
         else if(currentMode === "ai-image"){
@@ -186,9 +186,9 @@ cards.forEach(card => {
 
 });
 
-// ======================================================
+// 
 // DRAG & DROP
-// ======================================================
+// 
 
 uploadZone.addEventListener("dragover", (e)=>{
 
@@ -223,9 +223,9 @@ mediaInput.addEventListener("change", ()=>{
 });
 
 
-// ======================================================
+// 
 // PREVIEW FILES
-// ======================================================
+// 
 
 function previewFiles(files){
 
@@ -252,9 +252,9 @@ function previewFiles(files){
 }
 
 
-// ======================================================
+// 
 // IMAGE PREVIEW
-// ======================================================
+// 
 
 function previewImage(file){
 
@@ -297,9 +297,9 @@ function previewImage(file){
 }
 
 
-// ======================================================
+// 
 // VIDEO / REEL PREVIEW
-// ======================================================
+// 
 
 function previewVideo(file){
 
@@ -352,9 +352,9 @@ function previewVideo(file){
 }
 
 
-// ======================================================
+// 
 // FILE SIZE
-// ======================================================
+// 
 
 function formatSize(bytes){
 
@@ -380,9 +380,9 @@ function formatSize(bytes){
 
 }
 
-// ======================================================
+// 
 // FORM SUBMIT
-// ======================================================
+// 
 
 const form =
 document.getElementById("postForm");
@@ -439,9 +439,9 @@ form.addEventListener("submit",function(e){
 
 
 
-// ======================================================
+// 
 // AJAX UPLOAD
-// ======================================================
+// 
 
 function uploadFile(url,data){
 
@@ -527,9 +527,9 @@ function uploadFile(url,data){
 
 
 
-// ======================================================
+// 
 // CLICK ANYWHERE TO BROWSE
-// ======================================================
+// 
 
 uploadZone.addEventListener("click",()=>{
 
@@ -539,9 +539,9 @@ uploadZone.addEventListener("click",()=>{
 
 
 
-// ======================================================
+// 
 // ESC KEY
-// ======================================================
+// 
 
 document.addEventListener("keydown",e=>{
 
@@ -559,16 +559,16 @@ document.addEventListener("keydown",e=>{
 
 
 
-// ======================================================
+// 
 // READY
-// ======================================================
+// 
 
 console.log(
     "Lionex Creator Studio Loaded"
 );
 
-// ======================================================
+// 
 // LUCIDE
-// ======================================================
+// 
 
 lucide.createIcons();

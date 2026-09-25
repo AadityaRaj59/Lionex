@@ -13,9 +13,9 @@ load_dotenv(
 )
 
 
-# ==================================
+# 
 # MYAI -> GROQ
-# ==================================
+# 
 
 MYAI_CLIENT = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
@@ -23,9 +23,9 @@ MYAI_CLIENT = OpenAI(
 )
 
 
-# ==================================
+# 
 # AI CITIZENS -> LOCAL LLAMA.CPP
-# ==================================
+# 
 
 LOCAL_AI_URL = os.getenv(
     "LOCAL_AI_URL",
