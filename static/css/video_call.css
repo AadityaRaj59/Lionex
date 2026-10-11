@@ -141,3 +141,9 @@
     background:#ff3b5f;
 
 }
+
+
+/* Keep video-call UI hidden until the call code opens it. */
+.video-call-modal.hidden {
+    display: none !important;
+}
