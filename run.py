@@ -13,7 +13,7 @@ import requests
 
 from datetime import datetime, timedelta
 from email.mime.text import MIMEText
-
+from extensions import limiter
 
 # 
 # ROOT
@@ -118,6 +118,8 @@ from routes.reels import reels_bp
 app = Flask(__name__)
 
 app.config.from_object(Config)
+
+limiter.init_app(app)
 
 swagger = Swagger(app)
 app.wsgi_app = ProxyFix(
