@@ -9,7 +9,7 @@ def get_news(query):
 
         if data.get("articles"):
             art = data["articles"][0]
-            return f"📰 {art['title']}\n🔗 {art['url']}"
+            return f" {art['title']}\n {art['url']}"
 
         return "No news found"
 

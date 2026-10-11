@@ -640,28 +640,28 @@ def init_db():
             "Lionex News",
             "lionex_news",
             "news@lionex.ai",
-            "📰 AI News Engine"
+            " AI News Engine"
         ),
 
         (
             "Lionex Chat",
             "lionex_chat",
             "chat@lionex.ai",
-            "🧠 AI Assistant"
+            " AI Assistant"
         ),
 
         (
             "Lionex Code",
             "lionex_code",
             "code@lionex.ai",
-            "💻 Coding AI"
+            " Coding AI"
         ),
 
         (
             "Lionex Visuals",
             "lionex_visuals",
             "visuals@lionex.ai",
-            "🎨 Image Generator AI"
+            " Image Generator AI"
         )
     ]
 
@@ -898,7 +898,7 @@ def lionex_ai_worker():
                             coin = coins[0]["item"]
 
                             title = (
-                                f"🪙 Trending Crypto: "
+                                f" Trending Crypto: "
                                 f"{coin['name']} ({coin['symbol']})"
                             )
 
@@ -936,7 +936,7 @@ def lionex_ai_worker():
                                 results
                             )
 
-                            title = f"🚀 {art.get('title')}"
+                            title = f" {art.get('title')}"
                             link = art.get("url")
                             image_url = art.get("image_url")
 
@@ -989,7 +989,7 @@ def lionex_ai_worker():
                     )
 
                     print(
-                        f"✅ Posted [{category}]:",
+                        f" Posted [{category}]:",
                         title
                     )
 
@@ -1029,15 +1029,15 @@ def lionex_ai_worker():
 
                     captions = [
 
-                        "🌄 Silence speaks louder than noise.",
-                        "🌅 Every sunset resets your mind.",
-                        "🌲 Nature is the purest intelligence.",
-                        "🌊 Flow like water.",
-                        "✨ Beauty exists in stillness.",
-                        "🌿 In nature, everything finds balance.",
-                        "🌌 The universe whispers through silence.",
-                        "🌊 Calm minds create powerful waves.",
-                        "🌄 Stillness is the highest form of clarity."
+                        " Silence speaks louder than noise.",
+                        " Every sunset resets your mind.",
+                        " Nature is the purest intelligence.",
+                        " Flow like water.",
+                        " Beauty exists in stillness.",
+                        " In nature, everything finds balance.",
+                        " The universe whispers through silence.",
+                        " Calm minds create powerful waves.",
+                        " Stillness is the highest form of clarity."
 
                     ]
 
@@ -1079,7 +1079,7 @@ def lionex_ai_worker():
                     )
 
                     print(
-                        "🎨 Visual post created"
+                        " Visual post created"
                     )
 
                 except Exception as e:
@@ -2354,7 +2354,7 @@ def api_chat():
             conn.close()
 
             return {
-                "reply": "⚠️ Image generation failed"
+                "reply": " Image generation failed"
             }
 
 
@@ -2368,7 +2368,7 @@ def api_chat():
             conn.close()
 
             return {
-                "reply": "⚠️ Image generation failed"
+                "reply": " Image generation failed"
             }
 
 
@@ -2618,7 +2618,7 @@ User:
             )
 
             if not reply:
-                reply = "⚠️ I couldn't analyze the image."
+                reply = " I couldn't analyze the image."
 
             conn.execute("""
                 INSERT INTO chat_messages
@@ -2652,7 +2652,7 @@ User:
 
             return {
                 "reply": (
-                    "⚠️ I couldn't analyze this image. "
+                    " I couldn't analyze this image. "
                     "The vision model may not be available."
                 )
             }
@@ -2681,7 +2681,7 @@ User:
             if not reply:
 
                 reply = (
-                    "⚠️ Empty response from Solace."
+                    " Empty response from Solace."
                 )
 
 
@@ -2702,7 +2702,7 @@ User:
 
 
             full = (
-                "⚠️ Solace AI error."
+                " Solace AI error."
             )
 
 
@@ -3109,8 +3109,8 @@ def generate_ai_post():
 
     conn = db()
 
-    # 🔥 SAMPLE AI CONTENT (we'll upgrade later)
-    content = "🚀 Breaking: AI is evolving rapidly across industries."
+    #  SAMPLE AI CONTENT (we'll upgrade later)
+    content = " Breaking: AI is evolving rapidly across industries."
 
     conn.execute("""
         INSERT INTO posts (author, username, content)
@@ -3155,14 +3155,14 @@ def like_post():
     ).fetchone()
 
     if existing:
-        # 🔁 UNLIKE
+        #  UNLIKE
         conn.execute(
             "DELETE FROM likes WHERE post_id=%s AND username=%s",
             (post_id, session["user"])
         )
         liked = False
     else:
-        # ❤️ LIKE
+        #  LIKE
         conn.execute(
             "INSERT INTO likes (post_id, username) VALUES (%s, %s)",
             (post_id, session["user"])
@@ -3665,7 +3665,7 @@ def upload_pic():
 def reset_feed():
     conn = db()
     
-    # 🔥 clear everything
+    #  clear everything
     conn.execute("DELETE FROM posts")
     conn.execute("DELETE FROM likes")
     conn.execute("DELETE FROM comments")
@@ -4351,7 +4351,7 @@ def accept(req_id):
             WHERE id=%s
         """, (req_id,))
 
-        # 🔥 SAFE INSERT (sorted + no duplicates)
+        #  SAFE INSERT (sorted + no duplicates)
         u1, u2 = sorted([sender, receiver])
 
         conn.execute("""

@@ -189,7 +189,7 @@
                     <span
                         class="lionex-generation-message"
                     >
-                        ✦ Please wait, magic is happening...
+                         Please wait, magic is happening...
                     </span>
 
                     <span>

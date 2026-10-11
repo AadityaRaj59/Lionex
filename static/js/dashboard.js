@@ -57,7 +57,7 @@ function sharePost(postId){
 
     navigator.clipboard
         .writeText(url)
-        .then(()=>showToast("🔗 Link copied!"));
+        .then(()=>showToast(" Link copied!"));
 
 }
 

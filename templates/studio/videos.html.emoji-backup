@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Text to Video • MyStudio</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/video.css') }}"
+    >
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+<div class="studio-app">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="studio-sidebar">
+
+        <a
+            href="/studio"
+            class="studio-brand"
+        >
+
+            <img
+                src="{{ url_for('static', filename='images/lionex_favicon.png') }}"
+                class="studio-brand-logo"
+                alt="Lionex"
+            >
+
+            <div class="brand-copy">
+                <strong>MyStudio</strong>
+                <span>Create with AI</span>
+            </div>
+
+        </a>
+
+        <nav class="studio-nav">
+
+            <a
+                href="/studio"
+                class="nav-item"
+            >
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+
+            <a
+                href="/studio/images"
+                class="nav-item"
+            >
+                <i class="fa-regular fa-image"></i>
+                <span>Images</span>
+            </a>
+
+            <a
+                href="/studio/videos"
+                class="nav-item active"
+            >
+                <i class="fa-solid fa-video"></i>
+                <span>Text to Video</span>
+            </a>
+
+            <a
+                href="/studio/image-to-video"
+                class="nav-item"
+            >
+                <i class="fa-solid fa-film"></i>
+                <span>Image → Video</span>
+            </a>
+
+            <a
+                href="/studio/music"
+                class="nav-item"
+            >
+                <i class="fa-solid fa-music"></i>
+                <span>Music</span>
+            </a>
+
+            <a
+                href="/studio/voice"
+                class="nav-item"
+            >
+                <i class="fa-solid fa-microphone"></i>
+                <span>Voice</span>
+            </a>
+
+        </nav>
+
+        <nav class="studio-nav secondary-nav">
+
+            <a
+                href="/studio/history"
+                class="nav-item"
+            >
+                <i class="fa-regular fa-clock"></i>
+                <span>History</span>
+            </a>
+
+            <a
+                href="/studio/favorites"
+                class="nav-item"
+            >
+                <i class="fa-regular fa-star"></i>
+                <span>Favorites</span>
+            </a>
+
+            <a
+                href="/studio/projects"
+                class="nav-item"
+            >
+                <i class="fa-regular fa-folder"></i>
+                <span>Projects</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-credit">
+
+                <div>
+
+                    <span>Credits</span>
+
+                    <strong id="sidebarCreditCount">
+                        {{ credit_balance | default(0) }}
+                    </strong>
+
+                </div>
+
+<button
+    type="button"
+    class="small-add-button"
+    aria-label="Buy credits"
+    onclick="window.location.href='/studio/credits';"
+>
+
+    <i class="fa-solid fa-plus"></i>
+
+</button>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="studio-main">
+
+        <header class="studio-topbar">
+
+            <div class="page-heading">
+
+                <span class="eyebrow">
+                    MyStudio Video Studio
+                </span>
+
+                <h1>Create AI Videos</h1>
+
+                <p>
+                    Transform a simple prompt into cinematic AI videos with professional quality.
+                </p>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <button
+    type="button"
+    class="credit-button">
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    <strong id="creditCount">
+                        {{ credit_balance | default(0) }}
+                    </strong>
+
+                </button>
+
+                <button
+    type="button"
+    class="icon-button">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <a
+                    href="/profile"
+                    class="profile-button"
+                >
+                    <i class="fa-regular fa-gem"></i>
+                </a>
+
+            </div>
+
+        </header>
+
+        <section class="video-workspace">
+
+            <!-- ================= LEFT PANEL ================= -->
+
+            <section class="creation-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <span class="section-label">
+                            TEXT TO VIDEO
+                        </span>
+
+                        <h2>
+                            Describe your scene
+                        </h2>
+
+                        <p>
+                            Turn your imagination into stunning AI generated videos.
+                        </p>
+
+                    </div>
+
+                    <div class="auto-badge">
+
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                        Smart AI
+
+                    </div>
+
+                </div>
+
+                <!-- Prompt -->
+
+                <div class="prompt-shell">
+
+                    <textarea
+                        id="videoPrompt"
+                        class="prompt-input"
+                        maxlength="4000"
+                        placeholder="A majestic white lion walking through a futuristic neon city at night. Slow cinematic camera movement. Ultra realistic. Volumetric lighting. 8K."
+                    ></textarea>
+
+                    <div class="prompt-footer">
+
+                        <div class="prompt-actions">
+
+                            <label
+                                class="reference-button"
+                                for="referenceImage"
+                            >
+
+                                <i class="fa-solid fa-image"></i>
+
+                                <span>Reference</span>
+
+                            </label>
+
+                            <input
+                                id="referenceImage"
+                                type="file"
+                                hidden
+                            >
+
+                           <button
+    type="button"
+    class="prompt-tool-button"
+    id="enhancePromptButton"
+                            >
+
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                                Enhance
+
+                            </button>
+
+                            <button
+                                class="prompt-tool-button"
+                            >
+
+                                <i class="fa-solid fa-clapperboard"></i>
+
+                                Storyboard
+
+                            </button>
+
+                            <button
+                                class="prompt-tool-button"
+                            >
+
+                                <i class="fa-solid fa-video"></i>
+
+                                Camera
+
+                            </button>
+
+                            <button
+                                class="prompt-tool-button"
+                            >
+
+                                <i class="fa-solid fa-ban"></i>
+
+                                Negative
+
+                            </button>
+
+                        </div>
+
+                        <span
+                            id="characterCount"
+                            class="character-count"
+                        >
+                            0 / 4000
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- SETTINGS -->
+
+                <div class="generation-settings">
+
+<div class="setting-group">
+
+    <label>Generation Mode</label>
+
+    <select id="videoModel">
+
+        <option value="auto" selected>
+            Auto (Recommended)
+        </option>
+
+        <option value="fast">
+            Fast Generation
+        </option>
+
+        <option value="balanced">
+            Balanced
+        </option>
+
+        <option value="quality">
+            High Quality
+        </option>
+
+        <option value="cinematic">
+            Cinematic
+        </option>
+
+        <option value="experimental">
+            Experimental
+        </option>
+
+    </select>
+
+</div>
+
+                    <div class="setting-group">
+
+                        <label>Duration</label>
+
+                        <select id="videoDuration">
+
+                            <option>5 Seconds</option>
+
+                            <option selected>
+                                10 Seconds
+                            </option>
+
+                            <option>15 Seconds</option>
+
+                            <option>20 Seconds</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="setting-group">
+
+                        <label>Resolution</label>
+
+<select id="videoResolution">
+
+    <option value="720">
+        720P
+    </option>
+
+    <option value="1080" selected>
+        1080P
+    </option>
+
+    <option value="2k">
+        2K
+    </option>
+
+    <option value="4k" disabled>
+        4K (Coming Soon)
+    </option>
+
+</select>
+
+                    </div>
+
+                    <div class="setting-group">
+
+                        <label>FPS</label>
+
+                        <select id="videoFPS">
+
+                            <option>24 FPS</option>
+
+                            <option selected>
+                                30 FPS
+                            </option>
+
+                            <option>60 FPS</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="setting-group">
+
+                        <label>Aspect Ratio</label>
+
+                        <select id="videoAspect">
+
+                            <option>16:9</option>
+
+                            <option>9:16</option>
+
+                            <option>1:1</option>
+
+                            <option>21:9</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="setting-group">
+
+                        <label>Motion</label>
+
+                        <select id="motionStrength">
+
+                            <option>Low</option>
+
+                            <option selected>
+                                Medium
+                            </option>
+
+                            <option>High</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+
+<!-- ================= CAMERA MOTION ================= -->
+
+<div class="setting-group">
+
+    <label>Camera Motion</label>
+
+    <select id="cameraMotion">
+
+        <option selected>Static</option>
+        <option>Tracking</option>
+        <option>Orbit</option>
+        <option>Drone</option>
+        <option>FPV</option>
+        <option>Handheld</option>
+        <option>Pan Left</option>
+        <option>Pan Right</option>
+        <option>Tilt Up</option>
+        <option>Tilt Down</option>
+        <option>Zoom In</option>
+        <option>Zoom Out</option>
+
+    </select>
+
+</div>
+
+<!-- ================= QUALITY ================= -->
+
+<div class="setting-group">
+
+    <label>Render Quality</label>
+
+    <select id="renderQuality">
+
+        <option>Draft Preview • 1 Credit</option>
+
+        <option selected>
+            HD 1080P • 3 Credits
+        </option>
+
+        <option>
+            Ultra 2K • 6 Credits
+        </option>
+
+        <option>
+            Cinema 4K • 10 Credits
+        </option>
+
+    </select>
+
+</div>
+
+                <!-- ================= ADVANCED ================= -->
+
+                <details class="advanced-settings">
+
+<summary class="advanced-header">
+
+<h3>
+
+Advanced Controls
+
+</h3>
+
+<i class="fa-solid fa-chevron-down"></i>
+
+</summary>
+
+<div class="advanced-content">
+
+
+
+                    <div class="advanced-grid">
+
+                        <div class="setting-group">
+
+                            <label>
+                                Seed
+                            </label>
+
+                            <input
+                                id="videoSeed"
+                                type="number"
+                                placeholder="Random"
+                            >
+
+                        </div>
+
+                        <div class="setting-group">
+
+                            <label>
+                                Guidance Scale
+                            </label>
+
+                            <input
+                                id="guidanceScale"
+                                type="range"
+                                min="1"
+                                max="20"
+                                value="8"
+                            >
+
+                        </div>
+
+                        <div class="setting-group">
+
+                            <label>
+                                Creativity
+                            </label>
+
+                            <input
+                                id="creativityStrength"
+                                type="range"
+                                min="0"
+                                max="100"
+                                value="60"
+                            >
+
+                        </div>
+
+                        <div class="setting-group">
+
+                            <label>
+                                Physics Accuracy
+                            </label>
+
+                            <input
+                                id="physicsStrength"
+                                type="range"
+                                min="0"
+                                max="100"
+                                value="75"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+                </details>
+
+<!-- ================= GENERATE ================= -->
+
+<div class="generate-row">
+
+    <div class="generation-cost">
+
+        <span>
+            Estimated Cost
+        </span>
+
+        <strong>
+            <i class="fa-solid fa-bolt"></i>
+            <span id="generationCost">
+                Calculating...
+            </span>
+            Credits
+        </strong>
+
+        <small id="costDescription">
+            Updates automatically based on quality and duration.
+        </small>
+
+    </div>
+
+    <div class="generation-meta">
+
+        <div>
+
+            <span>
+                Estimated Time
+            </span>
+
+            <strong id="estimatedTime">
+                ~1 min
+            </strong>
+
+        </div>
+
+        <div>
+
+            <span>
+                Queue
+            </span>
+
+            <strong id="queuePosition">
+                Instant
+            </strong>
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        class="generate-button"
+        id="generateVideoButton"
+    >
+
+        <span class="generate-default">
+
+            <i class="fa-solid fa-film"></i>
+
+            Generate Video
+
+        </span>
+
+        <span class="generate-loading hidden">
+
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+
+            Rendering Video...
+
+        </span>
+
+    </button>
+
+</div>
+
+</section>
+
+            <!-- ================= RIGHT PANEL ================= -->
+
+            <section class="output-panel">
+
+<!-- ================= EMPTY ================= -->
+
+<div class="output-empty" id="outputEmpty">
+
+    <div class="empty-icon">
+
+        <i class="fa-solid fa-clapperboard"></i>
+
+    </div>
+
+    <h3>Your AI Video Will Appear Here</h3>
+
+    <p>
+        Describe your idea and MyStudio will transform it into a
+        cinematic AI video with realistic motion, lighting and
+        professional storytelling.
+    </p>
+
+    <div class="video-tags">
+
+        <span>Cinematic</span>
+        <span>Anime</span>
+        <span>Realistic</span>
+        <span>Commercial</span>
+        <span>Fashion</span>
+        <span>Product Ads</span>
+
+    </div>
+
+</div>
+
+                <!-- LOADING -->
+
+<div
+    class="output-loading hidden"
+    id="outputLoading"
+></div>
+                <!-- RESULT -->
+
+                <div
+                    class="output-result hidden"
+                    id="outputResult"
+                >
+
+                    <div class="result-header">
+
+                        <div>
+
+                            <span class="section-label">
+
+                                GENERATED VIDEO
+
+                            </span>
+
+                            <h3>
+
+                                AI Render
+
+                            </h3>
+
+                        </div>
+
+                        <div class="result-header-actions">
+
+                            <button
+                                class="result-icon-button"
+                            >
+
+                                <i class="fa-regular fa-star"></i>
+
+                            </button>
+
+                            <button
+                                class="result-icon-button"
+                            >
+
+                                <i class="fa-solid fa-arrow-down"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="generated-video-shell">
+
+                        <video
+                            id="generatedVideo"
+                            controls
+                            playsinline
+                            preload="metadata"
+                        ></video>
+
+                        <div class="video-quality-badge">
+
+                            <span id="videoInfo">
+
+                                1080P • 10 Seconds • 30 FPS
+
+                            </span>
+
+                        </div>
+
+                    </div>
+                    
+                    <div class="result-actions">
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="generateAgainButton"
+                        >
+                            <i class="fa-solid fa-rotate"></i>
+                            Generate Again
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="extendVideoButton"
+                        >
+                            <i class="fa-solid fa-expand"></i>
+                            Extend Video
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="remixVideoButton"
+                        >
+                            <i class="fa-solid fa-shuffle"></i>
+                            Remix
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="upscaleButton"
+                        >
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                            Upscale
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-action"
+                            id="imageToVideoButton"
+                        >
+                            <i class="fa-solid fa-images"></i>
+                            Image → Video
+                        </button>
+
+                        <button
+                            type="button"
+                            class="enhance-button"
+                            id="downloadVideoButton"
+                        >
+                            <i class="fa-solid fa-download"></i>
+                            Download MP4
+                        </button>
+
+                    </div>
+
+                    <div class="post-generation-actions">
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+                            <i class="fa-solid fa-share-nodes"></i>
+                            Publish to Lionex
+                        </button>
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+                            <i class="fa-brands fa-x-twitter"></i>
+                            Share
+                        </button>
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+                            <i class="fa-regular fa-copy"></i>
+                            Copy Link
+                        </button>
+
+                        <button
+                            type="button"
+                            class="post-action"
+                        >
+                            <i class="fa-regular fa-folder"></i>
+                            Save Project
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- ERROR -->
+
+                <div
+                    class="output-error hidden"
+                    id="outputError"
+                >
+
+                    <div class="error-icon">
+
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    </div>
+
+                    <h3>
+
+                        Video Generation Failed
+
+                    </h3>
+
+                    <p id="errorMessage">
+
+                        Something went wrong while generating your AI video.
+
+                    </p>
+
+                    <button
+                        type="button"
+                        class="secondary-action"
+                        id="tryAgainButton"
+                    >
+
+                        Try Again
+
+                    </button>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ================= RECENT VIDEOS ================= -->
+
+        <section class="recent-section">
+
+            <div class="recent-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        YOUR VIDEOS
+                    </span>
+
+                    <h2>
+                        Recent Creations
+                    </h2>
+
+                </div>
+
+                <a href="/studio/history">
+
+                    View History
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+            <div
+                class="recent-grid"
+                id="recentGrid"
+            >
+
+<div class="recent-empty" id="recentEmpty">
+
+    <div class="recent-empty-icon">
+        <i class="fa-solid fa-clapperboard"></i>
+    </div>
+
+    <h3>No Videos Yet</h3>
+
+    <p>
+        Your AI videos will appear here after generation.
+    </p>
+
+</div>
+
+                <!-- Example Card -->
+
+                <!--
+
+                <div class="recent-card">
+
+                    <div class="recent-thumbnail">
+
+                        <video muted></video>
+
+                        <span class="duration">
+                            10s
+                        </span>
+
+                    </div>
+
+                    <div class="recent-info">
+
+                        <h4>
+                            Cyberpunk Lion
+                        </h4>
+
+                        <span>
+                            1080P • Veo 3
+                        </span>
+
+                    </div>
+
+                </div>
+
+                -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ================= DIALOGS ================= -->
+
+<div
+    class="prompt-enhancer-modal hidden"
+    id="promptEnhancerModal"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+
+                AI Prompt Enhancer
+
+            </h2>
+
+            <button
+                id="closeEnhancer"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <textarea
+            id="enhancedPrompt"
+        ></textarea>
+
+        <button
+            id="applyEnhancedPrompt"
+            class="enhance-button"
+        >
+            Use Prompt
+        </button>
+
+    </div>
+
+</div>
+
+<div
+    class="storyboard-modal hidden"
+    id="storyboardModal"
+>
+
+    <div class="modal-content">
+
+        <h2>
+
+            Storyboard
+
+        </h2>
+
+        <p>
+
+            Scene planning will appear here.
+
+        </p>
+
+    </div>
+
+</div>
+
+<div
+    class="negative-prompt-modal hidden"
+    id="negativePromptModal"
+>
+
+    <div class="modal-content">
+
+        <h2>
+
+            Negative Prompt
+
+        </h2>
+
+        <textarea
+            id="negativePrompt"
+            placeholder="Things you DON'T want in the video..."
+        ></textarea>
+
+    </div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="{{ url_for('static', filename='js/generation_animation.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/video_gen.js') }}"></script>
+
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>

@@ -79,7 +79,7 @@ def create_ai_post(username):
         conn.close()
 
     print(
-        f"✅ {username} posted successfully "
+        f" {username} posted successfully "
         f"(expires in 24 hours)"
     )
 

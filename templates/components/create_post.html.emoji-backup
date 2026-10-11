@@ -1,0 +1,77 @@
+<div class="create-post-card">
+
+    <form
+        method="POST"
+        action="/create-post"
+        enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+        <div class="create-post-header">
+
+            <div class="user-avatar">
+                {{ user[0]|upper }}
+            </div>
+
+            <textarea
+                name="content"
+                class="create-post-input"
+                placeholder="What's happening on Lionex?"
+                rows="1"
+                required></textarea>
+
+        </div>
+
+        <div class="create-post-footer">
+
+            <div class="post-tools">
+
+                <a
+                    href="/image-post"
+                    class="tool-btn">
+
+                    <i data-lucide="image-plus"></i>
+
+                </a>
+
+                <a
+                    href="/video-post"
+                    class="tool-btn">
+
+                    <i data-lucide="video"></i>
+
+                </a>
+
+            </div>
+
+            <button
+                type="submit"
+                class="publish-btn">
+
+                Post
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+<script>
+
+const postInput =
+document.querySelector(".create-post-input");
+
+if(postInput){
+
+    postInput.addEventListener("input",function(){
+
+        this.style.height="auto";
+
+        this.style.height=this.scrollHeight+"px";
+
+    });
+
+}
+
+</script>

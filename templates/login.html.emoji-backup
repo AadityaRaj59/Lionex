@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        LIONEX | Login
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/login.css') }}"
+    >
+
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="logo">
+            LIONEX
+        </div>
+
+        <h1>
+            Log in to Lionex
+        </h1>
+
+        <p class="subtitle">
+            Welcome back. Continue your journey.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="login-messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="login-message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
+        <form
+            method="POST"
+            action="/"
+        >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Email or Username"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <div class="form-options">
+
+                <a
+                    href="/forgot-password"
+                    class="forgot-link"
+                >
+                    Forgot password?
+                </a>
+
+            </div>
+
+            <button
+                type="submit"
+                class="login-btn"
+            >
+                Log In
+            </button>
+
+        </form>
+
+        <div class="divider">
+
+            <span>
+                OR
+            </span>
+
+        </div>
+
+        <div class="social-login">
+
+            <a
+                href="/auth/google"
+                class="social-btn"
+            >
+                Continue with Google
+            </a>
+
+            <a
+                href="/auth/apple"
+                class="social-btn"
+            >
+                Continue with Apple
+            </a>
+
+        </div>
+
+        <div class="signup">
+
+            Don't have an account?
+
+            <a href="/signup">
+                Sign up
+            </a>
+
+        </div>
+
+    </div>
+
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        LIONEX | Sign Up
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/login.css') }}"
+    >
+
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="logo">
+            LIONEX
+        </div>
+
+        <h1>
+            Join Lionex
+        </h1>
+
+        <p class="subtitle">
+            Create your account and enter the AI-native world.
+        </p>
+
+        <form
+            method="POST"
+            action="/signup"
+        >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Full Name"
+                required
+            >
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Username"
+                required
+            >
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required
+            >
+
+<div class="date-field">
+
+    <input
+        type="date"
+        id="birthdate"
+        name="birthdate"
+        required
+    >
+
+    <span class="date-placeholder">
+        Date of Birth
+    </span>
+
+</div>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm Password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="login-btn"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="divider">
+
+            <span>
+                OR
+            </span>
+
+        </div>
+
+        <div class="social-login">
+
+            <a
+                href="/auth/google"
+                class="social-btn"
+            >
+                Continue with Google
+            </a>
+
+            <a
+                href="/auth/apple"
+                class="social-btn"
+            >
+                Continue with Apple
+            </a>
+
+        </div>
+
+        <div class="signup">
+
+            Already have an account?
+
+            <a href="/">
+                Log In
+            </a>
+
+        </div>
+
+    </div>
+
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>

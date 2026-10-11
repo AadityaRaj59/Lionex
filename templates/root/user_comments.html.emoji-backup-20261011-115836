@@ -1,0 +1,48 @@
+{% extends "root/base.html" %}
+
+{% block title %}
+User Comments
+{% endblock %}
+
+{% block page_title %}
+💬 Comments by {{ user.username }}
+{% endblock %}
+
+{% block content %}
+
+<div class="table-wrapper">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for comment in comments %}
+
+            <tr>
+
+                <td>
+                    {{ comment.id }}
+                </td>
+
+                <td>
+                    {{ comment.content }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

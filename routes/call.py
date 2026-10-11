@@ -36,7 +36,7 @@ def register_call_events(socketio):
             print("[CALL] Rejecting unauthenticated socket")
             return False
 
-        print(f"\n🟢 CONNECT : {request.sid}")
+        print(f"\n CONNECT : {request.sid}")
 
     # 
     # DISCONNECT

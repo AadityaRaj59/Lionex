@@ -1,0 +1,91 @@
+{% extends "root/base.html" %}
+
+{% block title %}
+Users
+{% endblock %}
+
+{% block page_title %}
+ User Management
+{% endblock %}
+
+{% block content %}
+
+<div class="table-wrapper">
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>Username</th>
+
+                <th>Email</th>
+
+                <th>Verified</th>
+
+                <th>Role</th>
+
+                <th>Hidden</th>
+
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for user in users %}
+
+            <tr>
+
+                <td>
+                    {{ user.id }}
+                </td>
+
+                <td>
+                    {{ user.username }}
+                </td>
+
+                <td>
+                    {{ user.email }}
+                </td>
+
+                <td>
+                    {{ user.verified }}
+                </td>
+
+                <td>
+                    {{ user.role }}
+                </td>
+
+                <td>
+                    {{ user.hidden }}
+                </td>
+
+                <td>
+
+                    <a
+                        href="/root/user/{{ user.username }}"
+                        class="btn"
+                        style="text-decoration:none;"
+                    >
+                        View
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

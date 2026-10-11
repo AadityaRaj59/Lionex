@@ -18,7 +18,7 @@ callSocket.onAny((event, ...args) => {
 
     console.log(
 
-        "📥 SOCKET:",
+        " SOCKET:",
 
         event,
 
@@ -34,7 +34,7 @@ callSocket.emit = function (event, data) {
 
     console.log(
 
-        "📤 EMIT:",
+        " EMIT:",
 
         event,
 
@@ -150,11 +150,11 @@ async function createPeerConnection() {
 
     window.peerConnection = peerConnection;
 
-    console.log("🎤 Adding local tracks...");
+    console.log(" Adding local tracks...");
 
     localStream.getTracks().forEach(track => {
 
-        console.log("➕ Track:", track.kind, track.label);
+        console.log(" Track:", track.kind, track.label);
 
         peerConnection.addTrack(track, localStream);
 
@@ -166,7 +166,7 @@ async function createPeerConnection() {
 
     peerConnection.ontrack = async (event) => {
 
-        console.log("🎧 Remote track received");
+        console.log(" Remote track received");
 
         remoteStream = event.streams[0];
 
@@ -190,13 +190,13 @@ async function createPeerConnection() {
 
             await audio.play();
 
-            console.log("✅ Remote audio playing");
+            console.log(" Remote audio playing");
 
         }
 
         catch (err) {
 
-            console.error("❌ Audio play failed:", err);
+            console.error(" Audio play failed:", err);
 
         }
 
@@ -210,7 +210,7 @@ async function createPeerConnection() {
 
         if (!event.candidate) return;
 
-        console.log("🧊 Sending ICE:", event.candidate.type);
+        console.log(" Sending ICE:", event.candidate.type);
 
         callSocket.emit("ice-candidate", {
 
@@ -228,7 +228,7 @@ async function createPeerConnection() {
     peerConnection.onconnectionstatechange = () => {
 
         console.log(
-            "🟢 Connection State:",
+            " Connection State:",
             peerConnection.connectionState
         );
 
@@ -237,7 +237,7 @@ async function createPeerConnection() {
     peerConnection.oniceconnectionstatechange = () => {
 
         console.log(
-            "🧊 ICE State:",
+            " ICE State:",
             peerConnection.iceConnectionState
         );
 
@@ -246,7 +246,7 @@ async function createPeerConnection() {
     peerConnection.onsignalingstatechange = () => {
 
         console.log(
-            "📡 Signaling State:",
+            " Signaling State:",
             peerConnection.signalingState
         );
 
@@ -268,7 +268,7 @@ async function callUser(username = null, avatar = null) {
 
     if (window.isCallInProgress()) {
 
-        console.log("⚠️ Call already in progress.");
+        console.log(" Call already in progress.");
 
         return;
 
@@ -278,7 +278,7 @@ async function callUser(username = null, avatar = null) {
 
     if (!receiver) {
 
-        console.error("❌ No receiver selected.");
+        console.error(" No receiver selected.");
 
         return;
 
@@ -315,7 +315,7 @@ async function callUser(username = null, avatar = null) {
 
         }
 
-        console.log("🎤 Local Tracks:");
+        console.log(" Local Tracks:");
 
         localStream.getTracks().forEach(track => {
 
@@ -334,7 +334,7 @@ async function callUser(username = null, avatar = null) {
 
         window.startRingingTimeout();
 
-        console.log("📡 Creating Offer...");
+        console.log(" Creating Offer...");
 
         const offer = await peerConnection.createOffer({
 
@@ -343,11 +343,11 @@ async function callUser(username = null, avatar = null) {
 
         });
 
-        console.log("✅ Offer Created");
+        console.log(" Offer Created");
 
         await peerConnection.setLocalDescription(offer);
 
-        console.log("✅ Local Description Set");
+        console.log(" Local Description Set");
 
         const callId = crypto.randomUUID();
         window.callId = callId;
@@ -362,13 +362,13 @@ async function callUser(username = null, avatar = null) {
 
         });
 
-        console.log("📤 Call request sent.");
+        console.log(" Call request sent.");
 
     }
 
     catch (error) {
 
-        console.error("❌ Voice Call Error:", error);
+        console.error(" Voice Call Error:", error);
 
         window.callStatus.textContent = "Call Failed";
 
@@ -472,7 +472,7 @@ if (window.acceptBtn) {
 
             }
 
-            console.log("✅ Call Accepted");
+            console.log(" Call Accepted");
 
         }
 
@@ -532,7 +532,7 @@ callSocket.on(
 
             window.startTimer();
 
-            console.log("✅ Connected");
+            console.log(" Connected");
 
         }
 
@@ -744,9 +744,9 @@ if (window.muteBtn) {
 
             muted
 
-            ? "🔇"
+            ? ""
 
-            : "🎤";
+            : "";
 
     };
 
@@ -786,9 +786,9 @@ if (window.speakerBtn) {
 
             speakerEnabled
 
-            ? "🔊"
+            ? ""
 
-            : "🔈";
+            : "";
 
     };
 
@@ -798,4 +798,4 @@ if (window.speakerBtn) {
 window.startVoice = startVoice;
 window.createPeerConnection = createPeerConnection;
 
-console.log("✅ call.js loaded");
+console.log(" call.js loaded");

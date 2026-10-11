@@ -1,0 +1,113 @@
+<div class="story-row">
+
+    <!-- ================= YOUR STORY ================= -->
+
+    <a
+        href="/add-story"
+        class="story-story-link">
+
+        <div class="story-ring user-story">
+
+            <div class="story-avatar">
+
+                <i data-lucide="plus"></i>
+
+            </div>
+
+        </div>
+
+        <span>Your Story</span>
+
+    </a>
+
+
+    <!-- ================= GROUP STORIES BY USER ================= -->
+
+    {% set story_users = {} %}
+
+    {% for story in stories %}
+
+        {% if story.username not in story_users %}
+
+            {% set _ = story_users.update({
+                story.username: story
+            }) %}
+
+        {% endif %}
+
+    {% endfor %}
+
+
+    <!-- ================= STORY USERS ================= -->
+
+    {% for username, story in story_users.items() %}
+
+    <div class="story-item-wrapper">
+
+        <a
+            href="/story/{{ story.id }}"
+            class="story-story-link">
+
+            <div
+                class="
+                    story-ring
+                    {% if story.viewed %}
+                        story-viewed
+                    {% else %}
+                        story-unviewed
+                    {% endif %}
+                "
+            >
+
+                <div class="story-avatar">
+
+                    {% if story.profile_pic %}
+
+                        {% if story.profile_pic.startswith("uploads/") %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename=story.profile_pic
+                                ) }}"
+                                alt="{{ story.name or story.username }}"
+                                class="story-avatar-img"
+                            >
+
+                        {% else %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='uploads/' + story.profile_pic
+                                ) }}"
+                                alt="{{ story.name or story.username }}"
+                                class="story-avatar-img"
+                            >
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <span class="story-avatar-letter">
+                            {{ (story.name or story.username)[0]|upper }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <span>
+                {{ story.name or story.username }}
+            </span>
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>

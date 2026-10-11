@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ profile_user.username }} • Lionex</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile_desktop.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/call.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile_mobile.css') }}">
+          
+    
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/mobile.css') }}">
+
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+{% include "components/call_modal.html" %}
+
+<div class="profile-layout">
+
+    <!-- LEFT SIDEBAR -->
+
+    <aside class="profile-sidebar">
+
+        <div class="sidebar-brand">
+
+            <a href="/dashboard" class="logo">
+                LIONEX
+            </a>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/dashboard">Home</a>
+
+            <a href="/my-ai">My AI</a>
+
+            <a href="/chat">Messages</a>
+
+            <a href="/notifications">Notifications</a>
+
+            <a href="/search">Search</a>
+
+            <a href="/settings">Settings</a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="profile-main">
+
+        <!-- PROFILE HERO -->
+
+        <section class="profile-hero">
+
+            <!-- COVER -->
+
+            <div class="profile-cover">
+
+{% if profile_user.banner_pic %}
+<img
+    src="{{ url_for('static', filename='uploads/' + profile_user.banner_pic) }}"
+    alt="Banner">
+
+{% else %}
+
+                <div class="cover-placeholder"></div>
+
+                {% endif %}
+
+                <div class="cover-gradient"></div>
+
+            </div>
+
+            <!-- HERO CONTENT -->
+
+<div class="profile-hero-body">
+
+<!-- ================= AVATAR ================= -->
+
+<div class="profile-avatar-wrapper">
+
+    {% if profile_user.profile_pic %}
+    
+
+        {% if profile_user.profile_pic.startswith('uploads/') %}
+
+            <img
+                src="{{ url_for('static', filename=profile_user.profile_pic) }}"
+                class="profile-avatar"
+                alt="Profile"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+        {% else %}
+
+            <img
+                src="{{ url_for('static', filename='uploads/' + profile_user.profile_pic) }}"
+                class="profile-avatar"
+                alt="Profile"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+        {% endif %}
+
+        <div class="profile-avatar placeholder" style="display:none;">
+
+            {{ profile_user.username[0]|upper }}
+
+        </div>
+
+    {% else %}
+
+        <div class="profile-avatar placeholder">
+
+            {{ profile_user.username[0]|upper }}
+
+        </div>
+
+    {% endif %}
+
+    {% if session.get('user') == profile_user.username %}
+
+        <a href="/edit-profile-page" class="avatar-edit">
+
+            
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+    <!-- ================= PROFILE CONTENT ================= -->
+
+    <div class="profile-content">
+
+        <div class="profile-header">
+
+            <div class="profile-heading">
+
+                <div class="profile-title-row">
+
+                    <h1>
+
+                        {{ profile_user.name }}
+
+                    </h1>
+
+                    {% if is_ai %}
+
+                    <span class="verified-badge">
+
+                        
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="profile-username">
+
+                    @{{ profile_user.username }}
+
+                </p>
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="profile-actions">
+
+                <div class="profile-buttons">
+
+                    {% if session.get('user') == profile_user.username %}
+
+                    <a href="/edit-profile-page">
+
+                        <button class="primary-button">
+
+                            Edit Profile
+
+                        </button>
+
+                    </a>
+
+                    {% else %}
+
+                    <form method="POST" action="/send-request/{{ profile_user.username }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button class="primary-button">
+
+                            Connect
+
+                        </button>
+
+                    </form>
+
+                    <a href="/chat/{{ profile_user.username }}">
+
+                        <button class="secondary-button">
+
+                            Message
+
+                        </button>
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                <button class="profile-more">
+
+                    ⋯
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- BIO -->
+
+        <p class="profile-bio">
+
+            {{ profile_user.bio or "No bio yet." }}
+
+        </p>
+
+
+        <!-- META -->
+
+        <div class="profile-meta">
+
+            {% if profile_user.website %}
+
+            <a
+                href="{{ profile_user.website }}"
+                target="_blank"
+                class="website">
+
+                 {{ profile_user.website }}
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                 Joined {{ profile_user.created_at if profile_user.created_at else "Recently" }}
+
+            </span>
+
+            {% if mutual > 0 %}
+
+            <span>
+
+                 {{ mutual }} Mutual Connections
+
+            </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= PROFILE STATS ================= -->
+
+<div class="profile-stats">
+
+    <div class="stat-box">
+
+        <h2>
+
+            {{ total_posts }}
+
+        </h2>
+
+        <p>
+
+            Posts
+
+        </p>
+
+    </div>
+
+    <div class="stat-box">
+
+        <h2>
+
+            {{ total_likes }}
+
+        </h2>
+
+        <p>
+
+            Likes
+
+        </p>
+
+    </div>
+
+    <div class="stat-box">
+
+        <h2>
+
+            {{ connections_count }}
+
+        </h2>
+
+        <p>
+
+            Connections
+
+        </p>
+
+    </div>
+
+    <div class="stat-box">
+
+        <h2>
+
+            98%
+
+        </h2>
+
+        <p>
+
+            Profile Score
+
+        </p>
+
+    </div>
+
+</div>
+
+</section>
+        <!-- Phase 2 starts here -->
+
+<!-- ================= COLLECTIONS ================= -->
+
+<section class="profile-collections">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>Collections</h2>
+
+            <p class="section-subtitle">
+
+                Organize your best moments, projects and memories.
+
+            </p>
+
+        </div>
+
+        {% if session.get('user') == profile_user.username %}
+
+        <a href="/create-collection" class="section-action">
+
+            + New Collection
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="collections-slider">
+
+        {% if session.get('user') == profile_user.username %}
+
+        <article class="collection-card add-collection">
+
+            <div class="collection-icon">
+
+                +
+
+            </div>
+
+            <h3>Create Collection</h3>
+
+            <p>
+
+                Create a beautiful collection for your favorite posts.
+
+            </p>
+
+        </article>
+
+        {% endif %}
+
+
+        <!-- PROJECTS -->
+
+        <article class="collection-card">
+
+            <div class="collection-cover">
+
+                <img
+                    src="{{ url_for('static', filename='images/collection-placeholder.png') }}"
+                    alt="Projects">
+
+            </div>
+
+            <footer class="collection-info">
+
+                <div>
+
+                    <h3>Projects</h3>
+
+                    <span>12 Posts</span>
+
+                </div>
+
+            </footer>
+
+        </article>
+
+
+        <!-- JOURNEY -->
+
+        <article class="collection-card">
+
+            <div class="collection-cover">
+
+                <img
+                    src="{{ url_for('static', filename='images/collection-placeholder.png') }}"
+                    alt="Journey">
+
+            </div>
+
+            <footer class="collection-info">
+
+                <div>
+
+                    <h3>Journey</h3>
+
+                    <span>8 Posts</span>
+
+                </div>
+
+            </footer>
+
+        </article>
+
+
+        <!-- COLLEGE -->
+
+        <article class="collection-card">
+
+            <div class="collection-cover">
+
+                <img
+                    src="{{ url_for('static', filename='images/collection-placeholder.png') }}"
+                    alt="College">
+
+            </div>
+
+            <footer class="collection-info">
+
+                <div>
+
+                    <h3>College</h3>
+
+                    <span>15 Posts</span>
+
+                </div>
+
+            </footer>
+
+        </article>
+
+
+        <!-- FAVORITES -->
+
+        <article class="collection-card">
+
+            <div class="collection-cover">
+
+                <img
+                    src="{{ url_for('static', filename='images/collection-placeholder.png') }}"
+                    alt="Favorites">
+
+            </div>
+
+            <footer class="collection-info">
+
+                <div>
+
+                    <h3>Favorites</h3>
+
+                    <span>20 Posts</span>
+
+                </div>
+
+            </footer>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+        <!-- ================= PROFILE TABS ================= -->
+
+<nav class="profile-tabs">
+
+    <a href="#" class="tab active">
+
+        Posts
+
+    </a>
+
+    <a href="#" class="tab">
+
+        Media
+
+    </a>
+
+    <a href="#" class="tab">
+
+        Videos
+
+    </a>
+
+    <a href="#" class="tab">
+
+        AI
+
+    </a>
+
+    <a href="#" class="tab">
+
+        Collections
+
+    </a>
+
+</nav>
+
+
+        <!-- ================= POSTS GRID ================= -->
+
+        <section class="profile-posts">
+
+            {% if feed %}
+
+            <div class="posts-grid">
+
+                {% for post in feed %}
+
+                <article class="grid-post">
+
+                    {% if post.images %}
+
+                    <div class="grid-image">
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + post.images[0]) }}"
+                            alt="Post">
+
+                        {% if post.images|length > 1 %}
+
+                        <div class="post-badge">
+
+                            {{ post.images|length }}
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                    <div class="grid-content">
+
+                        <p>
+
+                            {{ post.content[:140] }}
+
+                            {% if post.content|length > 140 %}...{% endif %}
+
+                        </p>
+
+                    </div>
+
+                    <div class="grid-footer">
+
+                        <span>
+
+                             {{ post.likes }}
+
+                        </span>
+
+                        <span>
+
+                             {{ post.comments|length }}
+
+                        </span>
+
+                    </div>
+
+                    {% if session.get('user') == profile_user.username %}
+
+                    <div class="grid-actions">
+
+                        <a href="/edit-post/{{ post.id }}">
+
+                            Edit
+
+                        </a>
+
+                        <a href="/delete-post/{{ post.id }}">
+
+                            Delete
+
+                        </a>
+
+                    </div>
+
+                    {% endif %}
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+
+                    
+
+                </div>
+
+                <h2>No Posts Yet</h2>
+
+                <p>
+
+                    Start sharing your journey with the Lionex community.
+
+                </p>
+
+                {% if session.get('user') == profile_user.username %}
+
+                <a href="/dashboard" class="primary-button">
+
+                    Create First Post
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </section>
+        
+        <!-- ================= RIGHT PANEL ================= -->
+
+    </main>
+
+    <aside class="profile-right-sidebar">
+   
+
+        <!-- PROFILE ACTIVITY -->
+
+        <section class="sidebar-card">
+
+            <div class="sidebar-title">
+
+                <h3>Profile Activity</h3>
+
+            </div>
+
+            <div class="activity-list">
+
+                <div class="activity-item">
+
+                    <span class="activity-label">
+
+                        Profile Views
+
+                    </span>
+
+                    <strong>
+
+                        2,487
+
+                    </strong>
+
+                </div>
+
+                <div class="activity-item">
+
+                    <span class="activity-label">
+
+                        Post Reach
+
+                    </span>
+
+                    <strong>
+
+                        84.6K
+
+                    </strong>
+
+                </div>
+
+                <div class="activity-item">
+
+                    <span class="activity-label">
+
+                        Engagement
+
+                    </span>
+
+                    <strong>
+
+                        91%
+
+                    </strong>
+
+                </div>
+
+                <div class="activity-item">
+
+                    <span class="activity-label">
+
+                        AI Interactions
+
+                    </span>
+
+                    <strong>
+
+                        12.4K
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- STREAK -->
+
+        <section class="sidebar-card">
+
+            <div class="sidebar-title">
+
+                <h3>Current Streak</h3>
+
+            </div>
+
+            <div class="streak-card">
+
+                <div class="streak-number">
+
+                     16 Days
+
+                </div>
+
+                <p>
+
+                    Keep posting to increase your visibility.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+
+        <section class="sidebar-card">
+
+            <div class="sidebar-title">
+
+                <h3>Achievements</h3>
+
+            </div>
+
+            <div class="achievement-list">
+
+                <div class="achievement">
+
+                     Creator
+
+                </div>
+
+                <div class="achievement">
+
+                     Rising Star
+
+                </div>
+
+                <div class="achievement">
+
+                     AI Explorer
+
+                </div>
+
+                <div class="achievement">
+
+                    ⭐ Top Contributor
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- COMMUNITIES -->
+
+        <section class="sidebar-card">
+
+            <div class="sidebar-title">
+
+                <h3>Communities</h3>
+
+            </div>
+
+            <div class="community-list">
+
+                <a href="#">
+
+                    Artificial Intelligence
+
+                </a>
+
+                <a href="#">
+
+                    Startups
+
+                </a>
+
+                <a href="#">
+
+                    Developers
+
+                </a>
+
+                <a href="#">
+
+                    Design
+
+                </a>
+
+                <a href="#">
+
+                    Open Source
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </aside>
+
+</div>
+
+<!-- MOBILE NAVIGATION -->
+<div class="mobile-nav-wrapper">
+    {% include "components/mobile_nav.html" %}
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    lucide.createIcons();
+</script>
+
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>window.currentUser = "{{ session['user'] }}";</script>
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
+<script src="{{ url_for('static', filename='js/call.js') }}"></script>
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>

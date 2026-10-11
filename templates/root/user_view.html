@@ -5,7 +5,7 @@ User Investigation
 {% endblock %}
 
 {% block page_title %}
-👤 User Investigation
+ User Investigation
 {% endblock %}
 
 {% block content %}
@@ -86,7 +86,7 @@ User Investigation
             href="/root/login-as/{{ user.username }}"
             class="btn"
         >
-            🚀 Login As User
+             Login As User
         </a>
 
         <a
@@ -202,9 +202,9 @@ User Investigation
                 <th>Verified</th>
                 <td>
                     {% if user.verified %}
-                        ✅ Verified
+                         Verified
                     {% else %}
-                        ❌ Not Verified
+                         Not Verified
                     {% endif %}
                 </td>
             </tr>
@@ -218,9 +218,9 @@ User Investigation
                 <th>Hidden</th>
                 <td>
                     {% if user.hidden %}
-                        ✅ Hidden
+                         Hidden
                     {% else %}
-                        ❌ Visible
+                         Visible
                     {% endif %}
                 </td>
             </tr>
@@ -229,9 +229,9 @@ User Investigation
                 <th>Banned</th>
                 <td>
                     {% if user.banned %}
-                        🚫 Banned
+                         Banned
                     {% else %}
-                        ✅ Active
+                         Active
                     {% endif %}
                 </td>
             </tr>
@@ -240,9 +240,9 @@ User Investigation
                 <th>Deleted</th>
                 <td>
                     {% if user.deleted %}
-                        🗑️ Deleted
+                         Deleted
                     {% else %}
-                        ✅ Available
+                         Available
                     {% endif %}
                 </td>
             </tr>

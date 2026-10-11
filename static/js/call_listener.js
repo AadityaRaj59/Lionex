@@ -280,7 +280,7 @@ function resetCallState() {
 
         muteBtn.classList.remove("active");
 
-        muteBtn.textContent = "🎤";
+        muteBtn.textContent = "";
 
     }
 
@@ -288,7 +288,7 @@ function resetCallState() {
 
         speakerBtn.classList.remove("active");
 
-        speakerBtn.textContent = "🔊";
+        speakerBtn.textContent = "";
 
     }
 
@@ -653,4 +653,4 @@ window.peerConnection = null;
 
 
 
-console.log("✅ call_listener.js loaded");
+console.log(" call_listener.js loaded");

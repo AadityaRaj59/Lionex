@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Lionex</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/mobile.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/call.css') }}"
+    >
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    {% include "components/sidebar.html" %}
+
+
+
+    <!-- =====================================================
+         SEARCH RESULTS
+         ===================================================== -->
+
+    {% if search_results is defined %}
+
+    <div class="search-results">
+
+        {% if search_results %}
+
+            {% for u in search_results %}
+
+            <div class="user-card search-user-card">
+
+                <a
+                    href="{{ url_for('profile', username=u.username) }}"
+                    class="search-user-link"
+                >
+                    <div class="user-avatar">
+                        {{ u.username[0]|upper }}
+                    </div>
+
+                    <div class="user-info">
+                        <strong>{{ u.name }}</strong>
+                        <span>@{{ u.username }}</span>
+                    </div>
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('send_request', username=u.username) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="search-friend-btn">
+                        Add Friend
+                    </button>
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="user-card">
+                User not found
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         MAIN CENTER COLUMN
+         ===================================================== -->
+
+    <main class="center-column">
+
+
+        <!-- =================================================
+             TOPBAR
+             IMPORTANT:
+             Topbar belongs INSIDE center-column.
+             ================================================= -->
+
+        {% include "components/topbar.html" %}
+
+
+
+        <!-- =================================================
+             CREATE POST
+             ================================================= -->
+
+        <div class="dashboard-create-post">
+
+            {% include "components/create_post.html" %}
+
+        </div>
+
+
+
+        <!-- =================================================
+             STORIES
+             ================================================= -->
+
+        <div class="dashboard-stories">
+
+            {% include "components/story_row.html" %}
+
+        </div>
+
+
+
+        <!-- =================================================
+             TRENDING REELS
+             ================================================= -->
+
+        <div class="dashboard-reels">
+
+            {% include "components/reels_carousel.html" %}
+
+        </div>
+
+
+
+        <!-- =================================================
+             FEED TABS
+             ================================================= -->
+
+        <div class="dashboard-feed-tabs">
+
+            {% include "components/feed_tabs.html" %}
+
+        </div>
+
+
+
+        <!-- =================================================
+             FEED
+             ================================================= -->
+
+        <div class="dashboard-feed">
+
+            <div class="feed">
+
+                {% for post in feed %}
+
+                    {% include "components/feed_post.html" %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         RIGHT PANEL
+         ===================================================== -->
+
+    {% include "components/right_panel.html" %}
+
+
+
+    <!-- =====================================================
+         MOBILE NAVIGATION
+         ===================================================== -->
+
+    {% include "components/mobile_nav.html" %}
+
+
+
+    <!-- =====================================================
+         CALL MODAL
+         ===================================================== -->
+
+    {% include "components/call_modal.html" %}
+
+
+
+    <!-- =====================================================
+         LUCIDE ICON INITIALIZATION
+         ===================================================== -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                if (window.lucide) {
+
+                    lucide.createIcons();
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>window.currentUser = "{{ session['user'] }}";</script>
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
+<script src="{{ url_for('static', filename='js/call.js') }}"></script>
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>

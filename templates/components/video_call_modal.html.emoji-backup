@@ -1,0 +1,71 @@
+<div id="video-call-modal" class="video-call-modal hidden">
+
+    <div class="video-container">
+
+        <video
+            id="remote-video"
+            autoplay
+            playsinline
+        ></video>
+
+        <video
+            id="local-video"
+            autoplay
+            muted
+            playsinline
+        ></video>
+
+        <div class="video-status">
+
+            <span id="video-call-user">
+                Calling...
+            </span>
+
+            <span id="video-call-time">
+                00:00
+            </span>
+
+        </div>
+
+        <div class="video-controls">
+
+            <button
+                id="video-mic-btn"
+                title="Microphone"
+            >
+                
+            </button>
+
+            <button
+                id="video-camera-btn"
+                title="Camera"
+            >
+                
+            </button>
+
+            <button
+                id="video-switch-btn"
+                title="Switch Camera"
+            >
+                
+            </button>
+
+            <button
+                id="video-speaker-btn"
+                title="Speaker"
+            >
+                
+            </button>
+
+            <button
+                id="video-end-btn"
+                title="End Call"
+            >
+                
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

@@ -98,7 +98,7 @@ def ask_model(
         ):
 
             return (
-                "⚠️ No response received."
+                " No response received."
             )
 
         message = (
@@ -116,7 +116,7 @@ def ask_model(
         ):
 
             return (
-                "⚠️ Empty response."
+                " Empty response."
             )
 
         return message.strip()
@@ -144,7 +144,7 @@ def ask_model(
         )
 
         return (
-            "⚠️ AI temporarily unavailable."
+            " AI temporarily unavailable."
         )
 
 

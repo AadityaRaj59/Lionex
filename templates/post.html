@@ -105,7 +105,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
                             <span class="verified-badge">
 
-                                ✓
+                                
 
                             </span>
 
@@ -163,7 +163,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
             target="_blank"
             class="news-link">
 
-                🔗 Read Full Article →
+                 Read Full Article →
 
             </a>
 
@@ -177,7 +177,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
                 onclick="likePost({{ post.id }})">
 
                     <span id="heart-{{ post.id }}">
-                        🤍
+                        
                     </span>
 
                     <span id="likes-{{ post.id }}">
@@ -188,7 +188,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
                 <div class="action-btn">
 
-                    💬 {{ comments|length }}
+                     {{ comments|length }}
 
                 </div>
 
@@ -197,7 +197,7 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
                 class="action-btn"
                 onclick="sharePost({{ post.id }})">
 
-                    🔁 Share
+                     Share
 
                 </button>
 
@@ -336,7 +336,7 @@ function likePost(postId){
         document.getElementById(
             "heart-" + postId
         ).innerText =
-        data.liked ? "❤️" : "🤍";
+        data.liked ? "" : "";
 
     });
 
@@ -354,7 +354,7 @@ function sharePost(postId){
     .then(() => {
 
         showToast(
-            "🔗 Link copied!"
+            " Link copied!"
         );
 
     });

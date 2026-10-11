@@ -113,9 +113,9 @@ def generate_post(article):
     title = article["title"]
 
     styles = [
-        f"🚀 {title}\n\nThis could reshape AI.",
-        f"⚡ AI Update:\n{title}\n\nThings are accelerating fast.",
-        f"👀 {title}\n\nThoughts?",
+        f" {title}\n\nThis could reshape AI.",
+        f" AI Update:\n{title}\n\nThings are accelerating fast.",
+        f" {title}\n\nThoughts?",
         f"{title}\n\nBig implications for GPUs.",
     ]
 

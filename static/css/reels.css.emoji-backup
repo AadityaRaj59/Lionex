@@ -1,0 +1,1667 @@
+/* ==========================================================
+   LIONEX REELS
+   ========================================================== */
+
+:root{
+
+    --bg:#000;
+
+    --text:#fff;
+
+    --muted:rgba(255,255,255,.75);
+
+    --glass:rgba(255,255,255,.08);
+
+    --glass-border:rgba(255,255,255,.14);
+
+    --radius:18px;
+
+}
+
+*{
+
+    margin:0;
+
+    padding:0;
+
+    box-sizing:border-box;
+
+}
+
+html{
+
+    scroll-behavior:smooth;
+
+}
+
+html,
+body{
+
+    width:100%;
+
+    height:100%;
+
+    overflow:hidden;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    font-family:Inter,sans-serif;
+
+}
+
+/* ==========================================================
+   FEED
+   ========================================================== */
+
+.reels-feed{
+    width:100vw;
+    height:100dvh;
+
+    overflow-y:scroll;
+    overflow-x:hidden;
+
+    scroll-snap-type:y mandatory;
+    scroll-snap-stop:always;
+
+    -webkit-overflow-scrolling:touch;
+
+    overscroll-behavior-y:contain;
+
+    touch-action:pan-y;
+}
+
+.reels-feed::-webkit-scrollbar{
+
+    display:none;
+
+}
+
+/* ==========================================================
+   REEL
+   ========================================================== */
+
+.reel{
+    position:relative;
+    width:100%;
+    height:100dvh;
+    min-height:100dvh;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    overflow:hidden;
+    background:#000;
+}
+
+/* ==========================================================
+   VIDEO
+   ========================================================== */
+
+.reel-video-container{
+    position:absolute;
+
+    left:50%;
+    top:50%;
+
+    transform:translate(-50%,-50%);
+
+    width:min(420px,100vw);
+
+    height:calc(100vh - 180px);
+
+    max-height:900px;
+
+    background:#000;
+
+    border-radius:20px;
+
+    overflow:hidden;
+}
+
+.reel-video{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:contain;
+
+    background:#000;
+
+}
+
+/* ==========================================================
+   GRADIENT
+   ========================================================== */
+
+.reel-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background:
+
+        linear-gradient(
+
+            to top,
+
+            rgba(0,0,0,.78),
+
+            rgba(0,0,0,.15) 45%,
+
+            transparent 70%
+
+        );
+
+}
+
+/* ==========================================================
+   RIGHT ACTIONS
+   ========================================================== */
+
+.reel-actions{
+    position:absolute;
+
+    right:16px;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+
+    z-index:100;
+}
+
+.action{
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    color:#fff;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    gap:6px;
+
+    cursor:pointer;
+
+}
+
+.action svg{
+
+    width:30px;
+
+    height:30px;
+
+    stroke:currentColor;
+
+}
+
+.action span{
+
+    font-size:.82rem;
+
+    font-weight:600;
+
+}
+
+/* ==========================================================
+   BOTTOM INFO
+   ========================================================== */
+
+.reel-info{
+    position:absolute;
+
+    left:20px;
+    right:90px;
+
+    bottom:20px;
+
+    display:flex;
+    flex-direction:column;
+
+    gap:12px;
+
+    z-index:50;
+}
+
+.creator-row{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    width:100%;
+
+}
+
+.creator-profile{
+
+    flex-shrink:0;
+
+}
+
+.creator-name{
+
+    flex:1;
+
+    min-width:0;
+
+    color:#fff;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+
+}
+
+.follow-btn{
+
+    flex-shrink:0;
+
+    margin-left:12px;
+
+}
+
+.creator-avatar{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+}
+
+.creator-name{
+
+    color:#fff;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+}
+
+.follow-btn{
+
+    margin-left:auto;
+
+    padding:8px 16px;
+
+    border-radius:999px;
+
+    border:1px solid rgba(255,255,255,.16);
+
+    background:rgba(255,255,255,.12);
+
+    color:#fff;
+
+    cursor:pointer;
+
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+
+    transition:.25s;
+
+}
+
+.follow-btn:hover{
+
+    background:#fff;
+
+    color:#000;
+
+}
+
+.music-row{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    color:var(--muted);
+
+    font-size:.92rem;
+
+}
+
+/* ==========================================================
+   HEART
+   ========================================================== */
+
+.heart-overlay{
+
+    position:absolute;
+
+    left:50%;
+
+    top:50%;
+
+    transform:translate(-50%,-50%) scale(.3);
+
+    opacity:0;
+
+    pointer-events:none;
+
+}
+
+.heart-overlay i{
+
+    width:120px;
+
+    height:120px;
+
+    stroke:white;
+
+    fill:white;
+
+}
+
+/* ==========================================================
+   LOADER
+   ========================================================== */
+
+.video-loader{
+
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    pointer-events:none;
+
+}
+
+.loader{
+
+    width:46px;
+
+    height:46px;
+
+    border-radius:50%;
+
+    border:4px solid rgba(255,255,255,.25);
+
+    border-top-color:#fff;
+
+    animation:spin .9s linear infinite;
+
+}
+
+/* ==========================================================
+   ANIMATIONS
+   ========================================================== */
+
+@keyframes spin{
+
+    to{
+
+        transform:rotate(360deg);
+
+    }
+
+}
+
+
+.reel-actions{
+    pointer-events:auto;
+}
+
+    .creator-avatar{
+
+        width:38px;
+
+        height:38px;
+
+    }
+
+.mute-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0,0,0,.45);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.mute-btn i {
+    width: 22px;
+    height: 22px;
+}
+
+.heart-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    z-index:40;
+
+}
+
+.heart-overlay i{
+
+    width:120px;
+
+    height:120px;
+
+    color:white;
+
+    transform:scale(.3);
+
+    transition:.35s;
+
+}
+
+.heart-overlay.show{
+
+    opacity:1;
+
+}
+
+.heart-overlay.show i{
+
+    transform:scale(1.1);
+
+}
+
+/* ==========================================
+   LIKE ACTIVE
+   ========================================== */
+
+.like-btn.liked{
+    color:#ff3040;
+}
+
+.like-btn.liked svg{
+    fill:#ff3040;
+    stroke:#ff3040;
+    animation:heartPop .25s ease;
+}
+
+@keyframes heartPop{
+
+    0%{
+        transform:scale(.7);
+    }
+
+    60%{
+        transform:scale(1.25);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+
+}
+
+/* ==========================================================
+   COMMENTS SHEET
+========================================================== */
+
+.comments-sheet {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+
+    align-items: flex-end;
+    justify-content: center;
+
+    background: rgba(0, 0, 0, .55);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+}
+
+
+.comments-panel {
+
+    width: min(560px, 100vw);
+
+    height: min(82dvh, 760px);
+
+    background: #090909;
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-bottom: none;
+
+    border-radius: 24px 24px 0 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+
+    transform: translateY(100%);
+
+    transition:
+        transform .35s cubic-bezier(.22,.61,.36,1);
+
+    box-shadow:
+        0 -12px 40px rgba(0,0,0,.35);
+
+}
+
+
+/* ================= OPEN ================= */
+
+.comments-sheet.open .comments-panel {
+
+    transform: translateY(0);
+
+}
+
+
+/* ================= DRAG HANDLE ================= */
+
+.comments-panel::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 8px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 42px;
+    height: 4px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.28);
+
+}
+
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.comments-header {
+
+    min-height: 64px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 14px 18px;
+
+    padding-top: 20px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.08);
+
+}
+
+
+.comments-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+}
+
+
+.comments-title h2 {
+
+    font-size: 1.05rem;
+
+    font-weight: 700;
+
+}
+
+
+.comments-title span {
+
+    color: #888;
+
+    font-size: .85rem;
+
+}
+
+
+.comments-close {
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.08);
+
+    color: #fff;
+
+    cursor: pointer;
+
+}
+
+
+.comments-close:hover {
+
+    background:
+        rgba(255,255,255,.16);
+
+}
+
+
+/* ==========================================================
+   SORT
+========================================================== */
+
+.comments-sort {
+
+    display: flex;
+
+    gap: 8px;
+
+    padding: 12px 18px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.05);
+
+}
+
+
+.comments-sort button {
+
+    padding: 7px 15px;
+
+    border: none;
+
+    border-radius: 999px;
+
+    background: #181818;
+
+    color: #999;
+
+    font-size: .8rem;
+
+    cursor: pointer;
+
+}
+
+
+.comments-sort button.active {
+
+    background: #fff;
+
+    color: #000;
+
+}
+
+
+/* ==========================================================
+   COMMENTS LIST
+========================================================== */
+
+.comments-list {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 18px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+
+    overscroll-behavior: contain;
+
+    -webkit-overflow-scrolling: touch;
+
+}
+
+
+.comments-list::-webkit-scrollbar {
+
+    width: 4px;
+
+}
+
+
+.comments-list::-webkit-scrollbar-thumb {
+
+    background: #333;
+
+    border-radius: 999px;
+
+}
+
+
+/* ==========================================================
+   COMMENT
+========================================================== */
+
+.comment {
+
+    display: flex;
+
+    gap: 12px;
+
+}
+
+
+.comment-avatar {
+
+    width: 40px;
+    height: 40px;
+
+    flex: 0 0 40px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+}
+
+
+.comment-body {
+
+    min-width: 0;
+
+    flex: 1;
+
+}
+
+
+.comment-top {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+}
+
+
+.comment-username {
+
+    font-weight: 700;
+
+    font-size: .9rem;
+
+}
+
+
+.comment-time {
+
+    color: #777;
+
+    font-size: .75rem;
+
+}
+
+
+.comment-text {
+
+    margin-top: 5px;
+
+    color: #eee;
+
+    line-height: 1.45;
+
+    font-size: .9rem;
+
+    word-break: break-word;
+
+}
+
+
+/* ==========================================================
+   COMMENT ACTIONS
+========================================================== */
+
+.comment-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    margin-top: 8px;
+
+}
+
+
+.comment-actions button {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 0;
+
+    border: none;
+
+    background: none;
+
+    color: #888;
+
+    font-size: .78rem;
+
+    cursor: pointer;
+
+}
+
+
+.comment-actions button:hover {
+
+    color: #fff;
+
+}
+
+
+/* ==========================================================
+   REPLIES
+========================================================== */
+
+.comment-replies {
+
+    margin-top: 10px;
+
+    margin-left: 16px;
+
+    padding-left: 14px;
+
+    border-left:
+        2px solid rgba(255,255,255,.08);
+
+}
+
+
+/* ==========================================================
+   COMPOSER
+========================================================== */
+
+.comments-composer {
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 12px 16px;
+
+    padding-bottom:
+        max(12px, env(safe-area-inset-bottom));
+
+    border-top:
+        1px solid rgba(255,255,255,.08);
+
+    background: #0d0d0d;
+
+}
+
+
+.comment-user-avatar {
+
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+}
+
+
+.composer-box {
+
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+
+    align-items: center;
+
+    background: #181818;
+
+    border-radius: 999px;
+
+    padding: 5px 7px 5px 14px;
+
+}
+
+
+.composer-box input {
+
+    min-width: 0;
+
+    flex: 1;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    color: #fff;
+
+    font-size: .9rem;
+
+}
+
+
+.composer-box input::placeholder {
+
+    color: #666;
+
+}
+
+
+.composer-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 2px;
+
+}
+
+
+.composer-actions button {
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #fff;
+
+    cursor: pointer;
+
+}
+
+
+.composer-actions button:hover {
+
+    background:
+        rgba(255,255,255,.08);
+
+}
+
+
+/* ==========================================================
+   HIDDEN
+========================================================== */
+
+.hidden {
+
+    display: none;
+
+}
+
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 768px) {
+
+    .comments-sheet {
+
+        align-items: flex-end;
+
+    }
+
+
+    .comments-panel {
+
+        width: 100vw;
+
+        height: 82dvh;
+
+        max-height: 82dvh;
+
+        border-radius: 22px 22px 0 0;
+
+        transform:
+            translateY(100%);
+
+    }
+
+
+    .comments-sheet.open .comments-panel {
+
+        transform:
+            translateY(0);
+
+    }
+
+
+    .comments-header {
+
+        min-height: 60px;
+
+        padding:
+            14px 16px 12px;
+
+        padding-top: 20px;
+
+    }
+
+
+    .comments-list {
+
+        padding:
+            16px;
+
+    }
+
+
+    .comments-composer {
+
+        padding-left: 12px;
+        padding-right: 12px;
+
+    }
+
+}
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.comments-header{
+
+    height:72px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 22px;
+
+    border-bottom:1px solid rgba(255,255,255,.08);
+
+}
+
+.comments-title{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+.comments-title h2{
+
+    font-size:1.1rem;
+
+    font-weight:700;
+
+}
+
+.comments-title span{
+
+    color:#9a9a9a;
+
+    font-size:.9rem;
+
+}
+
+.comments-close{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.08);
+
+    color:white;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.comments-close:hover{
+
+    background:rgba(255,255,255,.18);
+
+}
+
+/* ==========================================================
+   SORT
+========================================================== */
+
+.comments-sort{
+
+    display:flex;
+
+    gap:12px;
+
+    padding:18px;
+
+}
+
+.comments-sort button{
+
+    padding:8px 18px;
+
+    border:none;
+
+    border-radius:999px;
+
+    background:#181818;
+
+    color:#aaa;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.comments-sort button.active{
+
+    background:white;
+
+    color:black;
+
+}
+
+/* ==========================================================
+   COMMENTS LIST
+========================================================== */
+
+.comments-list{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:18px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:22px;
+
+}
+
+.comments-list::-webkit-scrollbar{
+
+    width:5px;
+
+}
+
+.comments-list::-webkit-scrollbar-thumb{
+
+    background:#333;
+
+    border-radius:999px;
+
+}
+
+/* ==========================================================
+   COMMENT
+========================================================== */
+
+.comment{
+
+    display:flex;
+
+    gap:14px;
+
+}
+
+.comment-avatar{
+
+    width:44px;
+
+    height:44px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    flex-shrink:0;
+
+}
+
+.comment-body{
+
+    flex:1;
+
+}
+
+.comment-top{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+}
+
+.comment-username{
+
+    font-weight:700;
+
+}
+
+.comment-time{
+
+    color:#888;
+
+    font-size:.82rem;
+
+}
+
+.comment-text{
+
+    margin-top:5px;
+
+    line-height:1.5;
+
+    color:#eee;
+
+    word-break:break-word;
+
+}
+
+/* ==========================================================
+   COMMENT ACTIONS
+========================================================== */
+
+.comment-actions{
+
+    display:flex;
+
+    gap:18px;
+
+    margin-top:10px;
+
+}
+
+.comment-actions button{
+
+    border:none;
+
+    background:none;
+
+    color:#9f9f9f;
+
+    cursor:pointer;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    transition:.2s;
+
+}
+
+.comment-actions button:hover{
+
+    color:white;
+
+}
+
+/* ==========================================================
+   REPLIES
+========================================================== */
+
+.comment-replies{
+
+    margin-top:12px;
+
+    margin-left:20px;
+
+    border-left:2px solid rgba(255,255,255,.08);
+
+    padding-left:16px;
+
+}
+
+/* ==========================================================
+   COMPOSER
+========================================================== */
+
+.comments-composer{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    padding:18px;
+
+    border-top:1px solid rgba(255,255,255,.08);
+
+    background:#0d0d0d;
+
+}
+
+.comment-user-avatar{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+}
+
+.composer-box{
+
+    flex:1;
+
+    display:flex;
+
+    align-items:center;
+
+    background:#181818;
+
+    border-radius:999px;
+
+    padding:8px 10px;
+
+}
+
+.composer-box input{
+
+    flex:1;
+
+    border:none;
+
+    outline:none;
+
+    background:none;
+
+    color:white;
+
+    font-size:.95rem;
+
+}
+
+.composer-box input::placeholder{
+
+    color:#777;
+
+}
+
+.composer-actions{
+
+    display:flex;
+
+    gap:8px;
+
+}
+
+.composer-actions button{
+
+    width:38px;
+
+    height:38px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:transparent;
+
+    color:white;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+.composer-actions button:hover{
+
+    background:rgba(255,255,255,.08);
+
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media(max-width:768px){
+
+    .comments-panel{
+
+        width:100vw;
+
+    }
+
+}
+
+.hidden{
+
+    display:none;
+
+}
+
+.comments-sheet.open{
+
+    display:flex;
+
+}
+
+/* ==========================================================
+   PLAY / PAUSE GLASS
+========================================================== */
+
+.play-overlay{
+
+    position:absolute;
+    inset:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    opacity:0;
+    visibility:hidden;
+
+    pointer-events:none;
+
+    z-index:150;
+
+    transition:
+        opacity .25s ease,
+        visibility .25s ease;
+
+}
+
+.play-overlay.show{
+
+    opacity:1;
+    visibility:visible;
+
+}
+
+.play-glass{
+
+    width:92px;
+    height:92px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.14);
+
+    border:1px solid rgba(255,255,255,.18);
+
+    backdrop-filter:blur(28px) saturate(180%);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
+
+    box-shadow:
+        0 16px 40px rgba(0,0,0,.38),
+        inset 0 1px 0 rgba(255,255,255,.28);
+
+    transform:scale(.75);
+
+    transition:
+        transform .28s cubic-bezier(.22,1,.36,1),
+        background .25s ease;
+
+}
+
+.play-overlay.show .play-glass{
+
+    transform:scale(1);
+
+}
+
+.play-glass i,
+.play-glass svg{
+
+    width:42px;
+    height:42px;
+
+    color:#fff;
+    fill:#fff;
+    stroke:#fff;
+
+}
+
+.play-glass:active{
+
+    transform:scale(.92);
+
+}
+
+
+@keyframes glassPop{
+
+    0%{
+        transform:scale(.6);
+        opacity:0;
+    }
+
+    70%{
+        transform:scale(1.08);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+
+}
+
+.play-overlay.show .play-glass{
+
+    animation:glassPop .28s cubic-bezier(.22,1,.36,1);
+
+}

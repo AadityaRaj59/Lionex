@@ -336,7 +336,7 @@ def complete_image_job(
 
 
         print(
-            f"✅ MyStudio job "
+            f" MyStudio job "
             f"{job_id} completed "
             f"(output {output_id})."
         )
@@ -415,7 +415,7 @@ def fail_job(
 
 
     print(
-        f"❌ MyStudio job "
+        f" MyStudio job "
         f"{job_id} failed:",
         error_message
     )
@@ -603,7 +603,7 @@ def studio_generation_worker():
     """
 
     print(
-        "🎨 MyStudio generation worker started."
+        " MyStudio generation worker started."
     )
 
 
@@ -639,7 +639,7 @@ def studio_generation_worker():
             # 
 
             print(
-                f"🎨 Processing MyStudio job "
+                f" Processing MyStudio job "
                 f"{job['id']} "
                 f"({job['type']}) "
                 f"for user {job['user']}"

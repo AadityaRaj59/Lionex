@@ -1,0 +1,282 @@
+/* ==========================================
+   MY AI - MOBILE
+========================================== */
+
+@media (max-width:900px){
+
+    html,
+    body{
+
+        width:100%;
+        overflow-x:hidden;
+        overflow-y:auto;
+
+    }
+
+    body{
+
+        min-height:100vh;
+
+    }
+
+    .sidebar{
+
+        display:none;
+
+    }
+
+    .app{
+
+        display:block;
+
+        min-height:100vh;
+
+    }
+
+    .main{
+
+        width:100%;
+
+        min-height:100vh;
+
+        padding-bottom:170px;
+
+    }
+
+    .topbar{
+
+        padding:18px 18px 14px;
+
+        border-bottom:1px solid rgba(255,255,255,.08);
+
+    }
+
+    .topbar-right{
+
+        margin-left:auto;
+
+    }
+
+    .ai-title{
+
+        font-size:22px;
+
+        font-weight:700;
+
+    }
+
+    .model-select{
+
+        font-size:14px;
+
+        padding:8px 14px;
+
+        border-radius:14px;
+
+    }
+
+    .welcome{
+
+        padding:24px 20px;
+
+        justify-content:flex-start;
+
+        align-items:flex-start;
+
+    }
+
+    .hero{
+
+        width:100%;
+
+        max-width:100%;
+
+    }
+
+    .hero-badge{
+
+        display:inline-flex;
+
+        font-size:12px;
+
+        margin-bottom:14px;
+
+    }
+
+    .hero h1{
+
+        font-size:42px;
+
+        line-height:1.05;
+
+        margin-bottom:18px;
+
+        text-align:center;
+
+    }
+
+    .hero p{
+
+        font-size:15px;
+
+        line-height:1.7;
+
+        opacity:.85;
+
+        text-align:center;
+
+    }
+
+    .action-grid{
+
+        grid-template-columns:repeat(2,1fr);
+
+        gap:12px;
+
+        margin-top:26px;
+
+    }
+
+    .action-grid button{
+
+        min-height:64px;
+
+        font-size:14px;
+
+        border-radius:18px;
+
+    }
+
+    .messages{
+
+        padding:18px;
+
+        padding-bottom:180px;
+
+    }
+
+    .msg{
+
+        max-width:100%;
+
+    }
+
+    .input-area{
+
+        position:fixed;
+
+        left:0;
+
+        right:0;
+
+        bottom:72px;
+
+        padding:14px;
+
+        background:#090909;
+
+        border-top:1px solid rgba(255,255,255,.08);
+
+        z-index:100;
+
+    }
+
+    .input-wrapper{
+
+        width:100%;
+
+    }
+
+}
+
+@media (max-width:900px){
+
+    body{
+
+        overflow-y:auto !important;
+
+    }
+
+    .app{
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .main{
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .messages{
+
+        flex:none !important;
+
+        overflow:visible !important;
+
+        height:auto !important;
+
+    }
+
+}
+
+/* ==========================================
+   FIX CHROME MOBILE SCROLL
+========================================== */
+
+@media (max-width:900px){
+
+    body{
+
+        overflow-y:auto !important;
+
+        overflow-x:hidden !important;
+
+        height:auto !important;
+
+    }
+
+    .app{
+
+        display:block !important;
+
+        height:auto !important;
+
+        min-height:100vh !important;
+
+    }
+
+    .main{
+
+        display:block !important;
+
+        min-height:100vh !important;
+
+        height:auto !important;
+
+    }
+
+    .welcome{
+
+        display:flex;
+
+    }
+
+    .messages{
+
+        display:flex;
+
+        overflow:visible !important;
+
+        height:auto !important;
+
+        min-height:0 !important;
+
+    }
+
+}

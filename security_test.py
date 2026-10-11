@@ -54,10 +54,10 @@ def test(name, condition, detail=""):
 
     if condition:
         passed += 1
-        print(f"✅ {name}")
+        print(f" {name}")
     else:
         failed += 1
-        print(f"❌ {name}")
+        print(f" {name}")
 
     if detail:
         print(f"   {detail}")
@@ -67,7 +67,7 @@ def warn(name, detail=""):
     global warnings
 
     warnings += 1
-    print(f"⚠️ {name}")
+    print(f" {name}")
 
     if detail:
         print(f"   {detail}")
@@ -192,7 +192,7 @@ try:
         decrypt_text,
     )
 
-    plaintext = "Lionex security test 🔐 123"
+    plaintext = "Lionex security test  123"
 
     encrypted = encrypt_text(plaintext)
 
@@ -921,11 +921,11 @@ print()
 
 if failed == 0:
     print(
-        "🟢 No failures detected by this local security suite."
+        " No failures detected by this local security suite."
     )
 else:
     print(
-        "🔴 SECURITY FINDINGS DETECTED"
+        " SECURITY FINDINGS DETECTED"
     )
 
 print()

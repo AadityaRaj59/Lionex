@@ -1,8 +1,8 @@
-console.log("🚀 socket.js loaded");
+console.log(" socket.js loaded");
 
 if (typeof io === "undefined") {
 
-    console.error("❌ Socket.IO library not loaded.");
+    console.error(" Socket.IO library not loaded.");
 
 } else {
 
@@ -21,7 +21,7 @@ if (typeof io === "undefined") {
 
     window.socket.on("connect", () => {
 
-        console.log("✅ Connected:", window.socket.id);
+        console.log(" Connected:", window.socket.id);
 
         if (window.currentUser) {
 
@@ -31,7 +31,7 @@ if (typeof io === "undefined") {
 
             });
 
-            console.log("✅ Registered:", window.currentUser);
+            console.log(" Registered:", window.currentUser);
 
         }
 
@@ -43,7 +43,7 @@ if (typeof io === "undefined") {
 
     window.socket.on("reconnect", () => {
 
-        console.log("🔄 Reconnected");
+        console.log(" Reconnected");
 
         if (window.currentUser) {
 
@@ -63,7 +63,7 @@ if (typeof io === "undefined") {
 
     window.socket.on("presence-update", (data) => {
 
-        console.log("🟢 Presence Update:", data.online_users);
+        console.log(" Presence Update:", data.online_users);
 
         console.log("Current Chat User:", window.chatUser);
 
@@ -145,7 +145,7 @@ if (typeof io === "undefined") {
 
     window.socket.on("disconnect", (reason) => {
 
-        console.log("❌ Disconnected:", reason);
+        console.log(" Disconnected:", reason);
 
     });
 
@@ -155,7 +155,7 @@ if (typeof io === "undefined") {
 
     window.socket.on("connect_error", (err) => {
 
-        console.error("❌ Connect Error:", err);
+        console.error(" Connect Error:", err);
 
     });
 

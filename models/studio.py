@@ -527,7 +527,7 @@ def create_studio_tables():
         conn.commit()
 
         print(
-            "✅ MyStudio tables created and migrated."
+            " MyStudio tables created and migrated."
         )
 
 
@@ -595,6 +595,6 @@ def _ensure_column(
 
 
     print(
-        f"✅ Added MyStudio column: "
+        f" Added MyStudio column: "
         f"{table}.{column}"
     )

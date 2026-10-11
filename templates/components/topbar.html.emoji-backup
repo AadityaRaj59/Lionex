@@ -1,0 +1,116 @@
+<div class="desktop-topbar">
+
+    <div class="topbar-left">
+
+        <div class="desktop-welcome">
+
+            <h1>Welcome back, {{ user }}</h1>
+
+            <p>Discover. Connect. Create. Lionex.</p>
+
+        </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <div class="search-box">
+
+            <form
+                method="POST"
+                action="/search-user">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+                <i data-lucide="search"></i>
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Search Lionex..."
+                    autocomplete="off">
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="mobile-top-section">
+
+    <div class="mobile-header-top">
+
+        <a
+            href="/dashboard"
+            class="mobile-logo-link"
+            aria-label="Lionex Home">
+
+            <img
+                src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+                class="mobile-logo"
+                alt="Lionex">
+
+        </a>
+
+        <div class="mobile-actions">
+
+            <button
+                type="button"
+                class="mobile-action-btn"
+                id="mobile-search-btn"
+                aria-label="Search">
+
+                <i data-lucide="search"></i>
+
+            </button>
+
+            <a
+                href="/notifications"
+                class="mobile-action-btn"
+                aria-label="Notifications">
+
+                <i data-lucide="bell"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="mobile-search-panel"
+        id="mobile-search-panel">
+
+        <form
+            method="POST"
+            action="/search-user"
+            class="mobile-search-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+            <i data-lucide="search"></i>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Search Lionex..."
+                autocomplete="off">
+
+            <button
+                type="button"
+                id="mobile-search-close"
+                aria-label="Close search">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
