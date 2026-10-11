@@ -1,4 +1,4 @@
-from flask import request
+from flask import request, session
 from flask_socketio import emit
 from uuid import UUID
 
@@ -31,6 +31,10 @@ def register_call_events(socketio):
 
     @socketio.on("connect")
     def handle_connect():
+        # Socket connections must belong to an authenticated Flask session.
+        if not session.get("user"):
+            print("[CALL] Rejecting unauthenticated socket")
+            return False
 
         print(f"\n🟢 CONNECT : {request.sid}")
 
@@ -70,18 +74,24 @@ def register_call_events(socketio):
 
     @socketio.on("register")
     def register(data):
+        # Identity comes from the authenticated server-side session.
+        username = session.get("user")
 
-        if not isinstance(data, dict):
-            return
+        if not username or not isinstance(data, dict):
+            return False
 
-        username = data.get("username")
+        requested_username = data.get("username")
 
-        if not username:
-            return
+        # Reject attempts to register this socket as a different account.
+        if requested_username != username:
+            emit("registration-error", {
+                "error": "identity_mismatch"
+            })
+            return False
 
         old_sid = users.get(username)
 
-        if old_sid:
+        if old_sid and old_sid != request.sid:
             sid_to_user.pop(old_sid, None)
 
         users[username] = request.sid
@@ -90,7 +100,7 @@ def register_call_events(socketio):
         print("\n========== REGISTER ==========")
         print("Username :", username)
         print("Socket   :", request.sid)
-        print("Users    :", users)
+        print("Users    :", list(users.keys()))
         print("==============================")
 
         broadcast_presence(socketio)
