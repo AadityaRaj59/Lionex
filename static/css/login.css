@@ -442,3 +442,25 @@ input[type="date"]:invalid::-webkit-datetime-edit{
         font-size:1.8rem;
     }
 }
+
+/* Login security notices */
+.login-messages {
+    margin: 12px 0;
+}
+.login-message {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+.login-message.error {
+    color: #8f1d1d;
+    background: #fff0f0;
+    border: 1px solid #f0bcbc;
+}
+.login-message.success {
+    color: #14532d;
+    background: #effdf4;
+    border: 1px solid #b7e4c7;
+}

@@ -307,15 +307,6 @@ def generate():
 
 #
 
-@limiter.limit(
-    "3 per minute; 20 per day",
-    key_func=_rate_limit_identity,
-    override_defaults=False,
-)
-@studio_bp.route(
-    "/api/generate",
-    methods=["POST"]
-)
 
 
 

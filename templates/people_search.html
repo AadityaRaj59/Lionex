@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find People | Lionex</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/people_search.css') }}">
+    <script src="{{ url_for('static', filename='js/csrf.js') }}" defer></script>
+</head>
+<body>
+    <header class="page-header">
+        <a class="brand" href="{{ url_for('dashboard') }}">LIONEX</a>
+        <a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a>
+    </header>
+
+    <main class="page-content">
+        <section class="intro">
+            <p class="eyebrow">YOUR COMMUNITY</p>
+            <h1>Find people</h1>
+            <p>Search by name or username to discover people on Lionex.</p>
+
+            <form class="search-form" method="POST"
+                  action="{{ url_for('search_user') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="search" name="username"
+                       value="{{ query }}"
+                       placeholder="Try Aman Barnwal or barnwal_aman"
+                       aria-label="Search by name or username"
+                       required maxlength="100">
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        {% if query %}
+        <section class="results-section">
+            <div class="results-heading">
+                <div>
+                    <h2>Search results</h2>
+                    <p>Matches for <strong>{{ query }}</strong></p>
+                </div>
+                <span class="result-count">{{ users|length }} found</span>
+            </div>
+
+            {% if users %}
+            <div class="people-grid">
+                {% for person in users %}
+                <article class="person-card">
+                    <a class="person-profile"
+                       href="{{ url_for('profile', username=person.username) }}">
+                        {% if person.profile_pic %}
+                            <img class="avatar"
+                                 src="{{ person.profile_pic }}"
+                                 alt=""
+                                 loading="lazy">
+                        {% else %}
+                            <span class="avatar avatar-fallback">
+                                {{ (person.name or person.username)[0]|upper }}
+                            </span>
+                        {% endif %}
+
+                        <span class="person-details">
+                            <strong>{{ person.name or person.username }}</strong>
+                            <span class="handle">@{{ person.username }}</span>
+                        </span>
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('send_request', username=person.username) }}">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button class="add-button" type="submit">
+                            Add Friend
+                        </button>
+                    </form>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">⌕</div>
+                <h3>No people found</h3>
+                <p>Try a different name, part of a name, or username.</p>
+            </div>
+            {% endif %}
+        </section>
+        {% else %}
+        <section class="empty-state initial-state">
+            <div class="empty-icon">⌕</div>
+            <h3>Who are you looking for?</h3>
+            <p>Enter a name or username above to find people.</p>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

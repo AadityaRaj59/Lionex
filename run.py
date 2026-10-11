@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 import os
+import hashlib
 import re
 import time
 import base64
@@ -32,6 +33,7 @@ from flask import (
     redirect,
     url_for,
     session,
+    flash,
     Response,
     stream_with_context
 )
@@ -343,6 +345,16 @@ def init_db():
             email TEXT,
             token TEXT,
             expires_at TEXT
+        )
+    """)
+
+    # Persistent failed-login tracking and lockouts.
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS login_security (
+            username TEXT PRIMARY KEY,
+            failed_attempts INTEGER NOT NULL DEFAULT 0,
+            locked_until TIMESTAMP NULL,
+            lockout_started_at TIMESTAMP NULL
         )
     """)
 
@@ -1090,67 +1102,126 @@ def lionex_ai_worker():
                     conn.close()
                 except Exception as e:
                     print("Close error:", e)
-#LOGIN
+# LOGIN
 @app.route("/", methods=["GET", "POST"])
 def login():
-
     if "user" in session:
         return redirect(url_for("dashboard"))
 
     if request.method == "POST":
-
-        identifier = request.form.get(
-            "username",
-            ""
-        ).strip()
-
-        password = request.form.get(
-            "password",
-            ""
-        )
+        identifier = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
 
         conn = db()
+        try:
+            user = conn.execute("""
+                SELECT *
+                FROM users
+                WHERE username=%s OR email=%s
+            """, (identifier, identifier)).fetchone()
 
-        user = conn.execute("""
-            SELECT *
-            FROM users
-            WHERE username=%s
-               OR email=%s
-        """, (
-            identifier,
-            identifier
-        )).fetchone()
+            if not user:
+                flash("Invalid username or password.", "error")
+                return redirect(url_for("login"))
 
-        conn.close()
+            username = user["username"]
+            conn.execute("""
+                INSERT INTO login_security (username)
+                VALUES (%s)
+                ON CONFLICT (username) DO NOTHING
+            """, (username,))
 
-        if not user:
-            return "Invalid credentials"
+            security = conn.execute("""
+                SELECT failed_attempts, locked_until, lockout_started_at
+                FROM login_security
+                WHERE username=%s
+                FOR UPDATE
+            """, (username,)).fetchone()
 
-        if not check_password_hash(
-            user["password"],
-            password
-        ):
-            return "Invalid credentials"
+            now = datetime.utcnow()
+            locked_until = security["locked_until"]
 
-        # Deleted account
-        if user["deleted"]:
-            return "This account has been deleted."
+            if locked_until and locked_until > now:
+                flash(
+                    "Too many failed attempts. Login is locked for one hour. "
+                    "You can request a password reset after 15 minutes.",
+                    "error",
+                )
+                return redirect(url_for("login"))
 
-        # Banned account
-        if user["banned"]:
-            return "This account has been suspended."
+            # An expired one-hour lockout starts a fresh attempt window.
+            if locked_until and locked_until <= now:
+                conn.execute("""
+                    UPDATE login_security
+                    SET failed_attempts=0,
+                        locked_until=NULL,
+                        lockout_started_at=NULL
+                    WHERE username=%s
+                """, (username,))
+                failed_attempts = 0
+            else:
+                failed_attempts = security["failed_attempts"]
+
+            if not check_password_hash(user["password"], password):
+                failed_attempts += 1
+
+                if failed_attempts >= 3:
+                    conn.execute("""
+                        UPDATE login_security
+                        SET failed_attempts=%s,
+                            locked_until=%s,
+                            lockout_started_at=%s
+                        WHERE username=%s
+                    """, (
+                        failed_attempts,
+                        now + timedelta(hours=1),
+                        now,
+                        username,
+                    ))
+                    conn.commit()
+                    flash(
+                        "Too many incorrect attempts. Login is locked for one hour. "
+                        "You can request a password reset after 15 minutes.",
+                        "error",
+                    )
+                    return redirect(url_for("login"))
+
+                conn.execute("""
+                    UPDATE login_security
+                    SET failed_attempts=%s
+                    WHERE username=%s
+                """, (failed_attempts, username))
+                conn.commit()
+                flash("Invalid username or password.", "error")
+                return redirect(url_for("login"))
+
+            if user["deleted"]:
+                flash("This account has been deleted.", "error")
+                return redirect(url_for("login"))
+
+            if user["banned"]:
+                flash("This account has been suspended.", "error")
+                return redirect(url_for("login"))
+
+            conn.execute("""
+                UPDATE login_security
+                SET failed_attempts=0,
+                    locked_until=NULL,
+                    lockout_started_at=NULL
+                WHERE username=%s
+            """, (username,))
+            conn.commit()
+
+        finally:
+            conn.close()
 
         session.clear()
+        session["user"] = username
+        return redirect(url_for("dashboard"))
 
-        session["user"] = user["username"]
+    return render_template("login.html")
 
-        return redirect(
-            url_for("dashboard")
-        )
 
-    return render_template(
-        "login.html"
-    )
 # Image Generation
 def generate_image(prompt):
     IMAGE_API_URL = os.getenv(
@@ -2680,288 +2751,264 @@ User:
         ),
         content_type="text/plain"
     )
-#  USER SEARCH 
+
+# USER SEARCH
 @app.route("/search-user", methods=["POST"])
 def search_user():
-
     if "user" not in session:
         return redirect(url_for("login"))
 
-    query = request.form.get(
-        "username",
-        ""
-    ).strip()
+    query = request.form.get("username", "").strip()
+    if not query:
+        return redirect(url_for("dashboard"))
 
-    conn = db()
+    return redirect(url_for("people_search", q=query))
 
-    #  SEARCH USERS 
 
-    users = conn.execute("""
-        SELECT
-            name,
-            username
-        FROM users
-        WHERE
-        (
-            username LIKE %s
-            OR
-            name LIKE %s
-        )
-        AND banned = 0
-        AND deleted = 0
-        AND hidden = 0
-        ORDER BY username ASC
-    """, (
-        f"%{query}%",
-        f"%{query}%"
-    )).fetchall()
-
-    #  POSTS 
-
-    posts = conn.execute("""
-        SELECT *
-        FROM posts
-        WHERE username NOT IN
-        (
-            SELECT username
-            FROM users
-            WHERE banned = 1
-               OR deleted = 1
-               OR hidden = 1
-        )
-        ORDER BY id DESC
-        LIMIT 20
-    """).fetchall()
-
-    feed = []
-
-    for p in posts:
-
-        likes = conn.execute("""
-            SELECT COUNT(*) AS c
-            FROM likes
-            WHERE post_id=%s
-        """, (
-            p["id"],
-        )).fetchone()["c"]
-
-        comments = conn.execute("""
-            SELECT
-                username,
-                content
-            FROM comments
-            WHERE post_id=%s
-        """, (
-            p["id"],
-        )).fetchall()
-
-        images = conn.execute("""
-            SELECT image_path
-            FROM post_images
-            WHERE post_id=%s
-        """, (
-            p["id"],
-        )).fetchall()
-
-        image_list = [
-            img["image_path"]
-            for img in images
-        ]
-
-        feed.append({
-
-            "id": p["id"],
-
-            "author": p["author"],
-
-            "username": p["username"],
-
-            "handle": "@" + p["username"],
-
-            "content": p["content"],
-
-            "link": p["link"],
-
-            "image": p["image"],
-
-            "images": image_list,
-
-            "media_type": (
-                p["media_type"]
-                if "media_type" in p.keys()
-                else "image"
-            ),
-
-            "video": (
-                p["video"]
-                if "video" in p.keys()
-                else None
-            ),
-
-            "thumbnail": (
-                p["thumbnail"]
-                if "thumbnail" in p.keys()
-                else None
-            ),
-
-            "likes": likes,
-
-            "comments": comments,
-
-            "time": (
-                p["created_at"]
-                if "created_at" in p.keys()
-                else ""
-            )
-
-        })
-
-    conn.close()
-
-    return render_template(
-        "dashboard.html",
-        user=session["user"],
-        feed=feed,
-        stories=stories,
-        search_results=users
-    )
-
-#  RESET PASSWORD 
-@app.route("/reset-password/<token>", methods=["GET", "POST"])
-def reset_password(token):
-
-    conn = db()
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT * FROM password_resets
-        WHERE token=%s
-    """, (token,))
-
-    record = cur.fetchone()
-
-    if not record:
-        conn.close()
-        return "Invalid or expired token"
-
-    expiry_time = datetime.fromisoformat(record["expires_at"])
-
-    if datetime.utcnow() > expiry_time:
-
-        cur.execute("""
-            DELETE FROM password_resets
-            WHERE token=%s
-        """, (token,))
-
-        conn.commit()
-        conn.close()
-
-        return "Token expired"
-
-    if request.method == "POST":
-
-        password = request.form.get("password", "").strip()
-
-        if not password:
-            conn.close()
-            return "Password cannot be empty"
-
-        new_password = generate_password_hash(password)
-
-        # UPDATE USER PASSWORD
-        cur.execute("""
-            UPDATE users
-            SET password=%s
-            WHERE email=%s
-        """, (new_password, record["email"]))
-
-        # DELETE USED TOKEN
-        cur.execute("""
-            DELETE FROM password_resets
-            WHERE token=%s
-        """, (token,))
-
-        conn.commit()
-        conn.close()
-
+@app.route("/people-search", methods=["GET"])
+def people_search():
+    if "user" not in session:
         return redirect(url_for("login"))
 
-    conn.close()
+    query = request.args.get("q", "").strip()
+    users = []
 
-    return render_template("reset_password.html")
+    if query:
+        # Treat underscores as spaces so Aman Barnwal can match
+        # usernames such as aman_barnwal or barnwal_aman.
+        normalized = query.replace("_", " ").lower()
+        terms = list(dict.fromkeys(normalized.split()))[:8]
 
+        if terms:
+            conditions = []
+            params = []
 
-#  FORGOT PASSWORD 
-@app.route("/forgot-password", methods=["GET", "POST"])
-def forgot_password():
+            for term in terms:
+                conditions.append("""
+                    (
+                        LOWER(REPLACE(COALESCE(username, ''), '_', ' '))
+                            LIKE %s
+                        OR
+                        LOWER(COALESCE(name, '')) LIKE %s
+                    )
+                """)
+                pattern = f"%{term}%"
+                params.extend([pattern, pattern])
 
-    if request.method == "POST":
+            sql = """
+                SELECT username, name, profile_pic
+                FROM users
+                WHERE
+                    """ + " AND ".join(conditions) + """
+                    AND username <> %s
+                    AND COALESCE(banned, 0) = 0
+                    AND COALESCE(deleted, 0) = 0
+                    AND COALESCE(hidden, 0) = 0
+                ORDER BY
+                    CASE
+                        WHEN LOWER(username) = %s THEN 0
+                        WHEN LOWER(COALESCE(name, '')) = %s THEN 1
+                        ELSE 2
+                    END,
+                    username ASC
+                LIMIT 50
+            """
 
-        email = request.form.get("email", "").strip()
+            params.extend([
+                session["user"],
+                query.lower().replace(" ", "_"),
+                query.lower(),
+            ])
 
-        conn = db()
+            conn = db()
+            try:
+                users = conn.execute(sql, tuple(params)).fetchall()
+            finally:
+                conn.close()
 
-        user = conn.execute("""
-            SELECT * FROM users
-            WHERE email=%s
-        """, (email,)).fetchone()
+    return render_template(
+        "people_search.html",
+        user=session["user"],
+        query=query,
+        users=users,
+    )
 
-        if user:
+# RESET PASSWORD
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    # Only the token hash is stored in the database.
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    conn = db()
 
-            import uuid
+    try:
+        # Row lock makes concurrent submissions of the same token single-use.
+        record = conn.execute("""
+            SELECT *
+            FROM password_resets
+            WHERE token=%s
+            FOR UPDATE
+        """, (token_hash,)).fetchone()
 
-            token = str(uuid.uuid4())
+        if not record:
+            return "Invalid or expired token", 400
 
-            expires = datetime.utcnow() + timedelta(minutes=15)
+        now = datetime.utcnow()
+        expiry_time = datetime.fromisoformat(record["expires_at"])
 
-            # DELETE OLD TOKENS
+        if now >= expiry_time:
+            conn.execute(
+                "DELETE FROM password_resets WHERE token=%s",
+                (token_hash,),
+            )
+            conn.commit()
+            return "Token expired", 400
+
+        if request.method == "POST":
+            password = request.form.get("password", "")
+            confirm_password = request.form.get("confirm_password", "")
+
+            if len(password) < 12:
+                return "Password must be at least 12 characters long.", 400
+
+            if password != confirm_password:
+                return "Passwords do not match.", 400
+
+            account = conn.execute("""
+                SELECT username
+                FROM users
+                WHERE email=%s
+            """, (record["email"],)).fetchone()
+
+            if not account:
+                conn.execute(
+                    "DELETE FROM password_resets WHERE token=%s",
+                    (token_hash,),
+                )
+                conn.commit()
+                return "Invalid or expired token", 400
+
+            security = conn.execute("""
+                SELECT lockout_started_at
+                FROM login_security
+                WHERE username=%s
+            """, (account["username"],)).fetchone()
+
+            # A locked account can recover after 15 minutes, not sooner.
+            if (
+                security
+                and security["lockout_started_at"]
+                and now < security["lockout_started_at"] + timedelta(minutes=15)
+            ):
+                return (
+                    "Password reset recovery becomes available "
+                    "15 minutes after the login lockout. Request a fresh "
+                    "reset link after that time."
+                ), 429
+
+            new_password = generate_password_hash(password)
+
+            conn.execute("""
+                UPDATE users
+                SET password=%s
+                WHERE email=%s
+            """, (new_password, record["email"]))
+
+            # Invalidate this token and any other reset links for the account.
             conn.execute("""
                 DELETE FROM password_resets
                 WHERE email=%s
-            """, (email,))
+            """, (record["email"],))
 
-            # INSERT NEW TOKEN
+            # A verified password reset restores login access immediately.
             conn.execute("""
-                INSERT INTO password_resets (email, token, expires_at)
-                VALUES (%s, %s, %s)
-            """, (
-                email,
-                token,
-                expires.isoformat()
-            ))
+                DELETE FROM login_security
+                WHERE username=%s
+            """, (account["username"],))
 
             conn.commit()
+            return redirect(url_for("login"))
 
-            # CREATE RESET LINK
-            reset_link = url_for(
-                "reset_password",
-                token=token,
-                _external=True
-            )
+        return render_template("reset_password.html")
 
-            print("RESET LINK:", reset_link)
-
-            # SEND EMAIL
-            try:
-
-                send_reset_email(email, reset_link)
-
-                print("EMAIL SENT SUCCESSFULLY")
-
-            except Exception as e:
-
-                print("EMAIL ERROR:", e)
-
-                conn.close()
-
-                return f"Email sending failed: {e}"
-
+    finally:
         conn.close()
 
-        return "If email exists, reset link sent"
+
+# FORGOT PASSWORD
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        conn = db()
+
+        try:
+            user = conn.execute("""
+                SELECT username
+                FROM users
+                WHERE email=%s
+            """, (email,)).fetchone()
+
+            if user:
+                now = datetime.utcnow()
+
+                security = conn.execute("""
+                    SELECT lockout_started_at
+                    FROM login_security
+                    WHERE username=%s
+                """, (user["username"],)).fetchone()
+
+                # Do not issue a usable recovery link during the first 15
+                # minutes of a login lockout. The user can request one later.
+                recovery_wait_active = (
+                    security
+                    and security["lockout_started_at"]
+                    and now < security["lockout_started_at"] + timedelta(minutes=15)
+                )
+
+                if not recovery_wait_active:
+                    raw_token = secrets.token_urlsafe(32)
+                    token_hash = hashlib.sha256(
+                        raw_token.encode("utf-8")
+                    ).hexdigest()
+                    expires = now + timedelta(minutes=15)
+
+                    conn.execute("""
+                        DELETE FROM password_resets
+                        WHERE email=%s
+                    """, (email,))
+
+                    conn.execute("""
+                        INSERT INTO password_resets (email, token, expires_at)
+                        VALUES (%s, %s, %s)
+                    """, (email, token_hash, expires.isoformat()))
+                    conn.commit()
+
+                    reset_link = url_for(
+                        "reset_password",
+                        token=raw_token,
+                        _external=True,
+                    )
+
+                    try:
+                        send_reset_email(email, reset_link)
+                    except Exception:
+                        # A failed email delivery must not leave a live token.
+                        conn.execute("""
+                            DELETE FROM password_resets
+                            WHERE token=%s
+                        """, (token_hash,))
+                        conn.commit()
+                        app.logger.exception("Password reset email delivery failed")
+
+        finally:
+            conn.close()
+
+        # Same response whether or not the email exists.
+        return "If email exists and recovery is available, a reset link will be sent"
 
     return render_template("forgot_password.html")
-    
+
+
 #  LOGOUT 
 @app.route("/logout")
 def logout():

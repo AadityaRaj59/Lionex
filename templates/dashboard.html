@@ -57,32 +57,31 @@
 
             {% for u in search_results %}
 
-            <a
-                href="/profile/{{ u.username }}"
-                class="search-user-link"
-            >
+            <div class="user-card search-user-card">
 
-                <div class="user-card">
-
+                <a
+                    href="{{ url_for('profile', username=u.username) }}"
+                    class="search-user-link"
+                >
                     <div class="user-avatar">
                         {{ u.username[0]|upper }}
                     </div>
 
                     <div class="user-info">
-
-                        <strong>
-                            {{ u.name }}
-                        </strong>
-
-                        <span>
-                            @{{ u.username }}
-                        </span>
-
+                        <strong>{{ u.name }}</strong>
+                        <span>@{{ u.username }}</span>
                     </div>
+                </a>
 
-                </div>
+                <form method="POST"
+                      action="{{ url_for('send_request', username=u.username) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="search-friend-btn">
+                        Add Friend
+                    </button>
+                </form>
 
-            </a>
+            </div>
 
             {% endfor %}
 

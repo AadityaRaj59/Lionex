@@ -39,6 +39,17 @@
             Welcome back. Continue your journey.
         </p>
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="login-messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="login-message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
         <form
             method="POST"
             action="/"
