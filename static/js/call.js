@@ -213,10 +213,9 @@ async function createPeerConnection() {
         console.log(" Sending ICE:", event.candidate.type);
 
         callSocket.emit("ice-candidate", {
-
             to: window.getCurrentCaller(),
+            call_id: window.callId,
             candidate: event.candidate
-
         });
 
     };
@@ -566,6 +565,7 @@ callSocket.on(
 callSocket.on("ice-candidate", async (data) => {
 
     if (!data.candidate) return;
+    if (!data.call_id || data.call_id !== window.callId) return;
 
     if (
 
