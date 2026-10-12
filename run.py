@@ -134,6 +134,31 @@ app.secret_key = app.config["SECRET_KEY"]
 
 csrf = CSRFProtect(app)
 
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault(
+        "Referrer-Policy", "strict-origin-when-cross-origin"
+    )
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "base-uri 'self'; "
+        "object-src 'none'; "
+        "frame-ancestors 'self'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data: https:; "
+        "style-src 'self' 'unsafe-inline' https:; "
+        "script-src 'self' 'unsafe-inline' https:; "
+        "connect-src 'self' http: https: ws: wss:; "
+        "media-src 'self' data: blob: https:; "
+        "worker-src 'self' blob:; "
+        "form-action 'self' https:"
+    )
+    return response
+
+
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",

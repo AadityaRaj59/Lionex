@@ -447,7 +447,9 @@ socket.on("user-offline", (data) => {
    CALL REJECTED
 ========================================================= */
 
-socket.on("call-rejected", () => {
+socket.on("call-rejected", (data) => {
+
+    if (!data || !data.call_id || data.call_id !== window.callId) return;
 
     callStatus.textContent = "Call Declined";
 
@@ -465,7 +467,9 @@ socket.on("call-rejected", () => {
    CALL ENDED
 ========================================================= */
 
-socket.on("call-ended", () => {
+socket.on("call-ended", (data) => {
+
+    if (!data || !data.call_id || data.call_id !== window.callId) return;
 
     callStatus.textContent = "Call Ended";
 

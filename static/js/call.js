@@ -509,6 +509,8 @@ callSocket.on(
 
     async (data) => {
 
+        if (!data || !data.call_id || data.call_id !== window.callId) return;
+
         try {
 
             window.stopRingingTimeout();
