@@ -1129,6 +1129,7 @@ def lionex_ai_worker():
                     print("Close error:", e)
 # LOGIN
 @app.route("/", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     if "user" in session:
         return redirect(url_for("dashboard"))
@@ -3035,7 +3036,7 @@ def forgot_password():
 
 
 #  LOGOUT 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("login"))

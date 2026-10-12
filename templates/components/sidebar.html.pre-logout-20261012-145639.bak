@@ -1,0 +1,212 @@
+<aside class="sidebar">
+
+<div class="logo-section">
+
+    <img
+    src="{{ url_for('static', filename='images/lionex-logo.svg') }}"
+    alt="Lionex"
+    class="sidebar-logo">
+
+</div>
+    <nav>
+
+<ul>
+
+    <!-- HOME -->
+    <li class="{% if request.path == '/dashboard' %}active{% endif %}">
+        <a href="/dashboard">
+
+            <i data-lucide="home"></i>
+
+            <span>Home</span>
+
+        </a>
+    </li>
+
+
+    <!-- EXPLORE -->
+    <li class="{% if request.path == '/feed' %}active{% endif %}">
+        <a href="/feed">
+
+            <i data-lucide="compass"></i>
+
+            <span>Explore</span>
+
+        </a>
+    </li>
+
+
+    <!-- MY AI -->
+    <li class="{% if request.path == '/my-ai' %}active{% endif %}">
+        <a href="/my-ai">
+
+            <i data-lucide="sparkles"></i>
+
+            <span>MyAI</span>
+
+        </a>
+    </li>
+
+
+    <!-- MESSAGES -->
+    <li class="{% if request.path == '/chat' %}active{% endif %}">
+        <a href="/chat">
+
+            <i data-lucide="message-circle"></i>
+
+            <span>Messages</span>
+
+        </a>
+    </li>
+
+
+    <!-- NOTIFICATIONS -->
+    <li class="{% if request.path == '/notifications' %}active{% endif %}">
+        <a href="/notifications">
+
+            <i data-lucide="bell"></i>
+
+            <span>Notifications</span>
+
+        </a>
+    </li>
+
+
+    <!-- PROFILE -->
+    <li class="{% if request.path.startswith('/profile') %}active{% endif %}">
+        <a href="/profile/{{ user }}">
+
+            <i data-lucide="user"></i>
+
+            <span>Profile</span>
+
+        </a>
+    </li>
+
+</ul>
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <div class="sidebar-user-card">
+
+            <div class="sidebar-user-left">
+
+                <div class="sidebar-user-avatar">
+
+                    {{ user[0]|upper }}
+
+                </div>
+
+                <div class="sidebar-user-info">
+
+                    <strong>
+                        {{ user }}
+                    </strong>
+
+                    <span>
+                        @{{ user }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button
+            type="button"
+            class="sidebar-menu-btn"
+            onclick="toggleUserMenu()">
+
+                ⋯
+
+            </button>
+
+        </div>
+
+        <div
+        id="sidebarUserMenu"
+        class="sidebar-user-menu">
+
+            <a href="/settings">
+
+                <i data-lucide="settings"></i>
+
+                <span>
+                    Settings
+                </span>
+
+            </a>
+
+            <a href="/logout">
+
+                <i data-lucide="log-out"></i>
+
+                <span>
+                    Logout
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</aside>
+
+<script>
+
+function toggleUserMenu(){
+
+    const menu =
+    document.getElementById(
+        "sidebarUserMenu"
+    );
+
+    if(
+        menu.style.display ===
+        "block"
+    ){
+
+        menu.style.display =
+        "none";
+
+    }
+
+    else{
+
+        menu.style.display =
+        "block";
+
+    }
+
+}
+
+document.addEventListener(
+    "click",
+    function(event){
+
+        const menu =
+        document.getElementById(
+            "sidebarUserMenu"
+        );
+
+        const button =
+        document.querySelector(
+            ".sidebar-menu-btn"
+        );
+
+        if(
+            !menu.contains(event.target)
+            &&
+            !button.contains(event.target)
+        ){
+
+            menu.style.display =
+            "none";
+
+        }
+
+    }
+);
+
+</script>

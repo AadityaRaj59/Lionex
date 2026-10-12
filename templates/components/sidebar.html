@@ -137,15 +137,15 @@
 
             </a>
 
-            <a href="/logout">
-
-                <i data-lucide="log-out"></i>
-
-                <span>
-                    Logout
-                </span>
-
-            </a>
+            <form action="{{ url_for('logout') }}" method="POST"
+                  class="sidebar-logout-form">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit" class="sidebar-logout-button">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
 
         </div>
 

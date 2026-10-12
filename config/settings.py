@@ -95,7 +95,12 @@ class Config:
 
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    SESSION_COOKIE_SECURE = False
+    # Enable with SESSION_COOKIE_SECURE=true in HTTPS deployments.
+    # Keep false for local development over plain HTTP.
+    SESSION_COOKIE_SECURE = (
+        os.getenv("SESSION_COOKIE_SECURE", "false").strip().lower()
+        in {"1", "true", "yes", "on"}
+    )
 
     PERMANENT_SESSION_LIFETIME = timedelta(days=30)
 
