@@ -3,32 +3,76 @@ from pathlib import Path
 from datetime import datetime
 import shutil
 
-path = Path("templates/dashboard.html")
-source = path.read_text(encoding="utf-8")
+path = Path("static/css/dashboard.css")
+css = path.read_text(encoding="utf-8")
 
-script_tag = '''<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>'''
+old = """.post-media{
+    width:100%;
+    max-height:520px;
 
-if "js/dashboard.js" in source:
-    print("dashboard.js is already referenced. No changes made.")
-    raise SystemExit(0)
+    overflow:hidden;
+    border-radius:24px;
+    background:#000;
 
-anchor = '<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>'
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}"""
 
-if source.count(anchor) != 1:
-    raise SystemExit("ABORTED: expected script anchor not found uniquely.")
+new = """.post-media{
+    position:relative;
+    width:100%;
+    max-height:70vh;
+    min-height:0;
+    overflow:hidden;
+    border-radius:24px;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.post-media.carousel{
+    height:auto;
+    min-height:0;
+}
+
+.post-media.carousel .carousel-image{
+    width:100%;
+    height:auto;
+    max-height:70vh;
+    object-fit:contain;
+    object-position:center;
+    flex:0 0 100%;
+}
+
+.post-media.carousel .carousel-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:2;
+}
+
+.post-media.carousel .carousel-btn.left{
+    left:12px;
+}
+
+.post-media.carousel .carousel-btn.right{
+    right:12px;
+}"""
+
+if css.count(old) != 1:
+    raise SystemExit(
+        "Could not uniquely find the desktop .post-media rule. "
+        "No changes made."
+    )
 
 backup = path.with_name(
-    f"dashboard.html.bak-{datetime.now():%Y%m%d-%H%M%S}"
+    path.name + ".bak-" + datetime.now().strftime("%Y%m%d-%H%M%S")
 )
 shutil.copy2(path, backup)
+path.write_text(css.replace(old, new, 1), encoding="utf-8")
 
-source = source.replace(
-    anchor,
-    anchor + "\n" + script_tag,
-    1,
-)
-path.write_text(source, encoding="utf-8")
-
-print("Carousel script reference added.")
-print(f"Backup created: {backup}")
+print("Desktop carousel CSS updated.")
+print("Backup:", backup)
 

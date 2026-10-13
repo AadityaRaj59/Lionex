@@ -682,13 +682,34 @@
         overflow: hidden;
         border-radius: 18px;
     }
+    
+    .post-media.carousel {
+    position: relative;
+    height: auto;
+    max-height: 70vh;
+}
+
+.post-media.carousel .carousel-image {
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    object-position: center;
+}
+
+.post-media.carousel .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
 
     .post-image,
     .post-video {
         width: 100%;
         max-width: 100%;
         display: block;
-        object-fit: cover;
+        object-fit: contain;
         border-radius: 18px;
     }
 

@@ -111,76 +111,46 @@ function sendRequest(username){
 
 }
 
-const currentImage={};
 
-function nextImage(postId){
+const currentImage = {};
 
-    const images=document.querySelectorAll(
-        ".post-"+postId
+function getPostImages(postId) {
+    return document.querySelectorAll(
+        ".post-" + postId + ".carousel-image"
     );
-
-    if(images.length<=1) return;
-
-    currentImage[postId] ??= 0;
-
-    images[currentImage[postId]].style.display="none";
-
-    currentImage[postId]=
-        (currentImage[postId]+1)%images.length;
-
-    images[currentImage[postId]].style.display="block";
-
 }
 
-function prevImage(postId){
+function showPostImage(postId, nextIndex) {
+    const images = getPostImages(postId);
 
-    const images=document.querySelectorAll(
-        ".post-"+postId
-    );
+    if (images.length === 0) return;
 
-    if(images.length<=1) return;
+    // Keep the index within the valid range.
+    const index = ((nextIndex % images.length) + images.length) % images.length;
 
-    currentImage[postId] ??= 0;
-
-    images[currentImage[postId]].style.display="none";
-
-    currentImage[postId]=
-        (currentImage[postId]-1+images.length)%images.length;
-
-    images[currentImage[postId]].style.display="block";
-
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-
-    lucide.createIcons();
-
-    const mobileNav=document.querySelector(".mobile-nav");
-
-    const scrollContainer=document.querySelector(".center-column");
-
-    if(!mobileNav || !scrollContainer) return;
-
-    let lastScroll=0;
-
-    scrollContainer.addEventListener("scroll",()=>{
-
-        const current=scrollContainer.scrollTop;
-
-        mobileNav.classList.toggle(
-
-            "mobile-nav-hidden",
-
-            current>lastScroll && current>50
-
-        );
-
-        lastScroll=current;
-
-    },{
-
-        passive:true
-
+    // Hide every image first to prevent multiple visible images.
+    images.forEach((image, i) => {
+        image.style.display = i === index ? "block" : "none";
     });
 
-});
+    currentImage[postId] = index;
+}
+
+function nextImage(postId) {
+    const images = getPostImages(postId);
+
+    if (images.length <= 1) return;
+
+    const index = currentImage[postId] ?? 0;
+    showPostImage(postId, index + 1);
+}
+
+function prevImage(postId) {
+    const images = getPostImages(postId);
+
+    if (images.length <= 1) return;
+
+    const index = currentImage[postId] ?? 0;
+    showPostImage(postId, index - 1);
+}
+
