@@ -1,20 +1,34 @@
+
 from pathlib import Path
+from datetime import datetime
+import shutil
 
-files = [
-    ("static/js/call_listener.js", 1, 115),
-    ("static/js/call_listener.js", 230, 330),
-    ("static/js/call.js", 1, 100),
-    ("templates/profile.html", 1, 100),
-]
+path = Path("templates/dashboard.html")
+source = path.read_text(encoding="utf-8")
 
-for filename, start, end in files:
-    path = Path(filename)
-    print(f"\n{'=' * 20} {filename}:{start}-{end} {'=' * 20}")
+script_tag = '''<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>'''
 
-    if not path.exists():
-        print("FILE NOT FOUND")
-        continue
+if "js/dashboard.js" in source:
+    print("dashboard.js is already referenced. No changes made.")
+    raise SystemExit(0)
 
-    lines = path.read_text(encoding="utf-8").splitlines()
-    for number in range(start, min(end, len(lines)) + 1):
-        print(f"{number:4}: {lines[number - 1]}")
+anchor = '<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>'
+
+if source.count(anchor) != 1:
+    raise SystemExit("ABORTED: expected script anchor not found uniquely.")
+
+backup = path.with_name(
+    f"dashboard.html.bak-{datetime.now():%Y%m%d-%H%M%S}"
+)
+shutil.copy2(path, backup)
+
+source = source.replace(
+    anchor,
+    anchor + "\n" + script_tag,
+    1,
+)
+path.write_text(source, encoding="utf-8")
+
+print("Carousel script reference added.")
+print(f"Backup created: {backup}")
+

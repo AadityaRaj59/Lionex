@@ -11,6 +11,8 @@ import secrets
 import threading
 import smtplib
 import requests
+from pathlib import Path
+from PIL import Image, UnidentifiedImageError
 
 from datetime import datetime, timedelta
 from email.mime.text import MIMEText
@@ -1609,99 +1611,124 @@ def dashboard():
         reels=reels
     )
 @app.route("/add-story", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def add_story():
-
     if "user" not in session:
         return redirect(url_for("login"))
-
 
     if request.method == "GET":
         return render_template("add_story.html")
 
+    uploaded = request.files.get("story")
+    if uploaded is None or not uploaded.filename:
+        return "Story file required", 400
 
-    file = request.files.get("story")
-
-    if not file or not file.filename:
-        return redirect(url_for("dashboard"))
-
-
-    allowed_extensions = {
-        "jpg",
-        "jpeg",
-        "png",
-        "webp",
-        "gif",
-        "mp4",
-        "webm",
-        "mov"
+    extension = uploaded.filename.rsplit(".", 1)[-1].lower()
+    image_formats = {
+        "jpg": "JPEG",
+        "jpeg": "JPEG",
+        "png": "PNG",
+        "webp": "WEBP",
+        "gif": "GIF",
     }
+    video_extensions = {"mp4", "webm", "mov"}
 
-    extension = file.filename.rsplit(".", 1)[-1].lower()
+    if extension not in image_formats and extension not in video_extensions:
+        return "Unsupported story format", 400
 
-    if extension not in allowed_extensions:
-        return redirect(url_for("dashboard"))
+    # Verify file content, not just its supplied extension.
+    try:
+        uploaded.stream.seek(0)
+        header = uploaded.stream.read(16)
+        uploaded.stream.seek(0)
 
+        if extension in image_formats:
+            with Image.open(uploaded.stream) as image:
+                if image.format != image_formats[extension]:
+                    return "File content does not match its extension", 400
 
-    if extension in {"mp4", "webm", "mov"}:
-        media_type = "video"
-    else:
-        media_type = "image"
+                if image.width * image.height > 20_000_000:
+                    return "Image dimensions exceed the allowed limit", 400
 
+                image.verify()
+
+            uploaded.stream.seek(0)
+            with Image.open(uploaded.stream) as image:
+                if image.width * image.height > 20_000_000:
+                    return "Image dimensions exceed the allowed limit", 400
+                image.load()
+
+        elif extension in {"mp4", "mov"}:
+            if len(header) < 8 or header[4:8] != b"ftyp":
+                return "Invalid MP4/MOV file signature", 400
+
+        elif extension == "webm":
+            if not header.startswith(bytes.fromhex("1A45DFA3")):
+                return "Invalid WebM file signature", 400
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+        Image.DecompressionBombError,
+    ):
+        return "Invalid or unsupported story file", 400
+    finally:
+        uploaded.stream.seek(0)
 
     username = session["user"]
-
-    stories_folder = os.path.join(
-        app.config["UPLOAD_FOLDER"],
-        username,
-        "stories"
+    media_type = (
+        "video" if extension in video_extensions else "image"
     )
 
-    os.makedirs(
-        stories_folder,
-        exist_ok=True
-    )
+    stories_folder = Path(app.config["UPLOAD_FOLDER"]) / username / "stories"
+    stories_folder.mkdir(parents=True, exist_ok=True)
 
-    filename = (
-        f"{int(time.time())}_story.{extension}"
-    )
+    # Random filename prevents collisions and avoids trusting user filenames.
+    filename = f"{secrets.token_hex(16)}.{extension}"
+    file_path = stories_folder / filename
+    temporary_path = stories_folder / f".{filename}.tmp"
+    media_path = f"{username}/stories/{filename}"
 
-    file_path = os.path.join(
-        stories_folder,
-        filename
-    )
+    conn = None
+    final_created = False
 
-    file.save(file_path)
+    try:
+        uploaded.save(str(temporary_path))
 
-    media_path = (
-        f"{username}/stories/{filename}"
-    )
-
-
-    expires_at = (
-        datetime.now() + timedelta(days=1)
-    ).isoformat()
-
-
-    conn = db()
-
-    conn.execute("""
-        INSERT INTO stories
-        (
-            username,
-            media_type,
-            media_path,
-            expires_at
+        conn = db()
+        conn.execute(
+            """
+            INSERT INTO stories
+                (username, media_type, media_path, expires_at)
+            VALUES (%s, %s, %s, %s)
+            """,
+            (
+                username,
+                media_type,
+                media_path,
+                (datetime.now() + timedelta(days=1)).isoformat(),
+            ),
         )
-        VALUES (%s, %s, %s, %s)
-    """, (
-        username,
-        media_type,
-        media_path,
-        expires_at
-    ))
 
-    conn.commit()
-    conn.close()
+        # Move the validated upload into place before committing the row.
+        os.replace(temporary_path, file_path)
+        final_created = True
+        conn.commit()
+
+    except Exception:
+        if conn is not None:
+            conn.rollback()
+
+        if final_created:
+            file_path.unlink(missing_ok=True)
+
+        raise
+
+    finally:
+        if conn is not None:
+            conn.close()
+        temporary_path.unlink(missing_ok=True)
 
     return redirect(url_for("dashboard"))
 
@@ -2916,108 +2943,155 @@ def logout():
 
 #  CREATE POST 
 @app.route("/create-post", methods=["POST"])
+@limiter.limit("5 per minute")
 def create_post():
-
     if "user" not in session:
         return redirect(url_for("login"))
 
     content = request.form.get("content", "").strip()
-
     images = request.files.getlist("images")
-    print("FILES RECEIVED:", len(images))
+
+    # Ignore empty file fields, but reject excessive real uploads.
+    images = [f for f in images if f and f.filename]
+    if len(images) > 4:
+        return "Maximum 4 images per post", 400
+
+    # Validate and normalize every image before creating the post.
+    normalized = []
+    allowed_formats = {"JPEG", "PNG", "WEBP"}
+
+    try:
+        for uploaded in images:
+            uploaded.stream.seek(0)
+
+            with Image.open(uploaded.stream) as image:
+                detected_format = image.format
+                if detected_format not in allowed_formats:
+                    return "Only JPEG, PNG, and WebP images are allowed", 400
+
+                if image.width < 1 or image.height < 1:
+                    return "Invalid image dimensions", 400
+
+                if image.width * image.height > 20_000_000:
+                    return "Image dimensions exceed the allowed limit", 400
+
+                image.verify()
+
+            uploaded.stream.seek(0)
+            with Image.open(uploaded.stream) as image:
+                image.load()
+                output = __import__("io").BytesIO()
+
+                if detected_format == "JPEG":
+                    image.convert("RGB").save(
+                        output, format="JPEG", quality=88, optimize=True
+                    )
+                    ext = "jpg"
+                elif detected_format == "PNG":
+                    image.save(output, format="PNG", optimize=True)
+                    ext = "png"
+                else:
+                    image.save(
+                        output, format="WEBP", quality=88, method=4
+                    )
+                    ext = "webp"
+
+                data = output.getvalue()
+                if len(data) > 10 * 1024 * 1024:
+                    return "Processed image exceeds 10 MB", 400
+
+                normalized.append((data, ext))
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+        Image.DecompressionBombError,
+    ):
+        return "Invalid or unsupported image", 400
 
     username = session["user"]
+    posts_folder = Path(app.config["UPLOAD_FOLDER"]) / username / "posts"
+    posts_folder.mkdir(parents=True, exist_ok=True)
 
-    user_folder = os.path.join(
-        app.config["UPLOAD_FOLDER"],
-        username
-    )
+    # Prepare unpredictable filenames and temporary files.
+    prepared = []
+    for data, ext in normalized:
+        filename = f"{secrets.token_hex(16)}.{ext}"
+        final_path = posts_folder / filename
+        temp_path = posts_folder / f".{filename}.tmp"
+        prepared.append((data, filename, temp_path, final_path))
 
-    posts_folder = os.path.join(
-        user_folder,
-        "posts"
-    )
+    conn = None
+    created_files = []
 
-    os.makedirs(
-        posts_folder,
-        exist_ok=True
-    )
+    try:
+        for data, filename, temp_path, final_path in prepared:
+            with open(temp_path, "xb") as output_file:
+                output_file.write(data)
 
-    conn = db()
-
-    cur = conn.cursor()
-
-    cur.execute("""
-        INSERT INTO posts
-        (
-            author,
-            username,
-            content
+        conn = db()
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO posts (author, username, content)
+            VALUES (%s, %s, %s)
+            RETURNING id
+            """,
+            (username, username, content),
         )
-        VALUES (%s, %s, %s)
-        RETURNING id
-    """, (
-        username,
-        username,
-        content
-    ))
+        post_id = cursor.fetchone()["id"]
 
-    post_id = cur.fetchone()["id"]
+        for data, filename, temp_path, final_path in prepared:
+            os.replace(temp_path, final_path)
+            created_files.append(final_path)
 
-    # Save all uploaded images
-    for image in images:
-
-        if image and image.filename:
-
-            ext = image.filename.rsplit(".", 1)[-1].lower()
-
-            filename = (
-                f"{int(time.time())}_{random.randint(1000,9999)}.{ext}"
-            )
-
-            image.save(
-                os.path.join(
-                    posts_folder,
-                    filename
-                )
-            )
-
-            db_path = (
-                f"{username}/posts/{filename}"
-            )
-
-            conn.execute("""
-                INSERT INTO post_images
-                (
-                    post_id,
-                    image_path
-                )
+            conn.execute(
+                """
+                INSERT INTO post_images (post_id, image_path)
                 VALUES (%s, %s)
-            """, (
-                post_id,
-                db_path
-            ))
+                """,
+                (post_id, f"{username}/posts/{filename}"),
+            )
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+
+    except Exception:
+        if conn is not None:
+            conn.rollback()
+
+        for final_path in created_files:
+            final_path.unlink(missing_ok=True)
+
+        raise
+
+    finally:
+        if conn is not None:
+            conn.close()
+
+        for _, _, temp_path, _ in prepared:
+            temp_path.unlink(missing_ok=True)
 
     return redirect(url_for("dashboard"))
-
-@app.route("/generate-ai-post")
+@app.route("/generate-ai-post", methods=["POST"])
+@limiter.limit("5 per minute")
 def generate_ai_post():
+    if "user" not in session:
+        return redirect(url_for("login"))
 
     conn = db()
-
-    #  SAMPLE AI CONTENT (we'll upgrade later)
-    content = " Breaking: AI is evolving rapidly across industries."
-
-    conn.execute("""
-        INSERT INTO posts (author, username, content)
-        VALUES (%s, %s, %s)
-    """, ("LIONEX News Express", "lionex_news", content))
-
-    conn.commit()
-    conn.close()
+    try:
+        content = " Breaking: AI is evolving rapidly across industries."
+        conn.execute("""
+            INSERT INTO posts (author, username, content)
+            VALUES (%s, %s, %s)
+        """, ("LIONEX News Express", "lionex_news", content))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
     return redirect(url_for("dashboard"))
 
@@ -3086,11 +3160,24 @@ def add_comment(post_id):
     if "user" not in session:
         return redirect("/login")
 
-    content = request.form["comment"].strip()
+    content = request.form.get("comment", "").strip()
 
-    print("COMMENT:", content)
+    if not content:
+        return {"error": "comment cannot be empty"}, 400
+
+    if len(content) > 2000:
+        return {"error": "comment is too long"}, 400
 
     conn = db()
+
+    post = conn.execute(
+        "SELECT id FROM posts WHERE id=%s",
+        (post_id,)
+    ).fetchone()
+
+    if not post:
+        conn.close()
+        return {"error": "post not found"}, 404
 
     #  USER COMMENT 
 
@@ -3117,7 +3204,6 @@ def add_comment(post_id):
         content.lower()
     )
 
-    print("MENTIONS:", mentions)
 
     for ai_name in mentions:
 
@@ -3134,8 +3220,6 @@ def add_comment(post_id):
                 commenter=session["user"]
             )
 
-            print("AI:", ai_name)
-            print("REPLY:", reply)
 
             if not reply:
                 continue
@@ -3163,10 +3247,6 @@ def add_comment(post_id):
                 reply.lower()
             )
 
-            print(
-                "AI MENTIONS IN REPLY:",
-                ai_mentions_in_reply
-            )
 
             for target_ai in ai_mentions_in_reply:
 
@@ -3186,15 +3266,7 @@ def add_comment(post_id):
                         commenter=ai_name
                     )
 
-                    print(
-                        "SECOND AI:",
-                        target_ai
-                    )
 
-                    print(
-                        "SECOND REPLY:",
-                        second_reply
-                    )
 
                     if second_reply:
 
@@ -3543,38 +3615,61 @@ def edit_profile_page():
 
 #  UPLOAD PIC 
 @app.route("/upload-pic", methods=["POST"])
+@limiter.limit("10 per minute")
 def upload_pic():
+    if "user" not in session:
+        return redirect(url_for("login"))
 
-    file = request.files["profile_pic"]
+    uploaded = request.files.get("profile_pic")
+    if uploaded is None or not uploaded.filename:
+        return "Profile picture required", 400
 
-    filename = session["user"] + ".png"
-    file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
+    try:
+        uploaded.stream.seek(0)
+        with Image.open(uploaded.stream) as image:
+            image.verify()
 
-    conn = db()
-    conn.execute(
-        "UPDATE users SET profile_pic=%s WHERE username=%s",
-        (filename, session["user"])
-    )
-    conn.commit()
-    conn.close()
-    
-    return redirect(url_for("profile", username=session["user"]))
-    
-    
-def reset_feed():
-    conn = db()
-    
-    #  clear everything
-    conn.execute("DELETE FROM posts")
-    conn.execute("DELETE FROM likes")
-    conn.execute("DELETE FROM comments")
-    
-    conn.commit()
-    conn.close()
-    
-    
-# Create a new chat
-#  CREATE A NEW CHAT 
+        uploaded.stream.seek(0)
+        with Image.open(uploaded.stream) as image:
+            if image.width * image.height > 20_000_000:
+                return "Image dimensions exceed the allowed limit", 400
+            image.load()
+            mode = "RGBA" if "A" in image.getbands() else "RGB"
+            output = __import__("io").BytesIO()
+            image.convert(mode).save(output, format="PNG", optimize=True)
+            image_bytes = output.getvalue()
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        return "Invalid or unsupported image", 400
+
+    username = session["user"]
+    filename = username + ".png"
+    upload_folder = app.config["UPLOAD_FOLDER"]
+    os.makedirs(upload_folder, exist_ok=True)
+    destination = os.path.join(upload_folder, filename)
+    temporary = destination + ".tmp"
+
+    try:
+        with open(temporary, "wb") as image_file:
+            image_file.write(image_bytes)
+        os.replace(temporary, destination)
+
+        conn = db()
+        try:
+            conn.execute(
+                "UPDATE users SET profile_pic=%s WHERE username=%s",
+                (filename, username)
+            )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+
+    return redirect(url_for("profile", username=username))
 
 @app.route("/api/new-chat", methods=["POST"])
 def new_chat():
@@ -4262,7 +4357,9 @@ def accept(req_id):
             UPDATE friend_requests
             SET status='accepted'
             WHERE id=%s
-        """, (req_id,))
+              AND receiver=%s
+              AND status='pending'
+        """, (req_id, session["user"]))
 
         #  SAFE INSERT (sorted + no duplicates)
         u1, u2 = sorted([sender, receiver])
@@ -4631,38 +4728,55 @@ def notifications():
 #GIF's
 @app.route("/api/gifs/trending")
 def trending_gifs():
-
     key = os.getenv("GIPHY_API_KEY")
+    if not key:
+        return {"error": "GIF service is not configured"}, 503
 
-    url = (
-        "https://api.giphy.com/v1/gifs/trending"
-        f"?api_key={key}&limit=30&rating=pg"
-    )
-
-    r = requests.get(url)
-
-    return r.json()
-
+    try:
+        response = requests.get(
+            "https://api.giphy.com/v1/gifs/trending",
+            params={"api_key": key, "limit": 30, "rating": "pg"},
+            timeout=(3, 8),
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException:
+        app.logger.warning("GIF trending provider request failed")
+        return {"error": "GIF provider temporarily unavailable"}, 502
+    except ValueError:
+        app.logger.warning("GIF trending provider returned invalid JSON")
+        return {"error": "Invalid response from GIF provider"}, 502
 
 @app.route("/api/gifs/search")
 def search_gifs():
-
     key = os.getenv("GIPHY_API_KEY")
+    if not key:
+        return {"error": "GIF service is not configured"}, 503
 
-    q = request.args.get("q", "")
+    query = request.args.get("q", "").strip()[:100]
+    if not query:
+        return {"error": "Search query is required"}, 400
 
-    url = (
-        "https://api.giphy.com/v1/gifs/search"
-        f"?api_key={key}"
-        f"&q={q}"
-        "&limit=30"
-        "&rating=pg"
-    )
+    try:
+        response = requests.get(
+            "https://api.giphy.com/v1/gifs/search",
+            params={
+                "api_key": key,
+                "q": query,
+                "limit": 30,
+                "rating": "pg",
+            },
+            timeout=(3, 8),
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException:
+        app.logger.warning("GIF search provider request failed")
+        return {"error": "GIF provider temporarily unavailable"}, 502
+    except ValueError:
+        app.logger.warning("GIF search provider returned invalid JSON")
+        return {"error": "Invalid response from GIF provider"}, 502
 
-    r = requests.get(url)
-
-    return r.json()
-        
 # MAIN
 if __name__ == "__main__":
 

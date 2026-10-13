@@ -115,7 +115,8 @@ def compress_video(input_path, output_path):
         command,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        check=True
+        check=True,
+        timeout=120
     )
 
     return output_path
@@ -141,7 +142,8 @@ def generate_thumbnail(video_path, thumbnail_path):
         command,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        check=True
+        check=True,
+        timeout=120
     )
 
     return thumbnail_path
@@ -168,7 +170,8 @@ def get_video_metadata(video_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        check=True
+        check=True,
+        timeout=20
     )
 
     metadata = json.loads(result.stdout)

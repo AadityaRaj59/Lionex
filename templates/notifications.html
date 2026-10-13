@@ -121,28 +121,23 @@
 
                         <div class="notification-actions">
 
-                            <a
-                                href="/accept/{{ r.id }}"
-                                class="notification-btn accept"
-                            >
+                            <form method="POST" action="{{ url_for('accept', req_id=r.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                                <i data-lucide="check"></i>
+                                <button type="submit" class="notification-btn accept">
+                                    <i data-lucide="check"></i>
+                                    Accept
+                                </button>
+                            </form>
 
-                                Accept
+                            <form method="POST" action="{{ url_for('reject', req_id=r.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                            </a>
-
-
-                            <a
-                                href="/reject/{{ r.id }}"
-                                class="notification-btn decline"
-                            >
-
-                                <i data-lucide="x"></i>
-
-                                Decline
-
-                            </a>
+                                <button type="submit" class="notification-btn decline">
+                                    <i data-lucide="x"></i>
+                                    Decline
+                                </button>
+                            </form>
 
                         </div>
 
