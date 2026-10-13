@@ -4031,7 +4031,21 @@ def get_messages(user2):
 
     me = session["user"]
 
+    if user2 == me:
+        return {"error": "invalid conversation"}, 400
+
     conn = db()
+
+    u1, u2 = sorted([me, user2])
+    connection = conn.execute("""
+        SELECT 1
+        FROM connections
+        WHERE user1=%s AND user2=%s
+    """, (u1, u2)).fetchone()
+
+    if not connection:
+        conn.close()
+        return {"error": "conversation not authorized"}, 403
 
     #  MARK AS SEEN 
 

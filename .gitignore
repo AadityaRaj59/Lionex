@@ -9,3 +9,6 @@ __pycache__/
 .env
 
 .env
+
+# Temporary security-audit backups
+*.pre-gnews-env

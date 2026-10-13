@@ -1,3 +1,4 @@
+import os
 import requests
 import random
 import threading
@@ -6,7 +7,7 @@ import time
 from utils.database import db
 
 
-API_KEY = "e8415b74552778526212dccda69e1a7d"
+GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")
 
 
 # ---------------- DB ---------------- #
@@ -54,7 +55,7 @@ def fetch_news():
         "deep learning OR GPU OR NVIDIA OR Neuralink OR SpaceX "
         "OR NASA OR ISRO OR space technology OR quantum computing "
         "OR robotics&lang=en&max=10&apikey="
-        f"{API_KEY}"
+        f"{GNEWS_API_KEY}"
     )
 
     try:

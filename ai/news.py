@@ -1,6 +1,7 @@
+import os
 import requests
 
-GNEWS_API_KEY = "e8415b74552778526212dccda69e1a7d"
+GNEWS_API_KEY = os.getenv("GNEWS_API_KEY")
 
 def get_news(query):
     try:
