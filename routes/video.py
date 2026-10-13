@@ -7,6 +7,12 @@ from flask import (
 
 from utils.database import db
 
+from services.malware_scanner import (
+    scan_upload,
+    MalwareDetected,
+    MalwareScannerError,
+)
+
 from services.video_service import (
     allowed_video,
     process_video
@@ -62,6 +68,31 @@ def upload_video():
         "feed"
     )
 
+
+    # Scan the original upload before video processing or public storage.
+    try:
+        scan_upload(file)
+    except MalwareDetected:
+        app_logger = __import__("logging").getLogger(__name__)
+        app_logger.warning(
+            "Malware upload blocked for authenticated user %s",
+            username,
+        )
+        return jsonify({
+            "success": False,
+            "error": "malware_detected",
+            "message": "Upload blocked: malware detected.",
+        }), 422
+    except MalwareScannerError:
+        __import__("logging").getLogger(__name__).exception(
+            "Malware scanner failed for authenticated user %s",
+            username,
+        )
+        return jsonify({
+            "success": False,
+            "error": "scanner_unavailable",
+            "message": "Upload blocked because security scanning is unavailable.",
+        }), 503
 
     try:
 

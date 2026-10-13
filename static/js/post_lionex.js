@@ -96,7 +96,10 @@ cards.forEach(card => {
             mediaInput.name = "images";
 
             mediaInput.accept =
-                "image/png,image/jpeg,image/jpg,image/webp,image/gif";
+                ".png,.jpg,.jpeg,.webp";
+
+            // Match the formats accepted by /create-post.
+            mediaInput.multiple = true;
 
             mediaInput.multiple = true;
 
@@ -107,7 +110,7 @@ cards.forEach(card => {
                 "Drag & Drop images here";
 
             uploadHint.innerText =
-                "PNG • JPG • JPEG • WEBP • GIF";
+                "SUPPORTED: PNG · JPG · JPEG · WEBP";
 
             videoTypeInput.value = "";
 
@@ -133,7 +136,7 @@ cards.forEach(card => {
                 "16:9 Horizontal Video";
 
             uploadHint.innerText =
-                "MP4 • MOV • MKV • WEBM";
+                "SUPPORTED: MP4 · MOV · MKV · WEBM";
 
             videoTypeInput.value =
                 "feed";
@@ -160,7 +163,7 @@ cards.forEach(card => {
                 "9:16 Vertical Reel";
 
             uploadHint.innerText =
-                "MP4 • MOV • WEBM";
+                "SUPPORTED: MP4 · MOV · WEBM";
 
             videoTypeInput.value =
                 "reel";
