@@ -4648,12 +4648,8 @@ def search_gifs():
     r = requests.get(url)
 
     return r.json()
-    
-    
-# 
+        
 # MAIN
-# 
-
 if __name__ == "__main__":
 
 
