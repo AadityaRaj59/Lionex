@@ -32,7 +32,7 @@
 
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='css/chat.css') }}"
+    href="{{ url_for('static', filename='css/chat.css') }}?v=dmfix1"
 >
 
 <link
@@ -598,7 +598,7 @@
                     class="composer-btn"
                     title="Attach"
                 >
-                    
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg>
                 </button>
 
                 <button
@@ -606,7 +606,7 @@
                     class="composer-btn"
                     title="Emoji"
                 >
-                    
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
                 </button>
 
                 <input
@@ -626,7 +626,7 @@
                     class="composer-btn"
                     title="Voice Message"
                 >
-                    
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
                 </button>
 
                 <button
@@ -634,7 +634,7 @@
                     class="send-btn"
                     title="Send"
                 >
-                    
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                 </button>
 
             </div>
@@ -1284,7 +1284,7 @@ const emojiGrid =
 document.getElementById("emoji-grid");
 
 const emojiSearch =
-document.getElementById("emoji-search");
+document.getElementById("drawer-search");
 
 const emojis = `                                                                                                  ⭐                                              ⌚            `.split(" ");
 
@@ -1483,13 +1483,11 @@ setInterval(loadMessages,3000);
 
 setInterval(checkTyping,2000);
 
-setInterval(pingPresence,30000);
 
 if(user2){
 
     loadMessages();
 
-    pingPresence();
 
 }
 /* ==========================================
