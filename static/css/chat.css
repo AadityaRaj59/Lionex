@@ -3585,3 +3585,197 @@ emoji-picker#lionex-emoji-picker {
     background: transparent;
     box-shadow: none;
 }
+
+
+/* Lionex call history and compact Details media */
+
+/* The grid occupies space only when it has actual thumbnails. */
+.details-panel #details-media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 0;
+    margin: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    box-sizing: border-box;
+}
+
+.details-panel #details-media-grid.is-empty {
+    display: block;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+}
+
+.details-panel #details-media-grid .empty-details {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+}
+
+.details-panel #details-media-grid .media-card {
+    display: block;
+    position: relative;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 9px;
+    background: rgba(255,255,255,.055);
+    box-shadow: none !important;
+    transform: none;
+    cursor: pointer;
+}
+
+.details-panel #details-media-grid .media-card:hover {
+    background: rgba(255,255,255,.10);
+    transform: none;
+}
+
+.details-panel #details-media-grid .media-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    outline: 0;
+    border-radius: inherit;
+}
+
+/* Full-screen image preview inside Lionex, not a new browser tab. */
+.lionex-media-lightbox[hidden] {
+    display: none !important;
+}
+
+.lionex-media-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(0,0,0,.88);
+    backdrop-filter: blur(5px);
+}
+
+.lionex-media-lightbox-image {
+    display: block;
+    max-width: 92vw;
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.lionex-media-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    color: #fff;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Compact call-history event bubbles. */
+.message.call-event-bubble {
+    max-width: 270px;
+    min-width: 190px;
+    padding: 10px 12px;
+    color: #f4f4f7;
+    background: #191920 !important;
+    border: 1px solid rgba(255,255,255,.09) !important;
+    border-radius: 14px;
+    outline: 0;
+    box-shadow: none !important;
+}
+
+.message.call-event-bubble .message-content {
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.call-event-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.call-event-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #eeeaff;
+    background: rgba(128,103,255,.20);
+    font-size: 17px;
+}
+
+.call-event-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.call-event-title {
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.call-event-detail {
+    margin-top: 3px;
+    color: rgba(255,255,255,.58);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.call-event-card.is-call-missed .call-event-icon,
+.call-event-bubble .is-call-missed .call-event-icon {
+    color: #ff8e9b;
+    background: rgba(255,75,95,.14);
+}
+
+@media (max-width: 700px) {
+    .details-panel #details-media-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        max-height: 200px;
+    }
+
+    .message.call-event-bubble {
+        min-width: 175px;
+        max-width: 240px;
+    }
+}

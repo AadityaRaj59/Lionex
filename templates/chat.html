@@ -772,7 +772,7 @@ document.getElementById(
 );
 
 
-let lastMessageCount = 0;
+let lastMessageSignature = null;
 
 async function loadMessages(){
 
@@ -784,13 +784,22 @@ async function loadMessages(){
 
         const data = await response.json();
 
-        if(data.messages.length === lastMessageCount){
+        const messageSignature = JSON.stringify(
+            data.messages.map(item => [
+                item.id,
+                item.call_id || "",
+                item.message_type || "message",
+                item.status || "",
+                item.duration || 0,
+                item.content || ""
+            ])
+        );
 
+        if (messageSignature === lastMessageSignature) {
             return;
-
         }
 
-        lastMessageCount = data.messages.length;
+        lastMessageSignature = messageSignature;
 
         const nearBottom =
 
@@ -888,6 +897,71 @@ function renderChatAttachment(attachment) {
     return link;
 }
 
+function formatCallDuration(seconds) {
+    seconds = Math.max(0, Number(seconds) || 0);
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+
+    if (minutes === 0) return `${remainder} sec`;
+    if (remainder === 0) return `${minutes} min`;
+    return `${minutes} min ${remainder} sec`;
+}
+
+function renderCallHistoryCard(message) {
+    const card = document.createElement("div");
+    card.className = "call-event-card";
+    if (["missed", "rejected"].includes(message.status)) {
+        card.classList.add("is-call-missed");
+    }
+
+    const icon = document.createElement("div");
+    icon.className = "call-event-icon";
+    icon.textContent = message.call_type === "video" ? "▣" : "☎";
+    icon.setAttribute("aria-hidden", "true");
+
+    const textBlock = document.createElement("div");
+    textBlock.className = "call-event-text";
+
+    const title = document.createElement("div");
+    title.className = "call-event-title";
+
+    const detail = document.createElement("div");
+    detail.className = "call-event-detail";
+
+    const direction = message.direction === "outgoing" ? "Outgoing" : "Incoming";
+    const typeName = message.call_type === "video" ? "video" : "voice";
+    const status = String(message.status || "").toLowerCase();
+
+    if (status === "missed") {
+        title.textContent = message.direction === "outgoing"
+            ? `No answer · ${typeName} call`
+            : `Missed ${typeName} call`;
+        detail.textContent = "Unanswered";
+    } else if (status === "rejected") {
+        title.textContent = message.direction === "outgoing"
+            ? "Call declined"
+            : "Declined call";
+        detail.textContent = `${direction} ${typeName} call`;
+    } else if (status === "ringing") {
+        title.textContent = `${direction} ${typeName} call`;
+        detail.textContent = "No answer yet";
+    } else if (status === "accepted") {
+        title.textContent = `${direction} ${typeName} call`;
+        detail.textContent = "In progress";
+    } else {
+        title.textContent = `${direction} ${typeName} call`;
+        detail.textContent = message.accepted
+            ? formatCallDuration(message.duration)
+            : "Not connected";
+    }
+
+    textBlock.appendChild(title);
+    textBlock.appendChild(detail);
+    card.appendChild(icon);
+    card.appendChild(textBlock);
+    return card;
+}
+
 function renderMessage(message){
 
     const wrapper =
@@ -931,7 +1005,10 @@ if (text.startsWith(attachmentPrefix)) {
 }
 
 
-    if (attachment) {
+    if (message.message_type === "call") {
+        bubble.classList.add("call-event-bubble");
+        content.appendChild(renderCallHistoryCard(message));
+    } else if (attachment) {
         content.appendChild(renderChatAttachment(attachment));
     } else {
 /* ==========================================
@@ -1715,6 +1792,55 @@ if(user2){
 ========================================== */
 
 
+function openSharedMediaPreview(src, altText = "Shared image") {
+    let viewer = document.getElementById("lionex-media-lightbox");
+
+    if (!viewer) {
+        viewer = document.createElement("div");
+        viewer.id = "lionex-media-lightbox";
+        viewer.className = "lionex-media-lightbox";
+        viewer.hidden = true;
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "lionex-media-lightbox-close";
+        close.textContent = "×";
+        close.setAttribute("aria-label", "Close image preview");
+
+        const image = document.createElement("img");
+        image.className = "lionex-media-lightbox-image";
+        image.alt = "";
+
+        viewer.appendChild(close);
+        viewer.appendChild(image);
+        document.body.appendChild(viewer);
+
+        close.addEventListener("click", () => {
+            viewer.hidden = true;
+            image.removeAttribute("src");
+        });
+
+        viewer.addEventListener("click", event => {
+            if (event.target === viewer) {
+                viewer.hidden = true;
+                image.removeAttribute("src");
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !viewer.hidden) {
+                viewer.hidden = true;
+                image.removeAttribute("src");
+            }
+        });
+    }
+
+    const image = viewer.querySelector("img");
+    image.src = src;
+    image.alt = altText;
+    viewer.hidden = false;
+}
+
 async function loadChatDetails() {
     const nameEl = document.getElementById("details-name");
     const avatarEl = document.getElementById("details-avatar");
@@ -1771,22 +1897,26 @@ async function loadChatDetails() {
         if (!response.ok) throw new Error("Could not load shared media");
         const result = await response.json();
 
-        // Shared Media: still images only; GIFs and videos are excluded.
+        // Shared Media contains still images only.
         const images = Array.isArray(result.media) ? result.media : [];
         grid.replaceChildren();
 
         if (!images.length) {
+            grid.classList.add("is-empty");
             const empty = document.createElement("div");
             empty.className = "empty-details";
             empty.textContent = "No shared images yet";
             grid.appendChild(empty);
+        } else {
+            grid.classList.remove("is-empty");
         }
 
         for (const item of images) {
             const card = document.createElement("button");
             card.type = "button";
             card.className = "media-card";
-            card.title = "Open shared image";
+            card.title = "Preview shared image";
+            card.setAttribute("aria-label", "Preview shared image");
 
             const img = document.createElement("img");
             img.src = item.url;
@@ -1796,7 +1926,7 @@ async function loadChatDetails() {
 
             card.appendChild(img);
             card.addEventListener("click", () => {
-                window.open(item.url, "_blank", "noopener,noreferrer");
+                openSharedMediaPreview(item.url, item.name || "Shared image");
             });
             grid.appendChild(card);
         }

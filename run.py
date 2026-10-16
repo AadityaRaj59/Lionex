@@ -14,7 +14,7 @@ import requests
 from pathlib import Path
 from PIL import Image, UnidentifiedImageError
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
 from extensions import limiter
 
@@ -4261,14 +4261,76 @@ def get_messages(user2):
 
         messages.append(msg)
 
+
+    # Include persisted call records in the same chronological conversation.
+    call_rows = conn.execute("""
+        SELECT call_id, caller, receiver, call_type, started_at,
+               accepted_at, ended_at, duration, status, end_reason
+        FROM call_logs
+        WHERE (caller=%s AND receiver=%s)
+           OR (caller=%s AND receiver=%s)
+        ORDER BY started_at ASC
+    """, (me, user2, user2, me)).fetchall()
+
+    for row in call_rows:
+        call = dict(row)
+        started = call.get("started_at")
+        if started is None:
+            continue
+
+        if isinstance(started, datetime):
+            if started.tzinfo is not None:
+                started = started.astimezone(timezone.utc).replace(tzinfo=None)
+            created_at = started.isoformat(sep=" ", timespec="seconds")
+        else:
+            created_at = str(started)
+
+        outgoing = call["caller"] == me
+        status_value = (call.get("status") or "ended").lower()
+        call_type = (call.get("call_type") or "voice").lower()
+        if call_type not in {"voice", "video"}:
+            call_type = "voice"
+
+        accepted = call.get("accepted_at")
+        duration = int(call.get("duration") or 0)
+
+        messages.append({
+            "id": "call-" + str(call["call_id"]),
+            "call_id": str(call["call_id"]),
+            "message_type": "call",
+            "sender": me if outgoing else user2,
+            "receiver": user2 if outgoing else me,
+            "direction": "outgoing" if outgoing else "incoming",
+            "call_type": call_type,
+            "status": status_value,
+            "end_reason": call.get("end_reason") or "",
+            "duration": duration,
+            "accepted": accepted is not None,
+            "created_at": created_at,
+            "content": "",
+            "seen": 1,
+            "deleted_for_everyone": 0
+        })
+
+    # Normalize timestamps so message bubbles and call cards appear in order.
+    def _timeline_datetime(item):
+        value = item.get("created_at")
+        if isinstance(value, str):
+            try:
+                value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except (TypeError, ValueError):
+                return datetime.min
+        if not isinstance(value, datetime):
+            return datetime.min
+        if value.tzinfo is not None:
+            value = value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    messages.sort(key=_timeline_datetime)
+
     conn.close()
 
-    return {
-        "messages": messages
-    }  
-    
-
-
+    return {"messages": messages}
 # ==========================================
 # CHAT DETAILS AND SHARED MEDIA API
 # ==========================================
