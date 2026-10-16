@@ -3451,3 +3451,137 @@ emoji-picker#lionex-emoji-picker {
 .chat-file-attachment {
     overflow-wrap: anywhere;
 }
+
+
+/* Lionex DM compact media and attachment styling */
+.message .chat-image,
+.message .chat-gif,
+.message .chat-attachment-image {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(220px, 52vw) !important;
+    max-height: 180px !important;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: none;
+    transform: none !important;
+    cursor: zoom-in;
+}
+
+.message .chat-image:hover,
+.message .chat-gif:hover {
+    transform: none !important;
+}
+
+.message .chat-attachment-video {
+    width: min(240px, 60vw);
+    max-height: 180px;
+    object-fit: contain;
+}
+
+.message .chat-voice-note {
+    width: min(245px, 60vw);
+    min-width: 0;
+    max-width: 245px;
+}
+
+.message .chat-file-download {
+    max-width: min(260px, 65vw);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.message .message-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Lionex DM borderless media polish */
+
+/* Media-only bubbles: remove the large purple frame. */
+.message:has(.chat-image),
+.message:has(.chat-gif),
+.message:has(.chat-attachment-image),
+.message:has(.chat-attachment-video),
+.message:has(.chat-voice-note),
+.message:has(.chat-file-download) {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible;
+}
+
+/* Compact, clean photos and GIFs. */
+.message .chat-image,
+.message .chat-gif,
+.message .chat-attachment-image {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(220px, 52vw) !important;
+    max-height: 180px !important;
+    object-fit: contain;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 9px;
+    transform: none !important;
+}
+
+/* Keep documents readable without a bordered card inside a bubble. */
+.message .chat-file-download {
+    display: inline-flex;
+    max-width: min(260px, 65vw);
+    padding: 10px 12px;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 11px;
+    background: rgba(255,255,255,.075);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.message .chat-file-download:hover {
+    background: rgba(255,255,255,.12);
+}
+
+/* Compact audio and video players. */
+.message .chat-voice-note {
+    display: block;
+    width: min(245px, 60vw);
+    min-width: 0;
+    max-width: 245px;
+    border: none;
+    box-shadow: none;
+}
+
+.message .chat-attachment-video {
+    display: block;
+    width: min(240px, 60vw);
+    max-height: 180px;
+    border: none;
+    box-shadow: none;
+    border-radius: 9px;
+    object-fit: contain;
+}
+
+/* Keep timestamps visible, without restoring the large media bubble. */
+.message:has(.chat-image) .message-footer,
+.message:has(.chat-gif) .message-footer,
+.message:has(.chat-attachment-image) .message-footer,
+.message:has(.chat-attachment-video) .message-footer,
+.message:has(.chat-voice-note) .message-footer,
+.message:has(.chat-file-download) .message-footer {
+    margin-top: 4px;
+    padding: 0 2px;
+    background: transparent;
+    box-shadow: none;
+}

@@ -850,6 +850,14 @@ function renderChatAttachment(attachment) {
         image.onerror = () => {
             image.replaceWith(document.createTextNode("Image unavailable"));
         };
+        image.title = "Open full image";
+        image.style.cursor = "zoom-in";
+        image.addEventListener("click", () => {
+            const target = new URL(image.src, window.location.href);
+            if (target.protocol === "http:" || target.protocol === "https:") {
+                window.open(target.href, "_blank", "noopener,noreferrer");
+            }
+        });
         return image;
     }
 
@@ -949,43 +957,12 @@ if (text.startsWith(attachmentPrefix)) {
         gif.loading =
         "lazy";
 
-        gif.onload = ()=>{
-
-            const ratio =
-            gif.naturalWidth /
-            gif.naturalHeight;
-
-            if(ratio > 1.3){
-
-                gif.style.width =
-                "260px";
-
-                gif.style.height =
-                "170px";
-
+        gif.addEventListener("click", () => {
+            const target = new URL(gif.src, window.location.href);
+            if (target.protocol === "http:" || target.protocol === "https:") {
+                window.open(target.href, "_blank", "noopener,noreferrer");
             }
-
-            else if(ratio < 0.8){
-
-                gif.style.width =
-                "190px";
-
-                gif.style.height =
-                "260px";
-
-            }
-
-            else{
-
-                gif.style.width =
-                "220px";
-
-                gif.style.height =
-                "220px";
-
-            }
-
-        };
+        });
 
         content.appendChild(gif);
 
@@ -995,25 +972,21 @@ if (text.startsWith(attachmentPrefix)) {
        NORMAL IMAGE
     ========================================== */
 
-    else if(
-
-        /\.(png|jpg|jpeg|webp)$/i.test(text)
-
-    ){
-
-        const img =
-        document.createElement("img");
-
+    else if (/\.(png|jpg|jpeg|webp)$/i.test(text)) {
+        const img = document.createElement("img");
         img.src = text;
-
-        img.className =
-        "chat-image";
-
-        img.loading =
-        "lazy";
-
+        img.className = "chat-image";
+        img.loading = "lazy";
+        img.alt = "Shared image";
+        img.title = "Open full image";
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", () => {
+            const target = new URL(img.src, window.location.href);
+            if (target.protocol === "http:" || target.protocol === "https:") {
+                window.open(target.href, "_blank", "noopener,noreferrer");
+            }
+        });
         content.appendChild(img);
-
     }
 
     /* ==========================================
@@ -1201,6 +1174,12 @@ const CHAT_FILE_MAX_BYTES = 25 * 1024 * 1024;
 
 function setChatUploadStatus(message, isError = false) {
     if (!chatUploadStatus) return;
+
+    // Successful uploads should not leave a filename toast on screen.
+    if (!isError && /^Sent:\s*/i.test(message || "")) {
+        message = "";
+    }
+
     chatUploadStatus.textContent = message || "";
     chatUploadStatus.hidden = !message;
     chatUploadStatus.classList.toggle("is-error", Boolean(isError));
@@ -1238,7 +1217,7 @@ async function uploadChatFile(file, kind = "file") {
         await loadMessages();
     }
 
-    setChatUploadStatus(`Sent: ${file.name}`);
+    setChatUploadStatus("");
     return result;
 }
 
