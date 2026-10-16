@@ -553,6 +553,25 @@
             =========================================== -->
 
             <div class="message-bar">
+                <input
+                    id="chat-file-input"
+                    type="file"
+                    hidden
+                    multiple
+                    accept="image/*,audio/*,video/mp4,video/webm,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip,.7z"
+                >
+                <div id="chat-upload-status"
+                     class="chat-upload-status"
+                     role="status"
+                     aria-live="polite"
+                     hidden></div>
+                <div id="chat-voice-preview" class="chat-voice-preview" hidden>
+                    <audio id="chat-voice-preview-audio" controls preload="metadata"></audio>
+                    <div class="chat-voice-preview-actions">
+                        <button id="send-voice-note" type="button">Send voice note</button>
+                        <button id="cancel-voice-note" type="button">Cancel</button>
+                    </div>
+                </div>
 
                 <button
                     id="attach-btn"
@@ -804,6 +823,63 @@ async function loadMessages(){
 }
 
 
+function renderChatAttachment(attachment) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "chat-file-attachment";
+
+    if (!attachment || !/^[a-f0-9]{64}$/i.test(String(attachment.token || ""))) {
+        placeholder.textContent = "Attachment unavailable";
+        return placeholder;
+    }
+
+    const peer = window.chatUser || "";
+    if (!peer) {
+        placeholder.textContent = "Attachment unavailable";
+        return placeholder;
+    }
+
+    const url = `/api/chat/${encodeURIComponent(peer)}/attachment/${encodeURIComponent(attachment.token)}`;
+    const kind = attachment.kind || "file";
+
+    if (kind === "image" || kind === "gif") {
+        const image = document.createElement("img");
+        image.className = "chat-attachment-image";
+        image.src = `${url}?inline=1`;
+        image.alt = attachment.name || "Shared image";
+        image.loading = "lazy";
+        image.onerror = () => {
+            image.replaceWith(document.createTextNode("Image unavailable"));
+        };
+        return image;
+    }
+
+    if (kind === "video") {
+        const video = document.createElement("video");
+        video.className = "chat-attachment-video";
+        video.src = `${url}?inline=1`;
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        return video;
+    }
+
+    if (kind === "voice" || kind === "audio") {
+        const audio = document.createElement("audio");
+        audio.className = "chat-voice-note";
+        audio.src = `${url}?inline=1`;
+        audio.controls = true;
+        audio.preload = "metadata";
+        return audio;
+    }
+
+    const link = document.createElement("a");
+    link.className = "chat-file-download";
+    link.href = url;
+    link.textContent = `↓ ${attachment.name || "Download file"}`;
+    link.title = attachment.name || "Download attachment";
+    return link;
+}
+
 function renderMessage(message){
 
     const wrapper =
@@ -836,8 +912,21 @@ function renderMessage(message){
 
     const text =
     (message.content || "").trim();
+const attachmentPrefix = "__LIONEX_ATTACHMENT__:";
+let attachment = null;
+if (text.startsWith(attachmentPrefix)) {
+    try {
+        attachment = JSON.parse(text.slice(attachmentPrefix.length));
+    } catch (error) {
+        attachment = { kind: "invalid" };
+    }
+}
 
-    /* ==========================================
+
+    if (attachment) {
+        content.appendChild(renderChatAttachment(attachment));
+    } else {
+/* ==========================================
        GIPHY GIF
     ========================================== */
 
@@ -935,6 +1024,8 @@ function renderMessage(message){
 
         content.textContent =
         text;
+
+    }
 
     }
 
@@ -1093,6 +1184,257 @@ async function sendMsg(){
     }
 
 }
+
+
+// ==========================================
+// CHAT FILE UPLOADS
+// ==========================================
+const chatFileInput = document.getElementById("chat-file-input");
+const chatAttachButton = document.getElementById("attach-btn");
+const chatUploadStatus = document.getElementById("chat-upload-status");
+const chatVoiceButton = document.getElementById("voice-btn");
+const chatVoicePreview = document.getElementById("chat-voice-preview");
+const chatVoicePreviewAudio = document.getElementById("chat-voice-preview-audio");
+const chatSendVoiceButton = document.getElementById("send-voice-note");
+const chatCancelVoiceButton = document.getElementById("cancel-voice-note");
+const CHAT_FILE_MAX_BYTES = 25 * 1024 * 1024;
+
+function setChatUploadStatus(message, isError = false) {
+    if (!chatUploadStatus) return;
+    chatUploadStatus.textContent = message || "";
+    chatUploadStatus.hidden = !message;
+    chatUploadStatus.classList.toggle("is-error", Boolean(isError));
+}
+
+async function uploadChatFile(file, kind = "file") {
+    const peer = window.chatUser || "";
+    if (!peer) throw new Error("Open a conversation before sending an attachment.");
+    if (!file || !file.size) throw new Error("The selected file is empty.");
+    if (file.size > CHAT_FILE_MAX_BYTES) {
+        throw new Error("Each attachment must be 25 MiB or smaller.");
+    }
+
+    const form = new FormData();
+    form.append("file", file, file.name);
+    form.append("kind", kind);
+
+    setChatUploadStatus(`Uploading ${file.name}…`);
+
+    const response = await fetch(
+        `/api/chat/${encodeURIComponent(peer)}/upload`,
+        {
+            method: "POST",
+            body: form,
+            credentials: "same-origin"
+        }
+    );
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(result.error || `Upload failed (${response.status}).`);
+    }
+
+    if (typeof loadMessages === "function") {
+        await loadMessages();
+    }
+
+    setChatUploadStatus(`Sent: ${file.name}`);
+    return result;
+}
+
+if (chatAttachButton && chatFileInput) {
+    chatAttachButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        chatFileInput.click();
+    });
+}
+
+if (chatFileInput) {
+    chatFileInput.addEventListener("change", async () => {
+        const selectedFiles = Array.from(chatFileInput.files || []);
+        chatFileInput.value = "";
+        if (!selectedFiles.length) return;
+
+        for (const file of selectedFiles) {
+            try {
+                await uploadChatFile(file, "file");
+            } catch (error) {
+                setChatUploadStatus(error.message || "Upload failed.", true);
+                console.error("Lionex chat upload:", error);
+                break;
+            }
+        }
+    });
+}
+
+// ==========================================
+// VOICE NOTES: RECORD -> PREVIEW -> SEND
+// ==========================================
+let chatMediaRecorder = null;
+let chatVoiceStream = null;
+let chatVoiceChunks = [];
+let chatPendingVoiceBlob = null;
+let chatVoiceObjectUrl = null;
+
+function clearChatVoicePreview() {
+    if (chatVoicePreviewAudio) {
+        chatVoicePreviewAudio.pause();
+        chatVoicePreviewAudio.removeAttribute("src");
+        chatVoicePreviewAudio.load();
+    }
+
+    if (chatVoiceObjectUrl) {
+        URL.revokeObjectURL(chatVoiceObjectUrl);
+        chatVoiceObjectUrl = null;
+    }
+
+    chatPendingVoiceBlob = null;
+    if (chatVoicePreview) chatVoicePreview.hidden = true;
+}
+
+function stopChatVoiceStream() {
+    if (chatVoiceStream) {
+        chatVoiceStream.getTracks().forEach(track => track.stop());
+        chatVoiceStream = null;
+    }
+
+    if (chatVoiceButton) {
+        chatVoiceButton.classList.remove("is-recording");
+        chatVoiceButton.title = "Voice Message";
+        chatVoiceButton.setAttribute("aria-label", "Record voice note");
+    }
+}
+
+async function toggleChatVoiceRecording() {
+    if (chatMediaRecorder && chatMediaRecorder.state === "recording") {
+        chatMediaRecorder.stop();
+        return;
+    }
+
+    if (!window.chatUser) {
+        setChatUploadStatus("Open a conversation before recording.", true);
+        return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        setChatUploadStatus("Voice recording is not supported in this browser.", true);
+        return;
+    }
+
+    clearChatVoicePreview();
+
+    try {
+        chatVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chatVoiceChunks = [];
+
+        const supportedTypes = [
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/mp4",
+            "audio/ogg;codecs=opus"
+        ];
+        const supportedType = supportedTypes.find(type =>
+            MediaRecorder.isTypeSupported(type)
+        );
+
+        chatMediaRecorder = supportedType
+            ? new MediaRecorder(chatVoiceStream, { mimeType: supportedType })
+            : new MediaRecorder(chatVoiceStream);
+
+        chatMediaRecorder.addEventListener("dataavailable", event => {
+            if (event.data && event.data.size) {
+                chatVoiceChunks.push(event.data);
+            }
+        });
+
+        chatMediaRecorder.addEventListener("stop", () => {
+            const mime = chatMediaRecorder?.mimeType || "audio/webm";
+            chatPendingVoiceBlob = new Blob(chatVoiceChunks, { type: mime });
+            stopChatVoiceStream();
+
+            if (!chatPendingVoiceBlob.size) {
+                setChatUploadStatus("No audio was recorded.", true);
+                return;
+            }
+
+            if (chatPendingVoiceBlob.size > CHAT_FILE_MAX_BYTES) {
+                setChatUploadStatus("Recording exceeds 25 MiB. Record a shorter note.", true);
+            } else {
+                setChatUploadStatus("");
+            }
+
+            if (chatVoicePreviewAudio && chatVoicePreview) {
+                chatVoiceObjectUrl = URL.createObjectURL(chatPendingVoiceBlob);
+                chatVoicePreviewAudio.src = chatVoiceObjectUrl;
+                chatVoicePreview.hidden = false;
+            }
+        }, { once: true });
+
+        chatMediaRecorder.start();
+        chatVoiceButton?.classList.add("is-recording");
+        if (chatVoiceButton) {
+            chatVoiceButton.title = "Stop recording";
+            chatVoiceButton.setAttribute("aria-label", "Stop recording");
+        }
+        setChatUploadStatus("Recording… click the microphone again to stop.");
+    } catch (error) {
+        stopChatVoiceStream();
+        setChatUploadStatus(
+            error.name === "NotAllowedError"
+                ? "Microphone permission was denied."
+                : "Could not access the microphone.",
+            true
+        );
+        console.error("Lionex voice recording:", error);
+    }
+}
+
+if (chatVoiceButton) {
+    chatVoiceButton.addEventListener("click", toggleChatVoiceRecording);
+}
+
+if (chatSendVoiceButton) {
+    chatSendVoiceButton.addEventListener("click", async () => {
+        if (!chatPendingVoiceBlob) return;
+
+        const mime = (chatPendingVoiceBlob.type || "audio/webm").split(";")[0];
+        let extension = "webm";
+        if (mime === "audio/mp4") extension = "m4a";
+        else if (mime === "audio/ogg") extension = "ogg";
+        else if (mime === "audio/wav") extension = "wav";
+        else if (mime === "audio/mpeg") extension = "mp3";
+
+        const voiceFile = new File(
+            [chatPendingVoiceBlob],
+            `voice-note-${Date.now()}.${extension}`,
+            { type: mime }
+        );
+
+        chatSendVoiceButton.disabled = true;
+        try {
+            await uploadChatFile(voiceFile, "voice");
+            clearChatVoicePreview();
+        } catch (error) {
+            setChatUploadStatus(error.message || "Voice note upload failed.", true);
+            console.error("Lionex voice upload:", error);
+        } finally {
+            chatSendVoiceButton.disabled = false;
+        }
+    });
+}
+
+if (chatCancelVoiceButton) {
+    chatCancelVoiceButton.addEventListener("click", () => {
+        clearChatVoicePreview();
+        stopChatVoiceStream();
+        setChatUploadStatus("");
+    });
+}
+
+window.addEventListener("beforeunload", () => {
+    stopChatVoiceStream();
+    if (chatVoiceObjectUrl) URL.revokeObjectURL(chatVoiceObjectUrl);
+});
 
 let typingTimeout;
 
