@@ -45,6 +45,22 @@ def fetch_call_record(call_id):
         ).fetchone()
 
 
+def touch_user_last_seen(username):
+    """Persist activity for a registered, authenticated socket user."""
+    try:
+        with get_db() as conn:
+            result = conn.execute("""
+                UPDATE users
+                SET last_seen = CURRENT_TIMESTAMP::text
+                WHERE username = %s
+            """, (username,))
+            if result.rowcount == 0:
+                print("[PRESENCE] No user row updated for:", username)
+    except Exception as exc:
+        # Presence persistence must not crash Socket.IO event handling.
+        print("[PRESENCE] Could not save last_seen:", exc)
+
+
 def register_call_events(socketio):
 
     # 
@@ -78,6 +94,8 @@ def register_call_events(socketio):
             print("Ignoring unregistered socket")
             print("================================")
             return
+
+        touch_user_last_seen(username)
 
         if users.get(username) == sid:
             del users[username]
@@ -118,6 +136,8 @@ def register_call_events(socketio):
 
         users[username] = request.sid
         sid_to_user[request.sid] = username
+
+        touch_user_last_seen(username)
 
         print("\n========== REGISTER ==========")
         print("Username :", username)

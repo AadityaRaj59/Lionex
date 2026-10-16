@@ -1044,6 +1044,25 @@ def lionex_ai_worker():
                     conn.close()
                 except Exception as e:
                     print("Close error:", e)
+def _touch_last_seen(username):
+    """Save the current server timestamp for an authenticated account."""
+    conn = db()
+    try:
+        row = conn.execute("""
+            UPDATE users
+            SET last_seen = CURRENT_TIMESTAMP::text
+            WHERE username = %s
+            RETURNING username, last_seen
+        """, (username,)).fetchone()
+        conn.commit()
+        return row
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 # LOGIN
 @app.route("/", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
@@ -1160,6 +1179,10 @@ def login():
 
         session.clear()
         session["user"] = username
+        try:
+            _touch_last_seen(username)
+        except Exception as exc:
+            print("[PRESENCE] Login timestamp update failed:", exc)
         return redirect(url_for("dashboard"))
 
     return render_template("login.html")
@@ -2938,6 +2961,12 @@ def forgot_password():
 #  LOGOUT 
 @app.route("/logout", methods=["POST"])
 def logout():
+    username = session.get("user")
+    if username:
+        try:
+            _touch_last_seen(username)
+        except Exception as exc:
+            print("[PRESENCE] Logout timestamp update failed:", exc)
     session.clear()
     return redirect(url_for("login"))
 
@@ -3907,7 +3936,8 @@ def chat_home():
                     user["last_seen"]
                 )
 
-                diff = datetime.now() - last_seen
+                now = datetime.now(last_seen.tzinfo) if last_seen.tzinfo else datetime.now()
+                diff = now - last_seen
 
                 online = diff < timedelta(minutes=2)
 
@@ -4020,7 +4050,8 @@ def chat_user(user2):
                     user["last_seen"]
                 )
 
-                diff = datetime.now() - last_seen
+                now = datetime.now(last_seen.tzinfo) if last_seen.tzinfo else datetime.now()
+                diff = now - last_seen
 
                 if diff < timedelta(hours=1):
 
@@ -4094,7 +4125,8 @@ def chat_user(user2):
                 target_user["last_seen"]
             )
 
-            diff = datetime.now() - last_seen
+            now = datetime.now(last_seen.tzinfo) if last_seen.tzinfo else datetime.now()
+            diff = now - last_seen
 
             if diff < timedelta(hours=1):
 

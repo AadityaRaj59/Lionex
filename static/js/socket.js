@@ -83,7 +83,7 @@ if (typeof io === "undefined") {
                 // Keep the server-rendered last-seen text instead of
                 // replacing it with "Offline" on every presence broadcast.
                 if (chatStatus.textContent.trim() === "Online") {
-                    chatStatus.textContent = "Offline";
+                    chatStatus.textContent = "Last seen just now";
                 }
             }
 
@@ -130,9 +130,9 @@ if (typeof io === "undefined") {
             if (time) {
 
                 if (online) {
-
                     time.textContent = "Now";
-
+                } else if (time.textContent.trim() === "Now") {
+                    time.textContent = "Just now";
                 }
 
             }
