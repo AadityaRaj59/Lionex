@@ -42,6 +42,7 @@
 
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/+esm"></script>
 </head>
 
 <body>
@@ -541,10 +542,7 @@
                     id="emoji-page"
                 >
 
-                    <div
-                        id="emoji-grid"
-                        class="emoji-grid"
-                    ></div>
+                    <emoji-picker id="lionex-emoji-picker"></emoji-picker>
 
                 </div>
 
@@ -1268,55 +1266,23 @@ async function checkTyping(){
 }
 
 /* ==========================================
-   EMOJI PICKER
+   FULL UNICODE EMOJI PICKER
 ========================================== */
 
-const emojiGrid =
-document.getElementById("emoji-grid");
+const fullEmojiPicker = document.getElementById("lionex-emoji-picker");
 
-const emojiSearch =
-document.getElementById("drawer-search");
+if (fullEmojiPicker) {
+    fullEmojiPicker.addEventListener("emoji-click", (event) => {
+        const emoji = event.detail.unicode;
+        if (!emoji || !input) return;
 
-const emojis = `                                                                                                  ⭐                                              ⌚            `.split(" ");
+        input.value += emoji;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
 
-function loadEmojiPicker(){
-
-    if(!emojiGrid) return;
-
-    emojiGrid.innerHTML = "";
-
-    emojis.forEach(emoji=>{
-
-        const item =
-        document.createElement("div");
-
-        item.className =
-        "emoji-item";
-
-        item.textContent =
-        emoji;
-
-        item.addEventListener("click",()=>{
-
-            input.value += emoji;
-
-            input.focus();
-
-            if(drawer){
-
-                drawer.classList.add("hidden");
-
-            }
-
-        });
-
-        emojiGrid.appendChild(item);
-
+        if (drawer) drawer.classList.add("hidden");
     });
-
 }
-
-loadEmojiPicker();
 
 /* ==========================================
    GIPHY
@@ -1365,37 +1331,6 @@ async function loadTrendingGifs(){
         };
 
         gifGrid.appendChild(img);
-
-    });
-
-}
-
-if(emojiSearch){
-
-    emojiSearch.addEventListener("input",()=>{
-
-        const q = emojiSearch.value.trim();
-
-        document
-        .querySelectorAll(".emoji-item")
-        .forEach(item=>{
-
-            if(q===""){
-
-                item.style.display="flex";
-
-            }
-
-            else{
-
-                item.style.display=
-                item.textContent.includes(q)
-                ?"flex"
-                :"none";
-
-            }
-
-        });
 
     });
 

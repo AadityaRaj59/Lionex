@@ -3151,3 +3151,19 @@ input:focus-visible {
 
 }
 /* ===== END LIONEX DM PERMANENT ICON FIX ===== */
+
+/* Lionex full Unicode emoji picker */
+emoji-picker#lionex-emoji-picker {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: min(360px, 55vh);
+    --emoji-size: 1.45rem;
+    --num-columns: 8;
+    --background: var(--chat-panel, #ffffff);
+    --border-color: transparent;
+    --input-border-color: #d1d5db;
+    --category-emoji-size: 1.2rem;
+    --indicator-color: #111827;
+    --button-hover-background: rgba(128, 128, 128, 0.15);
+}
