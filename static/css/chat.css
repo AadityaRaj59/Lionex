@@ -3083,3 +3083,46 @@ input:focus-visible {
         object-fit: contain;
     }
 }
+
+
+/* ===== LIONEX DESKTOP COMPOSER ICON FIX ===== */
+@media (min-width: 769px) {
+    .message-bar button.composer-btn {
+        color: #f5f3ff !important;
+        background: #1b1b23 !important;
+        border-color: rgba(255,255,255,.09) !important;
+    }
+
+    .message-bar button.composer-btn svg {
+        width: 22px !important;
+        height: 22px !important;
+        color: #f5f3ff !important;
+        stroke: #f5f3ff !important;
+        fill: none !important;
+    }
+
+    .message-bar button.composer-btn svg path,
+    .message-bar button.composer-btn svg circle,
+    .message-bar button.composer-btn svg rect {
+        stroke: #f5f3ff !important;
+        fill: none !important;
+    }
+
+    .message-bar button.send-btn {
+        color: #ffffff !important;
+        background: #8065ff !important;
+        border: 0 !important;
+    }
+
+    .message-bar button.send-btn svg {
+        width: 23px !important;
+        height: 23px !important;
+        stroke: #ffffff !important;
+        fill: none !important;
+    }
+
+    .message-bar button.send-btn svg path:first-child {
+        fill: #ffffff !important;
+    }
+}
+/* ===== END DESKTOP COMPOSER ICON FIX ===== */
