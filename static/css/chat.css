@@ -1728,6 +1728,8 @@ input,
          
     }
 
+}
+
 .emoji-grid{
 
     display:grid;
@@ -2778,10 +2780,6 @@ input:focus-visible {
     border-color: transparent;
 }
 
-.message-bar .send-btn svg path:first-child {
-    fill: currentColor;
-}
-
 .message-bar input {
     min-width: 0;
     height: 52px;
@@ -3010,11 +3008,7 @@ input:focus-visible {
         background: #8065ff !important;
     }
 
-    .message-bar .send-btn svg path:first-child {
-        fill: white;
-    }
-
-    .message-bar .composer-btn:hover {
+.message-bar .composer-btn:hover {
         background: #292532 !important;
     }
 
@@ -3063,11 +3057,7 @@ input:focus-visible {
         fill: none !important;
     }
 
-    .message-bar .send-btn svg path:first-child {
-        fill: #fff !important;
-    }
-
-    .message-bar .composer-btn:hover {
+.message-bar .composer-btn:hover {
         background: #292532 !important;
         border-color: rgba(139,115,255,.5) !important;
     }
@@ -3085,44 +3075,87 @@ input:focus-visible {
 }
 
 
-/* ===== LIONEX DESKTOP COMPOSER ICON FIX ===== */
+/* ===== LIONEX DM SVG ICON FIX ===== */
 @media (min-width: 769px) {
     .message-bar button.composer-btn {
         color: #f5f3ff !important;
         background: #1b1b23 !important;
-        border-color: rgba(255,255,255,.09) !important;
+        border: 1px solid rgba(255,255,255,.09) !important;
     }
 
     .message-bar button.composer-btn svg {
+        display: block !important;
         width: 22px !important;
         height: 22px !important;
-        color: #f5f3ff !important;
-        stroke: #f5f3ff !important;
-        fill: none !important;
+        overflow: visible !important;
     }
 
     .message-bar button.composer-btn svg path,
     .message-bar button.composer-btn svg circle,
     .message-bar button.composer-btn svg rect {
         stroke: #f5f3ff !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
         fill: none !important;
     }
 
     .message-bar button.send-btn {
-        color: #ffffff !important;
+        color: #fff !important;
         background: #8065ff !important;
         border: 0 !important;
     }
 
     .message-bar button.send-btn svg {
+        display: block !important;
         width: 23px !important;
         height: 23px !important;
-        stroke: #ffffff !important;
+        overflow: visible !important;
+    }
+
+    .message-bar button.send-btn svg path {
+        stroke: #fff !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+    }
+
+}
+/* ===== END LIONEX DM SVG ICON FIX ===== */
+
+
+/* ===== LIONEX DM PERMANENT ICON FIX ===== */
+@media (min-width: 769px) {
+    .message-bar button.composer-btn svg path,
+    .message-bar button.composer-btn svg circle,
+    .message-bar button.composer-btn svg rect {
+        stroke: #f5f3ff !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
         fill: none !important;
     }
 
-    .message-bar button.send-btn svg path:first-child {
-        fill: #ffffff !important;
+    .message-bar button.send-btn {
+        color: #fff !important;
+        background: #8065ff !important;
+        border: 0 !important;
     }
+
+    .message-bar button.send-btn svg {
+        display: block !important;
+        width: 23px !important;
+        height: 23px !important;
+        overflow: visible !important;
+    }
+
+    .message-bar button.send-btn svg path {
+        stroke: #fff !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+        fill: none !important;
+    }
+
 }
-/* ===== END DESKTOP COMPOSER ICON FIX ===== */
+/* ===== END LIONEX DM PERMANENT ICON FIX ===== */
