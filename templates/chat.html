@@ -152,44 +152,16 @@
         >
 
 <div class="friend-avatar">
-
-    {% if f.profile_picture %}
-
+    {% if f.profile_pic %}
         <img
-            src="{{ f.profile_picture }}"
+            src="{{ f.profile_pic }}"
             alt="{{ f.username }}"
+            loading="lazy"
+            onerror="this.remove(); this.parentElement.textContent='{{ f.username[0]|upper }}';"
         >
-
-    {% elif f.profile_photo %}
-
-        <img
-            src="{{ f.profile_photo }}"
-            alt="{{ f.username }}"
-        >
-
-    {% elif f.avatar %}
-
-        <img
-            src="{{ f.avatar }}"
-            alt="{{ f.username }}"
-        >
-
     {% else %}
-
-        <span>
-
-            {{ f.username[0]|upper }}
-
-        </span>
-
+        <span>{{ f.username[0]|upper }}</span>
     {% endif %}
-
-    {% if f.online %}
-
-        <span class="online-dot"></span>
-
-    {% endif %}
-
 </div>
 
             <div class="friend-content">
@@ -659,19 +631,15 @@
 
     <div class="details-header">
 
-        <div class="details-avatar">
+        <div class="details-avatar" id="details-avatar">
 
             {{ user2[0]|upper }}
 
         </div>
 
-        <h2>
+        <h2 id="details-name">{{ user2 }}</h2>
 
-            {{ user2 }}
-
-        </h2>
-
-        <span class="details-status">
+        <span class="details-status" id="details-status">
 
             {% if online %}
                 ● Online
@@ -689,11 +657,7 @@
 
         <h3>About</h3>
 
-        <p>
-
-            No bio available.
-
-        </p>
+        <p id="details-bio">No bio available.</p>
 
     </div>
 
@@ -701,18 +665,13 @@
 
         <h3>Shared Media</h3>
 
-        <div class="media-grid">
-
-            <div class="media-card"></div>
-            <div class="media-card"></div>
-            <div class="media-card"></div>
-            <div class="media-card"></div>
-            <div class="media-card"></div>
-            <div class="media-card"></div>
-
+        <div class="media-grid" id="details-media-grid">
+            <div class="empty-details">Open Details to load shared media</div>
         </div>
 
     </div>
+
+
 
     <div class="details-section">
 
@@ -1308,14 +1267,36 @@ async function loadTrendingGifs(){
         const img =
         document.createElement("img");
 
-        img.src =
-        gif.images.fixed_width.url;
+        // Keep grid previews static to avoid decoding every animation.
+        const stillUrl =
+            gif.images.fixed_width_still?.url ||
+            gif.images.original_still?.url ||
+            gif.images.fixed_width.url;
 
-        img.className =
-        "gif-item";
+        const animatedUrl =
+            gif.images.fixed_width?.url ||
+            gif.images.original?.url;
 
-        img.loading =
-        "lazy";
+        img.src = stillUrl;
+        img.dataset.still = stillUrl;
+        img.dataset.animated = animatedUrl || "";
+        img.className = "gif-item";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.fetchPriority = "low";
+
+        // Animate only the thumbnail currently under the pointer.
+        img.addEventListener("pointerenter", () => {
+            if (img.dataset.animated) {
+                img.src = img.dataset.animated;
+            }
+        });
+
+        img.addEventListener("pointerleave", () => {
+            if (img.dataset.still) {
+                img.src = img.dataset.still;
+            }
+        });
 
         img.onclick = ()=>{
 
@@ -1420,6 +1401,98 @@ if(user2){
    DETAILS PANEL
 ========================================== */
 
+
+async function loadChatDetails() {
+    const nameEl = document.getElementById("details-name");
+    const avatarEl = document.getElementById("details-avatar");
+    const statusEl = document.getElementById("details-status");
+    const bioEl = document.getElementById("details-bio");
+    const grid = document.getElementById("details-media-grid");
+
+    if (!window.chatUser || !grid) return;
+
+    bioEl.textContent = "Loading…";
+    grid.textContent = "Loading shared media…";
+
+    try {
+        const response = await fetch(
+            `/api/chat/${encodeURIComponent(window.chatUser)}/details`,
+            { credentials: "same-origin" }
+        );
+        if (!response.ok) throw new Error("Could not load profile");
+        const profile = await response.json();
+
+        nameEl.textContent = profile.name || profile.username || window.chatUser;
+        statusEl.textContent = profile.online
+            ? "● Online"
+            : (profile.last_seen ? `Last seen: ${profile.last_seen}` : "Offline");
+        bioEl.textContent = profile.bio || "No bio available.";
+
+        avatarEl.replaceChildren();
+        if (profile.profile_pic) {
+            const img = document.createElement("img");
+            img.src = profile.profile_pic;
+            img.alt = "";
+            img.loading = "lazy";
+            img.onerror = () => {
+                avatarEl.textContent = (profile.name || window.chatUser || "?")
+                    .charAt(0).toUpperCase();
+            };
+            avatarEl.appendChild(img);
+        } else {
+            avatarEl.textContent = (profile.name || window.chatUser || "?")
+                .charAt(0).toUpperCase();
+        }
+    } catch (error) {
+        bioEl.textContent = "Unable to load profile details.";
+        console.error("Chat details error:", error);
+    }
+
+    try {
+        const response = await fetch(
+            `/api/chat/${encodeURIComponent(window.chatUser)}/shared-media`,
+            { credentials: "same-origin" }
+        );
+        if (!response.ok) throw new Error("Could not load shared media");
+        const result = await response.json();
+        grid.replaceChildren();
+
+        if (!result.media || result.media.length === 0) {
+            grid.textContent = "No shared media yet";
+            return;
+        }
+
+        for (const item of result.media) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "media-card";
+            card.title = "Open shared media";
+
+            let preview;
+            if (item.type === "video") {
+                preview = document.createElement("video");
+                preview.muted = true;
+                preview.preload = "metadata";
+            } else {
+                preview = document.createElement("img");
+                preview.loading = "lazy";
+                preview.alt = "Shared media";
+            }
+
+            preview.src = item.url;
+            preview.onerror = () => card.remove();
+            card.appendChild(preview);
+            card.addEventListener("click", () => {
+                window.open(item.url, "_blank", "noopener,noreferrer");
+            });
+            grid.appendChild(card);
+        }
+    } catch (error) {
+        grid.textContent = "Unable to load shared media.";
+        console.error("Shared media error:", error);
+    }
+}
+
 const detailsPanel = document.getElementById("details-panel");
 
 const openDetails = document.getElementById("open-details");
@@ -1429,9 +1502,8 @@ const closeDetails = document.getElementById("close-details");
 if(detailsPanel && openDetails){
 
     openDetails.onclick = () => {
-
         detailsPanel.classList.add("show");
-
+        loadChatDetails();
     };
 
 }
@@ -1460,6 +1532,22 @@ document.addEventListener("keydown", (e) => {
 window.currentUser = "{{ session['user'] }}";
 window.chatUser = "{{ user2 }}";
 window.chatAvatar = "{{ profile_photo if profile_photo else '' }}";
+
+async function pingPresence() {
+    try {
+        await fetch("/api/ping", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+    } catch (error) {
+        console.debug("Presence heartbeat failed:", error);
+    }
+}
+
+pingPresence();
+setInterval(pingPresence, 30000);
+
 
 const chatStatus = document.getElementById("chat-status");
 

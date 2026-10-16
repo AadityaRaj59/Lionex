@@ -3825,24 +3825,34 @@ def delete_chat(chat_id):
 #  GET MESSAGES 
 @app.route("/api/ping")
 def ping():
-
     if "user" not in session:
-        return {"ok": False}
+        return {"ok": False, "reason": "login_required"}, 401
 
+    username = session["user"]
     conn = db()
+    try:
+        row = conn.execute("""
+            UPDATE users
+            SET last_seen = CURRENT_TIMESTAMP::text
+            WHERE username = %s
+            RETURNING username, last_seen
+        """, (username,)).fetchone()
 
-    conn.execute("""
-        UPDATE users
-        SET last_seen=CURRENT_TIMESTAMP
-        WHERE username=%s
-    """, (
-        session["user"],
-    ))
+        if not row:
+            conn.rollback()
+            return {"ok": False, "reason": "user_not_found"}, 404
 
-    conn.commit()
-    conn.close()
-
-    return {"ok": True}
+        conn.commit()
+        return {
+            "ok": True,
+            "username": row["username"],
+            "last_seen": row["last_seen"]
+        }
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     
 @app.route("/chat")
 def chat_home():
@@ -4225,6 +4235,146 @@ def get_messages(user2):
         "messages": messages
     }  
     
+
+
+# ==========================================
+# CHAT DETAILS AND SHARED MEDIA API
+# ==========================================
+
+@app.route("/api/chat/<user2>/details")
+def chat_details_api(user2):
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    me = session["user"]
+    if user2 == me:
+        return {"error": "invalid conversation"}, 400
+
+    conn = db()
+    try:
+        u1, u2 = sorted([me, user2])
+        allowed = conn.execute("""
+            SELECT 1 FROM connections
+            WHERE user1=%s AND user2=%s
+        """, (u1, u2)).fetchone()
+
+        if not allowed:
+            return {"error": "conversation not authorized"}, 403
+
+        target = conn.execute("""
+            SELECT username, name, profile_pic, bio, last_seen, deleted
+            FROM users
+            WHERE username=%s
+        """, (user2,)).fetchone()
+
+        if not target or target.get("deleted"):
+            return {"error": "user not found"}, 404
+
+        from routes.call import users as socket_users
+        ai_citizens = {"nova", "atlas", "twinkle", "rogue"}
+        online = (
+            user2 in socket_users
+            or user2.lower() in ai_citizens
+        )
+
+        return {
+            "username": target["username"],
+            "name": target.get("name") or target["username"],
+            "profile_pic": target.get("profile_pic") or "",
+            "bio": target.get("bio") or "",
+            "online": online,
+            "last_seen": target.get("last_seen") or ""
+        }
+    finally:
+        conn.close()
+
+
+@app.route("/api/chat/<user2>/shared-media")
+def chat_shared_media_api(user2):
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    me = session["user"]
+    if user2 == me:
+        return {"error": "invalid conversation"}, 400
+
+    conn = db()
+    try:
+        u1, u2 = sorted([me, user2])
+        allowed = conn.execute("""
+            SELECT 1 FROM connections
+            WHERE user1=%s AND user2=%s
+        """, (u1, u2)).fetchone()
+
+        if not allowed:
+            return {"error": "conversation not authorized"}, 403
+
+        rows = conn.execute("""
+            SELECT id, sender, receiver, content, created_at,
+                   sender_deleted, receiver_deleted, deleted_for_everyone
+            FROM messages
+            WHERE (
+                sender=%s AND receiver=%s
+                AND COALESCE(sender_deleted, 0)=0
+            ) OR (
+                sender=%s AND receiver=%s
+                AND COALESCE(receiver_deleted, 0)=0
+            )
+            ORDER BY id DESC
+            LIMIT 300
+        """, (me, user2, user2, me)).fetchall()
+
+        import re
+        from urllib.parse import urlparse
+
+        media = []
+        seen_urls = set()
+
+        for row in rows:
+            if row.get("deleted_for_everyone"):
+                continue
+
+            try:
+                content = (decrypt_text(row["content"]) or "").strip()
+            except Exception:
+                continue
+
+            # The existing chat stores media as a URL in message content.
+            if not content or len(content) > 4096:
+                continue
+
+            parsed = urlparse(content)
+            if parsed.scheme not in ("http", "https") and not content.startswith("/static/uploads/"):
+                continue
+
+            path = parsed.path.lower()
+            is_gif = (
+                "giphy.com" in parsed.netloc.lower()
+                or path.endswith(".gif")
+            )
+            is_image = bool(re.search(r"\.(png|jpe?g|webp|avif)$", path))
+            is_video = bool(re.search(r"\.(mp4|webm|mov)$", path))
+
+            if not (is_gif or is_image or is_video):
+                continue
+            if content in seen_urls:
+                continue
+
+            seen_urls.add(content)
+            media.append({
+                "id": row["id"],
+                "url": content,
+                "type": "video" if is_video else ("gif" if is_gif else "image"),
+                "created_at": str(row["created_at"]) if row.get("created_at") else ""
+            })
+
+            if len(media) >= 24:
+                break
+
+        return {"media": media}
+    finally:
+        conn.close()
+
 
 #  SEND MESSAGE 
 @app.route("/api/send-message", methods=["POST"])

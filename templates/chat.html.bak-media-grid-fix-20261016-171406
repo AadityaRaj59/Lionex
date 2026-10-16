@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+    LIONEX Chat
+</title>
+
+<link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+>
+
+<link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/chat.css') }}?v=dmfix3"
+>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/call.css') }}"
+>
+
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/+esm"></script>
+</head>
+
+<body>
+
+<div class="background-overlay"></div>
+
+<div class="app">
+
+<!-- =======================================================
+     SIDEBAR
+======================================================= -->
+
+<aside class="sidebar">
+
+<div class="sidebar-top">
+
+    <a
+        href="/dashboard"
+        class="logo"
+    >
+        LIONEX
+    </a>
+
+    <div class="sidebar-actions">
+
+        <button
+            class="compose-btn"
+            title="New Conversation"
+            onclick="openNewConversation()"
+        >
+
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+
+                <path
+                    d="M12 5V19M5 12H19"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div class="search-box">
+
+    <svg
+        class="search-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+    >
+
+        <circle
+            cx="11"
+            cy="11"
+            r="7"
+            stroke="currentColor"
+            stroke-width="2"
+        />
+
+        <path
+            d="M20 20L16.6 16.6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+        />
+
+    </svg>
+
+    <input
+        type="text"
+        placeholder="Search conversations..."
+    >
+    
+    </div>
+
+    <div class="chat-tabs" id="chat-filters">
+        <button class="tab active" type="button" data-filter="all">All</button>
+        <button class="tab" type="button" data-filter="unread">Unread</button>
+        <button class="tab" type="button" data-filter="ai">AI</button>
+        <button class="tab" type="button" data-filter="archived" disabled title="Archive support not available yet">Archived</button>
+    </div>
+
+    <div class="friends-list">
+
+    {% if friends %}
+
+        {% for f in friends %}
+
+        <a
+            href="/chat/{{ f.username }}"
+            class="friend-card {% if user2==f.username %}active{% endif %}"
+            data-username="{{ f.username|lower }}"
+            data-name="{{ (f.name or f.username)|lower }}"
+            data-unread="{{ 1 if f.unread_count|default(0)|int > 0 else 0 }}"
+            data-ai="{{ 1 if f.username|lower in ['nova', 'atlas', 'twinkle', 'rogue', 'lionex_news', 'lionex_chat', 'lionex_code', 'lionex_visuals'] else 0 }}"
+        >
+
+<div class="friend-avatar">
+
+    {% if f.profile_picture %}
+
+        <img
+            src="{{ f.profile_picture }}"
+            alt="{{ f.username }}"
+        >
+
+    {% elif f.profile_photo %}
+
+        <img
+            src="{{ f.profile_photo }}"
+            alt="{{ f.username }}"
+        >
+
+    {% elif f.avatar %}
+
+        <img
+            src="{{ f.avatar }}"
+            alt="{{ f.username }}"
+        >
+
+    {% else %}
+
+        <span>
+
+            {{ f.username[0]|upper }}
+
+        </span>
+
+    {% endif %}
+
+    {% if f.online %}
+
+        <span class="online-dot"></span>
+
+    {% endif %}
+
+</div>
+
+            <div class="friend-content">
+
+                <div class="friend-header">
+
+                    <div class="friend-name">
+
+                        {{ f.name if f.name else f.username }}
+
+                    </div>
+
+                    <div class="friend-time">
+
+                        {% if f.last_seen=="today" %}
+                            Now
+                        {% elif f.last_seen=="yesterday" %}
+                            Yesterday
+                        {% else %}
+                            {{ f.last_seen }}
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+<div class="friend-preview">
+
+    {% if f.last_message %}
+
+        {{ f.last_message }}
+
+    {% else %}
+
+        Start a conversation...
+
+    {% endif %}
+
+</div>
+
+{% if f.unread_count and f.unread_count > 0 %}
+
+<div class="unread-badge">
+
+    {{ f.unread_count }}
+
+</div>
+
+{% endif %}
+
+
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+
+            No Conversations Yet
+
+        </div>
+
+    {% endif %}
+
+    </div>
+
+
+</aside>
+
+<!-- =======================================================
+     CHAT PANEL STARTS HERE
+======================================================= -->
+
+<main class="chat-section">
+
+{% if user2 %}
+
+<!-- ===========================================
+     CHAT HEADER
+=========================================== -->
+
+<header class="chat-header">
+
+    <div
+        class="chat-user"
+        id="open-details"
+    >
+
+        <div class="chat-avatar">
+
+            {% if profile_photo %}
+
+                <img
+                    src="{{ profile_photo }}"
+                    alt="{{ user2 }}"
+                >
+
+            {% else %}
+
+                <span>
+
+                    {{ user2[0]|upper }}
+
+                </span>
+
+            {% endif %}
+
+            {% if online %}
+
+                <span class="online-dot"></span>
+
+            {% endif %}
+
+        </div>
+
+<div class="chat-user-info">
+
+    <h2>
+
+        {{ user2 }}
+
+    </h2>
+
+    <span id="chat-status">
+
+        {% if online %}
+
+            Online
+
+        {% else %}
+
+            {{ status }}
+
+        {% endif %}
+
+    </span>
+
+</div>
+
+    </div>
+
+<div class="chat-actions">
+
+    <!-- Search -->
+
+    <button
+        class="header-btn"
+        title="Search"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+        >
+
+            <circle
+                cx="11"
+                cy="11"
+                r="7"
+                stroke="currentColor"
+                stroke-width="2"
+            />
+
+            <path
+                d="M20 20L16.6 16.6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Voice Call -->
+
+<button
+    class="header-btn"
+    id="voice-call-btn"
+    title="Voice Call"
+    onclick="callUser()"
+>
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+        >
+
+            <path
+                d="M22 16.9v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.2 19a19.3 19.3 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.57 1.73l-1.3 1.3a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 1.73-.57l3 .5A2 2 0 0 1 22 16.9Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Video -->
+
+    <button
+        class="header-btn"
+        title="Video"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+        >
+
+            <rect
+                x="3"
+                y="6"
+                width="13"
+                height="12"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="2"
+            />
+
+            <path
+                d="M16 10L21 7V17L16 14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+            />
+
+        </svg>
+
+    </button>
+
+    <!-- Menu -->
+
+    <button
+        class="header-btn"
+        title="More"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+        >
+
+            <circle cx="12" cy="5" r="1.8"/>
+
+            <circle cx="12" cy="12" r="1.8"/>
+
+            <circle cx="12" cy="19" r="1.8"/>
+
+        </svg>
+
+    </button>
+
+</div>
+
+</header>
+
+<!-- =======================================================
+     CHAT LAYOUT
+======================================================= -->
+
+<div class="chat-layout">
+
+    <!-- ==========================================
+         CONVERSATION COLUMN
+    =========================================== -->
+
+    <section class="conversation-panel">
+
+        <!-- =====================
+             MESSAGE LIST
+        ====================== -->
+
+        <div
+            id="chat-box"
+            class="chat-box"
+        >
+
+            <!-- Messages injected by JavaScript -->
+
+        </div>
+
+        <div
+            id="typing-indicator"
+            class="typing-indicator"
+        ></div>
+
+        <!-- =======================================================
+             MESSAGE COMPOSER
+        ======================================================= -->
+
+        <div class="composer-wrapper">
+
+            <!-- ==========================================
+                 MEDIA DRAWER
+            =========================================== -->
+
+            <div
+                id="media-drawer"
+                class="media-drawer hidden"
+            >
+
+                <!-- Tabs -->
+
+                <div class="drawer-tabs">
+
+                    <button
+                        class="drawer-tab active"
+                        data-tab="emoji"
+                    >
+                         Emoji
+                    </button>
+
+                    <button
+                        class="drawer-tab"
+                        data-tab="gif"
+                    >
+                        GIF
+                    </button>
+
+                    <button
+                        class="drawer-tab"
+                        data-tab="sticker"
+                    >
+                        Sticker
+                    </button>
+
+                </div>
+
+                <!-- Search -->
+
+                <div class="drawer-search">
+
+                    <input
+                        id="drawer-search"
+                        type="text"
+                        placeholder="Search Emoji, GIFs or Stickers..."
+                    >
+
+                </div>
+
+                <!-- Emoji -->
+
+                <div
+                    class="drawer-page active"
+                    id="emoji-page"
+                >
+
+                    <emoji-picker id="lionex-emoji-picker"></emoji-picker>
+
+                </div>
+
+                <!-- GIF -->
+
+                <div
+                    class="drawer-page"
+                    id="gif-page"
+                >
+
+                    <div
+                        id="gif-grid"
+                        class="gif-grid"
+                    ></div>
+
+                </div>
+
+                <!-- Sticker -->
+
+                <div
+                    class="drawer-page"
+                    id="sticker-page"
+                >
+
+                    <div
+                        id="sticker-grid"
+                        class="sticker-grid"
+                    ></div>
+
+                </div>
+
+            </div>
+
+            <!-- ==========================================
+                 MESSAGE BAR
+            =========================================== -->
+
+            <div class="message-bar">
+
+                <button
+                    id="attach-btn"
+                    class="composer-btn"
+                    title="Attach"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg>
+                </button>
+
+                <button
+                    id="emoji-toggle"
+                    class="composer-btn"
+                    title="Emoji"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+                </button>
+
+                <input
+                    id="msg"
+                    type="text"
+                    placeholder="Type a message..."
+                    autocomplete="off"
+                    onkeydown="
+                    if(event.key==='Enter'){
+                        sendMsg();
+                    }
+                    "
+                >
+
+                <button
+                    id="voice-btn"
+                    class="composer-btn"
+                    title="Voice Message"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+                </button>
+
+                <button
+                    onclick="sendMsg()"
+                    class="send-btn"
+                    title="Send"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 2 9l9 4 4 9L22 2Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m22 2-11 11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ==========================================
+     DETAILS PANEL
+========================================== -->
+
+<aside
+    id="details-panel"
+    class="details-panel hidden-details"
+>
+
+    <div class="details-top">
+
+        <h3>Details</h3>
+
+        <button
+            id="close-details"
+            class="close-details"
+            type="button"
+        >
+            
+        </button>
+
+    </div>
+
+    <div class="details-header">
+
+        <div class="details-avatar" id="details-avatar">
+
+            {{ user2[0]|upper }}
+
+        </div>
+
+        <h2 id="details-name">{{ user2 }}</h2>
+
+        <span class="details-status" id="details-status">
+
+            {% if online %}
+                ● Online
+            {% else %}
+                {{ status }}
+            {% endif %}
+
+        </span>
+
+    </div>
+
+    <div class="details-divider"></div>
+
+    <div class="details-section">
+
+        <h3>About</h3>
+
+        <p id="details-bio">No bio available.</p>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Shared Media</h3>
+
+        <div class="media-grid" id="details-media-grid"><div class="empty-details">Open Details to load shared media</div></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+            <div class="media-card"></div>
+
+        </div>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Files</h3>
+
+        <div class="empty-details">
+
+            No shared files yet
+
+        </div>
+
+    </div>
+
+    <div class="details-section">
+
+        <h3>Links</h3>
+
+        <div class="empty-details">
+
+            No shared links
+
+        </div>
+
+    </div>
+
+    <div class="details-divider"></div>
+
+    <div class="details-section">
+
+        <button class="details-danger">
+
+            Block User
+
+        </button>
+
+    </div>
+
+</aside>
+
+{% else %}
+
+<!-- =======================================================
+     EMPTY CHAT
+======================================================= -->
+
+<div class="chat-home">
+
+    <div class="chat-home-content">
+
+        <h1>LIONEX</h1>
+
+        <p>
+
+            Select a conversation or start a new one.
+
+        </p>
+
+    </div>
+
+</div>
+{% endif %}
+
+{% include "components/call_modal.html" %}
+
+</main>
+
+</div>
+
+<script>
+const user2 = "{{ user2 or '' }}";
+
+let firstLoad = true;
+
+const chatBox =
+document.getElementById(
+    "chat-box"
+);
+
+const typingIndicator =
+document.getElementById(
+    "typing-indicator"
+);
+
+const input =
+document.getElementById(
+    "msg"
+);
+
+
+let lastMessageCount = 0;
+
+async function loadMessages(){
+
+    if(!user2 || !chatBox) return;
+
+    try{
+
+        const response = await fetch(`/api/messages/${user2}`);
+
+        const data = await response.json();
+
+        if(data.messages.length === lastMessageCount){
+
+            return;
+
+        }
+
+        lastMessageCount = data.messages.length;
+
+        const nearBottom =
+
+            chatBox.scrollHeight -
+
+            chatBox.scrollTop -
+
+            chatBox.clientHeight < 180;
+
+        chatBox.innerHTML = "";
+
+        data.messages.forEach(renderMessage);
+
+        if(firstLoad || nearBottom){
+
+            scrollBottom();
+
+            firstLoad = false;
+
+        }
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+    }
+
+}
+
+
+function renderMessage(message){
+
+    const wrapper =
+    document.createElement("div");
+
+    wrapper.className =
+        "message-wrapper " +
+        (
+            message.sender === "{{ session['user'] }}"
+            ? "me-wrap"
+            : "other-wrap"
+        );
+
+    const bubble =
+    document.createElement("div");
+
+    bubble.className =
+        "message " +
+        (
+            message.sender === "{{ session['user'] }}"
+            ? "me"
+            : "other"
+        );
+
+    const content =
+    document.createElement("div");
+
+    content.className =
+    "message-content";
+
+    const text =
+    (message.content || "").trim();
+
+    /* ==========================================
+       GIPHY GIF
+    ========================================== */
+
+    if(
+
+        text.startsWith("https://media") &&
+
+        text.includes("giphy.com")
+
+    ){
+
+        const gif =
+        document.createElement("img");
+
+        gif.src = text;
+
+        gif.className =
+        "chat-gif";
+
+        gif.loading =
+        "lazy";
+
+        gif.onload = ()=>{
+
+            const ratio =
+            gif.naturalWidth /
+            gif.naturalHeight;
+
+            if(ratio > 1.3){
+
+                gif.style.width =
+                "260px";
+
+                gif.style.height =
+                "170px";
+
+            }
+
+            else if(ratio < 0.8){
+
+                gif.style.width =
+                "190px";
+
+                gif.style.height =
+                "260px";
+
+            }
+
+            else{
+
+                gif.style.width =
+                "220px";
+
+                gif.style.height =
+                "220px";
+
+            }
+
+        };
+
+        content.appendChild(gif);
+
+    }
+
+    /* ==========================================
+       NORMAL IMAGE
+    ========================================== */
+
+    else if(
+
+        /\.(png|jpg|jpeg|webp)$/i.test(text)
+
+    ){
+
+        const img =
+        document.createElement("img");
+
+        img.src = text;
+
+        img.className =
+        "chat-image";
+
+        img.loading =
+        "lazy";
+
+        content.appendChild(img);
+
+    }
+
+    /* ==========================================
+       TEXT
+    ========================================== */
+
+    else{
+
+        content.textContent =
+        text;
+
+    }
+
+    bubble.appendChild(
+        content
+    );
+
+    bubble.appendChild(
+        buildFooter(message)
+    );
+
+    wrapper.appendChild(
+        bubble
+    );
+
+    chatBox.appendChild(
+        wrapper
+    );
+
+}
+function buildFooter(message){
+
+    const footer =
+    document.createElement(
+        "div"
+    );
+
+    footer.className =
+
+        "message-footer";
+
+    let text = "";
+
+    if(
+
+        message.created_at
+
+    ){
+
+        text =
+
+        new Date(
+
+            message.created_at +
+
+            " UTC"
+
+        )
+
+        .toLocaleTimeString(
+
+            "en-IN",
+
+            {
+
+                hour:"2-digit",
+
+                minute:"2-digit"
+
+            }
+
+        );
+
+    }
+
+    if(
+
+        message.sender ===
+
+        "{{ session['user'] }}"
+
+    ){
+
+        text +=
+
+        message.seen
+
+        ?
+
+        " "
+
+        :
+
+        " ";
+
+    }
+
+    footer.textContent =
+
+        text;
+
+    return footer;
+
+}
+
+function scrollBottom(){
+
+    chatBox.scrollTop =
+
+    chatBox.scrollHeight;
+
+}
+
+async function sendMsg(){
+
+    if(!user2) return;
+
+    const message = input.value.trim();
+
+    if(!message) return;
+
+    try{
+
+        const response = await fetch("/api/send-message",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                to:user2,
+
+                message:message
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        console.log(data);
+
+        if(!response.ok){
+
+            alert(data.error);
+
+            return;
+
+        }
+
+        input.value="";
+
+        stopTyping();
+
+        loadMessages();
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+    }
+
+}
+
+let typingTimeout;
+
+async function startTyping(){
+
+    if(
+        !user2
+    ) return;
+
+    await fetch(
+
+        "/api/typing",
+
+        {
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":
+
+                "application/json"
+
+            },
+
+            body:JSON.stringify({
+
+                to:user2
+
+            })
+
+        }
+
+    );
+
+}
+
+async function stopTyping(){
+
+    await fetch(
+
+        "/api/stop-typing",
+
+        {
+
+            method:"POST"
+
+        }
+
+    );
+
+}
+
+if(input){
+
+    input.addEventListener(
+
+        "input",
+
+        ()=>{
+
+            startTyping();
+
+            clearTimeout(
+
+                typingTimeout
+
+            );
+
+            typingTimeout =
+
+            setTimeout(
+
+                stopTyping,
+
+                1500
+
+            );
+
+        }
+
+    );
+
+}
+
+async function checkTyping(){
+
+    if(
+        !user2
+    ) return;
+
+    const response =
+
+    await fetch(
+
+        `/api/is-typing/${user2}`
+
+    );
+
+    const data =
+
+    await response.json();
+
+    if(
+
+        !typingIndicator
+
+    ) return;
+
+    typingIndicator.textContent =
+
+        data.typing
+
+        ?
+
+        `${user2} is typing...`
+
+        :
+
+        "";
+
+}
+
+/* ==========================================
+   FULL UNICODE EMOJI PICKER
+========================================== */
+
+const fullEmojiPicker = document.getElementById("lionex-emoji-picker");
+
+if (fullEmojiPicker) {
+    fullEmojiPicker.addEventListener("emoji-click", (event) => {
+        const emoji = event.detail.unicode;
+        if (!emoji || !input) return;
+
+        input.value += emoji;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+
+        if (drawer) drawer.classList.add("hidden");
+    });
+}
+
+/* ==========================================
+   GIPHY
+========================================== */
+
+const gifGrid =
+document.getElementById("gif-grid");
+
+async function loadTrendingGifs(){
+
+    if(!gifGrid) return;
+
+    gifGrid.innerHTML = "";
+
+    const response =
+    await fetch("/api/gifs/trending");
+
+    const json =
+    await response.json();
+
+    json.data.forEach(gif=>{
+
+        const img =
+        document.createElement("img");
+
+        // Keep grid previews static to avoid decoding every animation.
+        const stillUrl =
+            gif.images.fixed_width_still?.url ||
+            gif.images.original_still?.url ||
+            gif.images.fixed_width.url;
+
+        const animatedUrl =
+            gif.images.fixed_width?.url ||
+            gif.images.original?.url;
+
+        img.src = stillUrl;
+        img.dataset.still = stillUrl;
+        img.dataset.animated = animatedUrl || "";
+        img.className = "gif-item";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.fetchPriority = "low";
+
+        // Animate only the thumbnail currently under the pointer.
+        img.addEventListener("pointerenter", () => {
+            if (img.dataset.animated) {
+                img.src = img.dataset.animated;
+            }
+        });
+
+        img.addEventListener("pointerleave", () => {
+            if (img.dataset.still) {
+                img.src = img.dataset.still;
+            }
+        });
+
+        img.onclick = ()=>{
+
+            input.value +=
+            " " +
+            gif.images.original.url +
+            " ";
+
+            drawer.classList.add("hidden");
+
+            input.focus();
+
+        };
+
+        gifGrid.appendChild(img);
+
+    });
+
+}
+
+/* ==========================================
+   DRAWER
+========================================== */
+
+const drawer =
+document.getElementById("media-drawer");
+
+const emojiToggle =
+document.getElementById("emoji-toggle");
+
+if(drawer && emojiToggle){
+
+    emojiToggle.addEventListener("click",()=>{
+
+        drawer.classList.toggle("hidden");
+
+    });
+
+}
+
+document.querySelectorAll(".drawer-tab").forEach(tab=>{
+
+    tab.addEventListener("click",()=>{
+
+        document
+        .querySelectorAll(".drawer-tab")
+        .forEach(t=>{
+
+            t.classList.remove("active");
+
+        });
+
+        document
+        .querySelectorAll(".drawer-page")
+        .forEach(page=>{
+
+            page.classList.remove("active");
+
+        });
+
+        tab.classList.add("active");
+
+        document
+        .getElementById(
+            tab.dataset.tab + "-page"
+        )
+        .classList.add("active");
+
+        // Load Trending GIFs
+        if(tab.dataset.tab==="gif"){
+
+            loadTrendingGifs();
+
+        }
+
+        // Load Trending Stickers (later)
+        if(tab.dataset.tab==="sticker"){
+
+            // loadTrendingStickers();
+
+        }
+
+    });
+
+});
+/* ==========================================
+   TIMERS
+========================================== */
+
+setInterval(loadMessages,3000);
+
+setInterval(checkTyping,2000);
+
+
+if(user2){
+
+    loadMessages();
+
+
+}
+/* ==========================================
+   DETAILS PANEL
+========================================== */
+
+
+async function loadChatDetails() {
+    const nameEl = document.getElementById("details-name");
+    const avatarEl = document.getElementById("details-avatar");
+    const statusEl = document.getElementById("details-status");
+    const bioEl = document.getElementById("details-bio");
+    const grid = document.getElementById("details-media-grid");
+
+    if (!window.chatUser || !grid) return;
+
+    bioEl.textContent = "Loading…";
+    grid.textContent = "Loading shared media…";
+
+    try {
+        const response = await fetch(
+            `/api/chat/${encodeURIComponent(window.chatUser)}/details`,
+            { credentials: "same-origin" }
+        );
+        if (!response.ok) throw new Error("Could not load profile");
+        const profile = await response.json();
+
+        nameEl.textContent = profile.name || profile.username || window.chatUser;
+        statusEl.textContent = profile.online
+            ? "● Online"
+            : (profile.last_seen ? `Last seen: ${profile.last_seen}` : "Offline");
+        bioEl.textContent = profile.bio || "No bio available.";
+
+        avatarEl.replaceChildren();
+        if (profile.profile_pic) {
+            const img = document.createElement("img");
+            img.src = profile.profile_pic;
+            img.alt = "";
+            img.loading = "lazy";
+            img.onerror = () => {
+                avatarEl.textContent = (profile.name || window.chatUser || "?")
+                    .charAt(0).toUpperCase();
+            };
+            avatarEl.appendChild(img);
+        } else {
+            avatarEl.textContent = (profile.name || window.chatUser || "?")
+                .charAt(0).toUpperCase();
+        }
+    } catch (error) {
+        bioEl.textContent = "Unable to load profile details.";
+        console.error("Chat details error:", error);
+    }
+
+    try {
+        const response = await fetch(
+            `/api/chat/${encodeURIComponent(window.chatUser)}/shared-media`,
+            { credentials: "same-origin" }
+        );
+        if (!response.ok) throw new Error("Could not load shared media");
+        const result = await response.json();
+        grid.replaceChildren();
+
+        if (!result.media || result.media.length === 0) {
+            grid.textContent = "No shared media yet";
+            return;
+        }
+
+        for (const item of result.media) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "media-card";
+            card.title = "Open shared media";
+
+            let preview;
+            if (item.type === "video") {
+                preview = document.createElement("video");
+                preview.muted = true;
+                preview.preload = "metadata";
+            } else {
+                preview = document.createElement("img");
+                preview.loading = "lazy";
+                preview.alt = "Shared media";
+            }
+
+            preview.src = item.url;
+            preview.onerror = () => card.remove();
+            card.appendChild(preview);
+            card.addEventListener("click", () => {
+                window.open(item.url, "_blank", "noopener,noreferrer");
+            });
+            grid.appendChild(card);
+        }
+    } catch (error) {
+        grid.textContent = "Unable to load shared media.";
+        console.error("Shared media error:", error);
+    }
+}
+
+const detailsPanel = document.getElementById("details-panel");
+
+const openDetails = document.getElementById("open-details");
+
+const closeDetails = document.getElementById("close-details");
+
+if(detailsPanel && openDetails){
+
+    openDetails.onclick = () => {
+        detailsPanel.classList.add("show");
+        loadChatDetails();
+    };
+
+}
+
+if(closeDetails){
+
+    closeDetails.onclick = () => {
+
+        detailsPanel.classList.remove("show");
+
+       
+    };
+
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && detailsPanel) {
+        detailsPanel.classList.remove("show");
+    }
+});
+
+</script>
+
+<script>
+
+window.currentUser = "{{ session['user'] }}";
+window.chatUser = "{{ user2 }}";
+window.chatAvatar = "{{ profile_photo if profile_photo else '' }}";
+
+const chatStatus = document.getElementById("chat-status");
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (!window.socket || !chatStatus) return;
+
+    window.socket.on("presence-update", (data) => {
+
+        console.log("Presence:", data.online_users);
+
+        if (!window.chatUser) return;
+
+        if (data.online_users.includes(window.chatUser)) {
+
+            chatStatus.textContent = "Online";
+
+        } else {
+
+            chatStatus.textContent = "Offline";
+
+        }
+
+    });
+
+});
+
+</script>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/call_listener.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/call.js') }}"></script>
+
+
+<script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+</body>
+
+</html>
+
+</html>
+
+
+<script>
+(() => {
+  const search = document.querySelector('.search-box input, input[placeholder="Search conversations..."]');
+  const tabs = document.querySelectorAll('#chat-filters .tab');
+  const cards = document.querySelectorAll('.friends-list .friend-card');
+  let activeFilter = 'all';
+
+  function applyConversationFilters() {
+    const query = (search?.value || '').trim().toLowerCase();
+
+    cards.forEach(card => {
+      const matchesSearch =
+        (card.dataset.username || '').includes(query) ||
+        (card.dataset.name || '').includes(query);
+
+      const matchesFilter =
+        activeFilter === 'all' ||
+        (activeFilter === 'unread' && card.dataset.unread === '1') ||
+        (activeFilter === 'ai' && card.dataset.ai === '1');
+
+      card.hidden = !(matchesSearch && matchesFilter);
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.disabled) return;
+      activeFilter = tab.dataset.filter || 'all';
+      tabs.forEach(item => item.classList.toggle('active', item === tab));
+      applyConversationFilters();
+    });
+  });
+
+  search?.addEventListener('input', applyConversationFilters);
+  applyConversationFilters();
+})();
+</script>

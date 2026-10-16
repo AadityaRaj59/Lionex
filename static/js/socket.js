@@ -76,13 +76,15 @@ if (typeof io === "undefined") {
         if (chatStatus && window.chatUser) {
 
             if (onlineUsers.includes(window.chatUser)) {
-
                 chatStatus.textContent = "Online";
-
+                chatStatus.dataset.online = "true";
             } else {
-
-                chatStatus.textContent = "Offline";
-
+                chatStatus.dataset.online = "false";
+                // Keep the server-rendered last-seen text instead of
+                // replacing it with "Offline" on every presence broadcast.
+                if (chatStatus.textContent.trim() === "Online") {
+                    chatStatus.textContent = "Offline";
+                }
             }
 
         }
