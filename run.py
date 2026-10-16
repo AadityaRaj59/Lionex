@@ -4357,10 +4357,41 @@ def chat_shared_media_api(user2):
         """, (me, user2, user2, me)).fetchall()
 
         import re
-        from urllib.parse import urlparse
+        from urllib.parse import urlparse, unquote
 
-        media = []
-        seen_urls = set()
+        media, files, links = [], [], []
+        seen_media, seen_files, seen_links = set(), set(), set()
+
+        image_exts = {"png", "jpg", "jpeg", "webp", "avif"}
+        file_exts = {
+            "pdf", "doc", "docx", "xls", "xlsx", "csv", "txt",
+            "zip", "rar", "7z", "ppt", "pptx",
+            "mp3", "m4a", "wav", "ogg", "opus",
+            "mp4", "webm", "mov"
+        }
+        url_pattern = re.compile(r'https?://[^\s<>"\']+', re.I)
+
+        def add_item(bucket, seen, url, row):
+            if url in seen or len(bucket) >= 24:
+                return
+            seen.add(url)
+            parsed_url = urlparse(url)
+            filename = unquote(parsed_url.path.rsplit("/", 1)[-1])
+            bucket.append({
+                "id": row["id"],
+                "url": url,
+                "name": filename or parsed_url.netloc or url,
+                "created_at": (
+                    str(row["created_at"]) if row.get("created_at") else ""
+                )
+            })
+
+        def extension_for(parsed_url):
+            leaf = parsed_url.path.rsplit("/", 1)[-1].lower()
+            return leaf.rsplit(".", 1)[-1] if "." in leaf else ""
+
+        def is_gif_url(parsed_url, ext):
+            return "giphy.com" in parsed_url.netloc.lower() or ext == "gif"
 
         for row in rows:
             if row.get("deleted_for_everyone"):
@@ -4371,39 +4402,52 @@ def chat_shared_media_api(user2):
             except Exception:
                 continue
 
-            # The existing chat stores media as a URL in message content.
             if not content or len(content) > 4096:
                 continue
 
+            # Standalone image/file URLs are classified by their type.
             parsed = urlparse(content)
-            if parsed.scheme not in ("http", "https") and not content.startswith("/static/uploads/"):
-                continue
-
-            path = parsed.path.lower()
-            is_gif = (
-                "giphy.com" in parsed.netloc.lower()
-                or path.endswith(".gif")
+            is_local_upload = (
+                content.startswith("/static/uploads/")
+                and not any(ch.isspace() for ch in content)
             )
-            is_image = bool(re.search(r"\.(png|jpe?g|webp|avif)$", path))
-            is_video = bool(re.search(r"\.(mp4|webm|mov)$", path))
+            is_http_url = (
+                parsed.scheme in ("http", "https")
+                and not any(ch.isspace() for ch in content)
+            )
 
-            if not (is_gif or is_image or is_video):
+            if is_local_upload or is_http_url:
+                ext = extension_for(parsed)
+                if is_gif_url(parsed, ext):
+                    # GIF/GIPHY messages remain in chat, not sidebar lists.
+                    continue
+                if ext in image_exts:
+                    add_item(media, seen_media, content, row)
+                elif ext in file_exts:
+                    add_item(files, seen_files, content, row)
+                elif parsed.scheme in ("http", "https"):
+                    add_item(links, seen_links, content, row)
                 continue
-            if content in seen_urls:
-                continue
 
-            seen_urls.add(content)
-            media.append({
-                "id": row["id"],
-                "url": content,
-                "type": "video" if is_video else ("gif" if is_gif else "image"),
-                "created_at": str(row["created_at"]) if row.get("created_at") else ""
-            })
+            # For normal text messages, extract ordinary URLs.
+            for raw_url in url_pattern.findall(content):
+                url = raw_url.rstrip(".,;:!?)]}")
+                parsed_url = urlparse(url)
+                ext = extension_for(parsed_url)
 
-            if len(media) >= 24:
-                break
+                if is_gif_url(parsed_url, ext):
+                    continue
 
-        return {"media": media}
+                if ext in file_exts:
+                    add_item(files, seen_files, url, row)
+                else:
+                    add_item(links, seen_links, url, row)
+
+        return {
+            "media": media,
+            "files": files,
+            "links": links
+        }
     finally:
         conn.close()
 

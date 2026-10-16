@@ -677,11 +677,7 @@
 
         <h3>Files</h3>
 
-        <div class="empty-details">
-
-            No shared files yet
-
-        </div>
+        <div class="details-list" id="details-files-list">No shared files yet</div>
 
     </div>
 
@@ -689,11 +685,7 @@
 
         <h3>Links</h3>
 
-        <div class="empty-details">
-
-            No shared links
-
-        </div>
+        <div class="details-list" id="details-links-list">No shared links</div>
 
     </div>
 
@@ -1408,6 +1400,8 @@ async function loadChatDetails() {
     const statusEl = document.getElementById("details-status");
     const bioEl = document.getElementById("details-bio");
     const grid = document.getElementById("details-media-grid");
+    const filesEl = document.getElementById("details-files-list");
+    const linksEl = document.getElementById("details-links-list");
 
     if (!window.chatUser || !grid) return;
 
@@ -1455,39 +1449,75 @@ async function loadChatDetails() {
         );
         if (!response.ok) throw new Error("Could not load shared media");
         const result = await response.json();
+
+        // Shared Media: still images only; GIFs and videos are excluded.
+        const images = Array.isArray(result.media) ? result.media : [];
         grid.replaceChildren();
 
-        if (!result.media || result.media.length === 0) {
-            grid.textContent = "No shared media yet";
-            return;
+        if (!images.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-details";
+            empty.textContent = "No shared images yet";
+            grid.appendChild(empty);
         }
 
-        for (const item of result.media) {
+        for (const item of images) {
             const card = document.createElement("button");
             card.type = "button";
             card.className = "media-card";
-            card.title = "Open shared media";
+            card.title = "Open shared image";
 
-            let preview;
-            if (item.type === "video") {
-                preview = document.createElement("video");
-                preview.muted = true;
-                preview.preload = "metadata";
-            } else {
-                preview = document.createElement("img");
-                preview.loading = "lazy";
-                preview.alt = "Shared media";
-            }
+            const img = document.createElement("img");
+            img.src = item.url;
+            img.alt = "Shared image";
+            img.loading = "lazy";
+            img.onerror = () => card.remove();
 
-            preview.src = item.url;
-            preview.onerror = () => card.remove();
-            card.appendChild(preview);
+            card.appendChild(img);
             card.addEventListener("click", () => {
                 window.open(item.url, "_blank", "noopener,noreferrer");
             });
             grid.appendChild(card);
         }
-    } catch (error) {
+
+        // Files and Links are populated separately from shared images.
+        function fillResourceList(container, items, emptyText, labelFor) {
+            if (!container) return;
+            container.replaceChildren();
+
+            if (!Array.isArray(items) || items.length === 0) {
+                container.classList.add("empty-details");
+                container.textContent = emptyText;
+                return;
+            }
+
+            container.classList.remove("empty-details");
+            for (const item of items) {
+                const link = document.createElement("a");
+                link.className = "details-resource";
+                link.href = item.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = labelFor(item);
+                link.title = item.url;
+                container.appendChild(link);
+            }
+        }
+
+        fillResourceList(
+            filesEl,
+            result.files,
+            "No shared files yet",
+            item => item.name || "Open file"
+        );
+        fillResourceList(
+            linksEl,
+            result.links,
+            "No shared links",
+            item => item.url
+        );
+
+} catch (error) {
         grid.textContent = "Unable to load shared media.";
         console.error("Shared media error:", error);
     }
