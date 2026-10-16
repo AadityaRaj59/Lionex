@@ -1548,25 +1548,17 @@ input,
    MOBILE
 ========================================================= */
 
-@media (max-width:1200px){
-
-    .details-panel{
-    
-        position:absolute;
-
-        top:0;
-
-        right:0;
-
-        bottom:0;
-
-        width:360px;
-
-        z-index:1000;
-        display:none;
-
+@media (max-width:1200px) {
+    .details-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(360px, 92vw);
+        max-width: 100%;
+        z-index: 1000;
+        display: flex;
     }
-
 }
 
 @media (max-width:900px){

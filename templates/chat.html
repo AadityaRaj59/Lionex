@@ -128,24 +128,11 @@
     
     </div>
 
-    <div class="chat-tabs">
-
-        <button class="tab active">
-            All
-        </button>
-
-        <button class="tab">
-            Unread
-        </button>
-
-        <button class="tab">
-            AI
-        </button>
-
-        <button class="tab">
-            Archived
-        </button>
-
+    <div class="chat-tabs" id="chat-filters">
+        <button class="tab active" type="button" data-filter="all">All</button>
+        <button class="tab" type="button" data-filter="unread">Unread</button>
+        <button class="tab" type="button" data-filter="ai">AI</button>
+        <button class="tab" type="button" data-filter="archived" disabled title="Archive support not available yet">Archived</button>
     </div>
 
     <div class="friends-list">
@@ -157,6 +144,10 @@
         <a
             href="/chat/{{ f.username }}"
             class="friend-card {% if user2==f.username %}active{% endif %}"
+            data-username="{{ f.username|lower }}"
+            data-name="{{ (f.name or f.username)|lower }}"
+            data-unread="{{ 1 if f.unread_count|default(0)|int > 0 else 0 }}"
+            data-ai="{{ 1 if f.username|lower in ['nova', 'atlas', 'twinkle', 'rogue', 'lionex_news', 'lionex_chat', 'lionex_code', 'lionex_visuals'] else 0 }}"
         >
 
 <div class="friend-avatar">
@@ -1521,14 +1512,10 @@ if(closeDetails){
 
 }
 
-document.addEventListener("keydown",(e)=>{
-
-    if(e.key==="Escape"){
-
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && detailsPanel) {
         detailsPanel.classList.remove("show");
-
     }
-
 });
 
 </script>
@@ -1582,3 +1569,42 @@ document.addEventListener("DOMContentLoaded", () => {
 </html>
 
 </html>
+
+
+<script>
+(() => {
+  const search = document.querySelector('.search-box input, input[placeholder="Search conversations..."]');
+  const tabs = document.querySelectorAll('#chat-filters .tab');
+  const cards = document.querySelectorAll('.friends-list .friend-card');
+  let activeFilter = 'all';
+
+  function applyConversationFilters() {
+    const query = (search?.value || '').trim().toLowerCase();
+
+    cards.forEach(card => {
+      const matchesSearch =
+        (card.dataset.username || '').includes(query) ||
+        (card.dataset.name || '').includes(query);
+
+      const matchesFilter =
+        activeFilter === 'all' ||
+        (activeFilter === 'unread' && card.dataset.unread === '1') ||
+        (activeFilter === 'ai' && card.dataset.ai === '1');
+
+      card.hidden = !(matchesSearch && matchesFilter);
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.disabled) return;
+      activeFilter = tab.dataset.filter || 'all';
+      tabs.forEach(item => item.classList.toggle('active', item === tab));
+      applyConversationFilters();
+    });
+  });
+
+  search?.addEventListener('input', applyConversationFilters);
+  applyConversationFilters();
+})();
+</script>
