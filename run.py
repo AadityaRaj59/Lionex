@@ -1,3 +1,4 @@
+import json
 from dotenv import load_dotenv
 load_dotenv(override=True)
 
@@ -4218,11 +4219,132 @@ def chat_user(user2):
             print("LAST SEEN ERROR:", e)
 
     conn.close()
+    # LIONEX DM INBOX METADATA: current story rings + true latest-message previews.
+    stories = []
+    inbox_meta_conn = db()
+    try:
+        try:
+            _story_rows = inbox_meta_conn.execute("""
+                SELECT
+                    s.id, s.username, s.media_type, s.media_path,
+                    s.created_at, s.expires_at, u.name, u.profile_pic,
+                    CASE WHEN sv.id IS NULL THEN 0 ELSE 1 END AS viewed
+                FROM stories s
+                LEFT JOIN users u ON u.username = s.username
+                LEFT JOIN story_views sv
+                    ON sv.story_id = s.id AND sv.username = %s
+                WHERE s.expires_at > %s
+                ORDER BY s.created_at DESC
+            """, (session["user"], datetime.now().isoformat())).fetchall()
+            stories = [dict(_story) for _story in _story_rows]
+        except Exception as _story_error:
+            try:
+                inbox_meta_conn.rollback()
+            except Exception:
+                pass
+            print("[LIONEX DM INBOX] Unable to load story strip:", _story_error)
+            stories = []
+
+        for _friend in friends:
+            try:
+                _friend_name = _friend.get("username") if hasattr(_friend, "get") else _friend["username"]
+                if not _friend_name:
+                    continue
+                _latest = inbox_meta_conn.execute("""
+                    SELECT id, sender, receiver, content, created_at, seen,
+                           deleted_for_everyone
+                    FROM messages
+                    WHERE (
+                        sender = %s AND receiver = %s AND sender_deleted = 0
+                    ) OR (
+                        sender = %s AND receiver = %s AND receiver_deleted = 0
+                    )
+                    ORDER BY id DESC
+                    LIMIT 1
+                """, (session["user"], _friend_name, _friend_name, session["user"])).fetchone()
+
+                if not _latest:
+                    _friend["last_message_time_display"] = ""
+                    continue
+
+                _latest = dict(_latest)
+                _friend["last_message_at"] = _latest.get("created_at")
+                _when = _latest.get("created_at")
+                if hasattr(_when, "strftime"):
+                    _friend["last_message_time_display"] = _when.strftime("%I:%M %p").lstrip("0")
+                elif _when:
+                    _friend["last_message_time_display"] = str(_when)[:16]
+                else:
+                    _friend["last_message_time_display"] = ""
+
+                if _latest.get("deleted_for_everyone"):
+                    _preview = "This message was deleted"
+                else:
+                    _stored_content = str(_latest.get("content") or "")
+                    try:
+                        _preview = decrypt_text(_stored_content)
+                    except Exception:
+                        _preview = _stored_content
+                    _preview = str(_preview or "").strip()
+
+                    _attachment_prefix = "__LIONEX_ATTACHMENT__:"
+                    if _preview.startswith(_attachment_prefix):
+                        try:
+                            _attachment = json.loads(_preview[len(_attachment_prefix):])
+                        except Exception:
+                            _attachment = {}
+                        _kind = str(_attachment.get("kind") or "").lower()
+                        _preview = {
+                            "image": "Sent a photo",
+                            "photo": "Sent a photo",
+                            "video": "Sent a video",
+                            "audio": "Sent a voice message",
+                            "voice": "Sent a voice message",
+                            "voice_note": "Sent a voice message",
+                            "file": "Sent a file",
+                            "document": "Sent a file",
+                            "gif": "Sent a GIF",
+                        }.get(_kind, "Sent an attachment")
+                    elif "giphy.com" in _preview.lower() or "media.giphy" in _preview.lower():
+                        _preview = "Sent a GIF"
+                    elif re.match(r"^https?://.+\.(png|jpe?g|webp)(\?.*)?$", _preview, re.I):
+                        _preview = "Sent a photo"
+                    else:
+                        _lower_preview = _preview.lower()
+                        if "missed call" in _lower_preview:
+                            _preview = "Missed call"
+                        elif "outgoing video call" in _lower_preview or "video call" in _lower_preview:
+                            _preview = "Video call"
+                        elif "outgoing voice call" in _lower_preview or "voice call" in _lower_preview:
+                            _preview = "Voice call"
+                        elif len(_preview) > 100:
+                            _preview = _preview[:97].rstrip() + "…"
+
+                _sender = str(_latest.get("sender") or "")
+                if _sender == session["user"] and _preview != "This message was deleted":
+                    _preview = "You: " + _preview
+                _friend["last_message"] = _preview
+                _friend["last_message_sender"] = _sender
+                _friend["last_message_seen"] = bool(_latest.get("seen"))
+            except Exception as _preview_error:
+                try:
+                    inbox_meta_conn.rollback()
+                except Exception:
+                    pass
+                print("[LIONEX DM INBOX] Unable to build latest preview:", _preview_error)
+                try:
+                    _friend["last_message_time_display"] = ""
+                except Exception:
+                    pass
+    finally:
+        inbox_meta_conn.close()
+
 
     return render_template(
         "chat.html",
         profile_photo=profile_photo,
         friends=friends,
+        stories=stories,
         user2=user2,
         online=online,
         status=status

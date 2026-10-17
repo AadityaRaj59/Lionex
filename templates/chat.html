@@ -49,11 +49,28 @@
 
 <div class="background-overlay"></div>
 
-<div class="app">
+<div class="app{% if user2 %} has-open-chat{% else %} has-inbox-only{% endif %}">
 
 <!-- =======================================================
      SIDEBAR
 ======================================================= -->
+
+<nav class="dm-nav-rail" aria-label="Lionex navigation">
+    <a class="dm-nav-brand" href="/dashboard" aria-label="Lionex home" title="Lionex">L</a>
+    <a class="dm-nav-link" href="/dashboard" aria-label="Home" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    </a>
+    <a class="dm-nav-link is-active" href="{{ url_for('chat_home') }}" aria-label="Messages" title="Messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.3-4.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+    </a>
+    <a class="dm-nav-link" href="/add-story" aria-label="Create story" title="Create story">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    </a>
+    <span class="dm-nav-spacer"></span>
+    <a class="dm-nav-link dm-nav-bottom" href="/dashboard" aria-label="Back to Lionex" title="Back to Lionex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </a>
+</nav>
 
 <aside class="sidebar">
 
@@ -129,7 +146,16 @@
     
     </div>
 
-    <div class="chat-tabs" id="chat-filters">
+    <section class="dm-story-strip" aria-label="Stories">
+    <div class="dm-story-strip-heading"><span>Stories</span><span>Updates from your people</span></div>
+    {% include "components/story_row.html" %}
+</section>
+<div class="dm-messages-heading">
+    <h2>Messages</h2>
+    <span>{{ friends|length }} conversations</span>
+</div>
+
+<div class="chat-tabs" id="chat-filters">
         <button class="tab active" type="button" data-filter="all">All</button>
         <button class="tab" type="button" data-filter="unread">Unread</button>
         <button class="tab" type="button" data-filter="ai">AI</button>
@@ -175,16 +201,16 @@
                     </div>
 
                     <div class="friend-time">
-
-                        {% if f.last_seen=="today" %}
-                            Now
-                        {% elif f.last_seen=="yesterday" %}
-                            Yesterday
-                        {% else %}
-                            {{ f.last_seen }}
-                        {% endif %}
-
-                    </div>
+    {% if f.last_message_time_display %}
+        {{ f.last_message_time_display }}
+    {% elif f.last_seen=="today" %}
+        Now
+    {% elif f.last_seen=="yesterday" %}
+        Yesterday
+    {% else %}
+        {{ f.last_seen }}
+    {% endif %}
+</div>
 
                 </div>
 
