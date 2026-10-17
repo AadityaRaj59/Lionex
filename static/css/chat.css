@@ -4351,3 +4351,435 @@ emoji-picker#lionex-emoji-picker {
     .dm-messages-heading h2 { margin: 0; color: #f5f4fb; font-size: 16px; font-weight: 720; }
     .dm-messages-heading span { color: #7d7c89; font-size: 10px; }
 }
+
+/* =========================================================
+   LIONEX MOBILE INBOX — PREMIUM DARK PASS
+   Scoped to mobile inbox only; desktop styles remain intact.
+========================================================= */
+@media (max-width: 768px) {
+
+    html,
+    body {
+        width: 100%;
+        min-height: 100%;
+        overscroll-behavior: none;
+    }
+
+    .app.has-inbox-only {
+        position: fixed;
+        inset: 0;
+        display: flex !important;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        background: #08080c;
+    }
+
+    .app.has-inbox-only > .dm-nav-rail {
+        display: none !important;
+    }
+
+    .app.has-inbox-only > .sidebar {
+        box-sizing: border-box;
+        display: flex !important;
+        flex: 1 1 auto;
+        flex-direction: column;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        border-right: 0;
+        background: #09090e;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .app.has-inbox-only > .chat-section {
+        display: none !important;
+    }
+
+    /* Brand header */
+    .app.has-inbox-only .sidebar-top {
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        min-height: 66px;
+        padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255,255,255,.065);
+        background: #09090e;
+    }
+
+    .app.has-inbox-only .logo {
+        color: #f8f7ff;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: .19em;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .app.has-inbox-only .sidebar-actions {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .app.has-inbox-only .compose-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        min-width: 43px;
+        height: 43px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 14px;
+        background: #191820;
+        color: #f7f5ff;
+    }
+
+    /* Search */
+    .app.has-inbox-only .search-box {
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        margin: 14px 16px 8px;
+        border: 1px solid rgba(255,255,255,.055);
+        border-radius: 16px;
+        background: #17171f;
+    }
+
+    .app.has-inbox-only .search-box input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0 14px;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: #f6f4ff;
+        font-size: 14px;
+    }
+
+    .app.has-inbox-only .search-box input::placeholder {
+        color: #858390;
+    }
+
+    /* Stories */
+    .app.has-inbox-only .dm-story-strip {
+        display: block;
+        flex: 0 0 auto;
+        min-width: 0;
+        padding: 13px 16px 12px;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(255,255,255,.065);
+        background: #09090e;
+    }
+
+    .app.has-inbox-only .dm-story-strip-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 11px;
+        color: #f4f2fb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .app.has-inbox-only .dm-story-strip-heading span + span {
+        color: #777583;
+        font-size: 10px;
+        font-weight: 400;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 12px;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 1px 5px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-item-wrapper,
+    .app.has-inbox-only .dm-story-strip .story-story-link {
+        display: flex;
+        flex: 0 0 62px;
+        width: 62px;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #dcd9e8;
+        text-decoration: none;
+        text-align: center;
+        font-size: 10px;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-ring {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 55px;
+        height: 55px;
+        flex: 0 0 55px;
+        padding: 3px;
+        border-radius: 50%;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-unviewed {
+        background: linear-gradient(135deg, #8065ff, #c44bdb, #ee3d91);
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-viewed {
+        background: #42414c;
+    }
+
+    .app.has-inbox-only .dm-story-strip .user-story {
+        border: 1px dashed #777087;
+        background: #191820;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-avatar {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border: 2px solid #09090e;
+        border-radius: 50%;
+        background: #1c1b25;
+        color: white;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .app.has-inbox-only .dm-story-strip .story-story-link > span,
+    .app.has-inbox-only .dm-story-strip .story-item-wrapper > a > span {
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        color: #d6d3e1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Messages heading */
+    .app.has-inbox-only .dm-messages-heading {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 15px 17px 10px;
+    }
+
+    .app.has-inbox-only .dm-messages-heading h2 {
+        margin: 0;
+        color: #f5f3fc;
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -.35px;
+    }
+
+    .app.has-inbox-only .dm-messages-heading span {
+        color: #827f91;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    /* Scrollable filter tabs */
+    .app.has-inbox-only #chat-filters {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 8px;
+        width: 100%;
+        margin: 0;
+        padding: 0 16px 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    .app.has-inbox-only #chat-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .app.has-inbox-only #chat-filters .tab {
+        flex: 0 0 auto;
+        min-height: 41px;
+        padding: 0 19px;
+        border: 1px solid rgba(255,255,255,.055);
+        border-radius: 13px;
+        background: #191820;
+        color: #d3d0df;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .app.has-inbox-only #chat-filters .tab.active {
+        border-color: rgba(139,115,255,.5);
+        background: #29223f;
+        color: #c5b8ff;
+        box-shadow: inset 0 0 0 1px rgba(139,115,255,.08);
+    }
+
+    .app.has-inbox-only #chat-filters .tab:disabled {
+        opacity: .55;
+    }
+
+    /* Conversation list: only this region scrolls vertically */
+    .app.has-inbox-only .friends-list {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        padding: 4px 10px 16px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app.has-inbox-only .friend-card {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        min-height: 78px;
+        margin: 3px 0;
+        padding: 11px 12px;
+        border: 1px solid transparent;
+        border-radius: 17px;
+        background: transparent;
+        text-decoration: none;
+        transform: none;
+    }
+
+    .app.has-inbox-only .friend-card:active {
+        background: #181720;
+    }
+
+    .app.has-inbox-only .friend-card.active {
+        border-color: rgba(128,101,255,.25);
+        border-left: 3px solid #8065ff;
+        background: linear-gradient(105deg, #211c36, #15141c);
+    }
+
+    .app.has-inbox-only .friend-avatar {
+        box-sizing: border-box;
+        flex: 0 0 55px;
+        width: 55px;
+        height: 55px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 50%;
+        background: #201e2b;
+    }
+
+    .app.has-inbox-only .friend-avatar img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .app.has-inbox-only .friend-content {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .app.has-inbox-only .friend-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        margin-bottom: 5px;
+    }
+
+    .app.has-inbox-only .friend-name {
+        min-width: 0;
+        overflow: hidden;
+        color: #f3f1fa;
+        font-size: 13px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .app.has-inbox-only .friend-time {
+        flex: 0 0 auto;
+        color: #858293;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .app.has-inbox-only .friend-preview {
+        display: -webkit-box;
+        overflow: hidden;
+        color: #a5a1b5;
+        font-size: 12px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
+
+    /* Respect narrow phones without squeezing the controls */
+    @media (max-width: 360px) {
+        .app.has-inbox-only .sidebar-top {
+            padding-right: 13px;
+            padding-left: 13px;
+        }
+
+        .app.has-inbox-only #chat-filters {
+            padding-right: 12px;
+            padding-left: 12px;
+        }
+
+        .app.has-inbox-only .friend-avatar {
+            flex-basis: 49px;
+            width: 49px;
+            height: 49px;
+        }
+
+        .app.has-inbox-only .friend-card {
+            gap: 10px;
+            padding-right: 9px;
+            padding-left: 9px;
+        }
+    }
+}
+/* ===== END LIONEX MOBILE INBOX PASS ===== */
+
