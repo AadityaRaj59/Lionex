@@ -962,6 +962,333 @@ function renderCallHistoryCard(message) {
     return card;
 }
 
+
+// ==========================================
+// LIONEX MESSAGE ACTIONS
+// ==========================================
+
+let activeLionexMessageMenu = null;
+
+function closeLionexMessageMenu() {
+    if (activeLionexMessageMenu) {
+        activeLionexMessageMenu.remove();
+        activeLionexMessageMenu = null;
+    }
+}
+
+function getLionexMessageAge(message) {
+    const date = new Date(message.created_at || "");
+    if (Number.isNaN(date.getTime())) return Infinity;
+    return Date.now() - date.getTime();
+}
+
+function canEditLionexMessage(message) {
+    if (!message || message.message_type === "call") return false;
+    if (message.sender !== "{{ session['user'] }}") return false;
+
+    const content = String(message.content || "").trim();
+    if (!content || content.startsWith("__LIONEX_ATTACHMENT__:")) return false;
+
+    // URL-only photo/GIF messages are media rather than editable text.
+    if (/^https?:\/\/\S+$/i.test(content)) return false;
+
+    const age = getLionexMessageAge(message);
+    return age >= 0 && age <= 5 * 60 * 1000;
+}
+
+function copyLionexMessage(message) {
+    let value = String(message.content || "");
+    const prefix = "__LIONEX_ATTACHMENT__:";
+
+    if (value.startsWith(prefix)) {
+        try {
+            value = JSON.parse(value.slice(prefix.length)).name || "Attachment";
+        } catch (_) {
+            value = "Attachment";
+        }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).catch(() => {
+            window.prompt("Copy message", value);
+        });
+    } else {
+        window.prompt("Copy message", value);
+    }
+}
+
+function createLionexDialog(title, description) {
+    const overlay = document.createElement("div");
+    overlay.className = "lionex-message-dialog-overlay";
+    overlay.setAttribute("role", "presentation");
+
+    const panel = document.createElement("section");
+    panel.className = "lionex-message-dialog";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-label", title);
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const caption = document.createElement("p");
+    caption.className = "lionex-message-dialog-description";
+    caption.textContent = description || "";
+
+    panel.append(heading, caption);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) overlay.remove();
+    });
+
+    return { overlay, panel };
+}
+
+async function postLionexMessageAction(url, body) {
+    const response = await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(result.error || "Message action failed.");
+    }
+
+    if (typeof loadMessages === "function") await loadMessages();
+    return result;
+}
+
+function openLionexDeleteDialog(message) {
+    const ownMessage = message.sender === "{{ session['user'] }}";
+    const dialog = createLionexDialog(
+        "Delete message?",
+        "Choose whether to remove this message from your chat or from both participants."
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "lionex-message-dialog-actions";
+
+    function addChoice(label, mode, className) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className || "";
+        button.textContent = label;
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                const id = Number(message.id);
+                if (!Number.isSafeInteger(id) || id <= 0) {
+                    throw new Error("This message cannot be deleted.");
+                }
+
+                await postLionexMessageAction(
+                    `/api/messages/${id}/delete`,
+                    { mode }
+                );
+                dialog.overlay.remove();
+            } catch (error) {
+                button.disabled = false;
+                let errorEl = dialog.panel.querySelector(".lionex-dialog-error");
+                if (!errorEl) {
+                    errorEl = document.createElement("p");
+                    errorEl.className = "lionex-dialog-error";
+                    dialog.panel.insertBefore(errorEl, actions);
+                }
+                errorEl.textContent = error.message || "Unable to delete message.";
+            }
+        });
+
+        actions.appendChild(button);
+    }
+
+    if (ownMessage) {
+        addChoice("Delete for everyone", "for_everyone", "is-danger");
+    }
+    addChoice("Delete for me", "for_me", "");
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.className = "is-cancel";
+    cancel.addEventListener("click", () => dialog.overlay.remove());
+    actions.appendChild(cancel);
+
+    dialog.panel.appendChild(actions);
+    cancel.focus();
+}
+
+function openLionexEditDialog(message) {
+    const dialog = createLionexDialog(
+        "Edit message",
+        "You can edit your text message for up to five minutes after sending it."
+    );
+
+    const textarea = document.createElement("textarea");
+    textarea.className = "lionex-message-edit-input";
+    textarea.maxLength = 10000;
+    textarea.value = String(message.content || "");
+    textarea.setAttribute("aria-label", "Edited message");
+
+    const actions = document.createElement("div");
+    actions.className = "lionex-message-dialog-actions";
+
+    const errorEl = document.createElement("p");
+    errorEl.className = "lionex-dialog-error";
+    errorEl.hidden = true;
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save changes";
+    save.className = "is-primary";
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.className = "is-cancel";
+    cancel.addEventListener("click", () => dialog.overlay.remove());
+
+    save.addEventListener("click", async () => {
+        save.disabled = true;
+        errorEl.hidden = true;
+
+        try {
+            const id = Number(message.id);
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                throw new Error("This message cannot be edited.");
+            }
+
+            await postLionexMessageAction(
+                `/api/messages/${id}/edit`,
+                { content: textarea.value }
+            );
+            dialog.overlay.remove();
+        } catch (error) {
+            errorEl.textContent = error.message || "Unable to edit message.";
+            errorEl.hidden = false;
+        } finally {
+            save.disabled = false;
+        }
+    });
+
+    textarea.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            save.click();
+        }
+        if (event.key === "Escape") dialog.overlay.remove();
+    });
+
+    actions.append(save, cancel);
+    dialog.panel.append(textarea, errorEl, actions);
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+}
+
+function openLionexMessageMenu(message, x, y) {
+    if (!message || message.message_type === "call") return;
+    closeLionexMessageMenu();
+
+    const menu = document.createElement("div");
+    menu.className = "lionex-message-context-menu";
+    menu.setAttribute("role", "menu");
+
+    function addAction(label, callback, className = "") {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.setAttribute("role", "menuitem");
+        button.textContent = label;
+
+        button.addEventListener("click", async () => {
+            closeLionexMessageMenu();
+            await callback();
+        });
+
+        menu.appendChild(button);
+    }
+
+    addAction("Copy", () => copyLionexMessage(message));
+
+    if (canEditLionexMessage(message)) {
+        addAction("Edit", () => openLionexEditDialog(message));
+    }
+
+    addAction("Delete", () => openLionexDeleteDialog(message), "is-danger");
+
+    document.body.appendChild(menu);
+    activeLionexMessageMenu = menu;
+
+    const left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8));
+    const top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8));
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+
+    const closeOutside = event => {
+        if (!menu.contains(event.target)) closeLionexMessageMenu();
+        document.removeEventListener("pointerdown", closeOutside, true);
+    };
+    setTimeout(() => document.addEventListener("pointerdown", closeOutside, true), 0);
+
+    const closeOnEscape = event => {
+        if (event.key === "Escape") closeLionexMessageMenu();
+        document.removeEventListener("keydown", closeOnEscape, true);
+    };
+    document.addEventListener("keydown", closeOnEscape, true);
+}
+
+function attachLionexMessageActions(wrapper, bubble, message) {
+    if (!message || message.message_type === "call") return;
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "message-actions-trigger";
+    trigger.textContent = "⋮";
+    trigger.title = "Message actions";
+    trigger.setAttribute("aria-label", "Message actions");
+
+    trigger.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = trigger.getBoundingClientRect();
+        openLionexMessageMenu(message, rect.left, rect.bottom + 5);
+    });
+
+    bubble.appendChild(trigger);
+
+    wrapper.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        openLionexMessageMenu(message, event.clientX, event.clientY);
+    });
+
+    // Long-press support for touch devices.
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    wrapper.addEventListener("touchstart", event => {
+        if (!event.touches || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        longPressTriggered = false;
+
+        longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            openLionexMessageMenu(message, touch.clientX, touch.clientY);
+        }, 600);
+    }, { passive: true });
+
+    ["touchend", "touchcancel", "touchmove"].forEach(eventName => {
+        wrapper.addEventListener(eventName, () => {
+            if (longPressTimer) clearTimeout(longPressTimer);
+            longPressTimer = null;
+        }, { passive: true });
+    });
+}
+
 function renderMessage(message){
 
     const wrapper =
@@ -1095,6 +1422,7 @@ if (text.startsWith(attachmentPrefix)) {
         wrapper
     );
 
+    attachLionexMessageActions(wrapper, bubble, message);
 }
 function buildFooter(message){
 

@@ -4403,6 +4403,172 @@ def get_messages(user2):
 # CHAT DETAILS AND SHARED MEDIA API
 # ==========================================
 
+
+# ==========================================
+# DM MESSAGE EDIT / DELETE ACTIONS
+# ==========================================
+
+@app.route("/api/messages/<int:message_id>/delete", methods=["POST"])
+def api_delete_chat_message(message_id):
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    me = session["user"]
+    body = request.get_json(silent=True) or {}
+    mode = body.get("mode")
+
+    if mode not in {"for_me", "for_everyone"}:
+        return {"error": "Invalid deletion mode."}, 400
+
+    conn = db()
+    try:
+        row = conn.execute("""
+            SELECT id, sender, receiver,
+                   COALESCE(sender_deleted, 0) AS sender_deleted,
+                   COALESCE(receiver_deleted, 0) AS receiver_deleted,
+                   COALESCE(deleted_for_everyone, 0) AS deleted_for_everyone
+            FROM messages
+            WHERE id=%s
+        """, (message_id,)).fetchone()
+
+        if not row or me not in {row["sender"], row["receiver"]}:
+            return {"error": "Message not found."}, 404
+
+        if row["deleted_for_everyone"]:
+            return {"error": "This message has already been deleted."}, 404
+
+        if row["sender"] == me and row["sender_deleted"]:
+            return {"error": "This message is already deleted from your chat."}, 404
+
+        if row["receiver"] == me and row["receiver_deleted"]:
+            return {"error": "This message is already deleted from your chat."}, 404
+
+        if mode == "for_everyone":
+            if row["sender"] != me:
+                return {
+                    "error": "Only the sender can delete a message for everyone."
+                }, 403
+
+            # Replace the stored encrypted content with a tombstone as well.
+            replacement = encrypt_text("This message was deleted")
+            updated = conn.execute("""
+                UPDATE messages
+                SET deleted_for_everyone=1, content=%s
+                WHERE id=%s
+                  AND sender=%s
+                  AND COALESCE(deleted_for_everyone, 0)=0
+                RETURNING id
+            """, (replacement, message_id, me)).fetchone()
+        else:
+            if row["sender"] == me:
+                updated = conn.execute("""
+                    UPDATE messages
+                    SET sender_deleted=1
+                    WHERE id=%s
+                      AND sender=%s
+                      AND COALESCE(sender_deleted, 0)=0
+                      AND COALESCE(deleted_for_everyone, 0)=0
+                    RETURNING id
+                """, (message_id, me)).fetchone()
+            else:
+                updated = conn.execute("""
+                    UPDATE messages
+                    SET receiver_deleted=1
+                    WHERE id=%s
+                      AND receiver=%s
+                      AND COALESCE(receiver_deleted, 0)=0
+                      AND COALESCE(deleted_for_everyone, 0)=0
+                    RETURNING id
+                """, (message_id, me)).fetchone()
+
+        if not updated:
+            conn.rollback()
+            return {"error": "The message could not be deleted."}, 409
+
+        conn.commit()
+        return {"ok": True, "message_id": message_id, "mode": mode}
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("DM message deletion failed")
+        return {"error": "Message deletion failed."}, 500
+    finally:
+        conn.close()
+
+
+@app.route("/api/messages/<int:message_id>/edit", methods=["POST"])
+def api_edit_chat_message(message_id):
+    if "user" not in session:
+        return {"error": "login required"}, 401
+
+    me = session["user"]
+    body = request.get_json(silent=True) or {}
+    new_content = body.get("content")
+
+    if not isinstance(new_content, str):
+        return {"error": "Invalid message content."}, 400
+
+    new_content = new_content.strip()
+    if not new_content:
+        return {"error": "A message cannot be empty."}, 400
+    if len(new_content) > 10000:
+        return {"error": "Message is too long."}, 413
+
+    conn = db()
+    try:
+        row = conn.execute("""
+            SELECT id, sender, receiver, content,
+                   COALESCE(sender_deleted, 0) AS sender_deleted,
+                   COALESCE(deleted_for_everyone, 0) AS deleted_for_everyone,
+                   EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - created_at)) AS age_seconds
+            FROM messages
+            WHERE id=%s
+        """, (message_id,)).fetchone()
+
+        if not row or row["sender"] != me:
+            return {"error": "You can only edit your own messages."}, 403
+
+        if row["sender_deleted"] or row["deleted_for_everyone"]:
+            return {"error": "This message is no longer editable."}, 409
+
+        age_seconds = float(row["age_seconds"] or 0)
+        if age_seconds > 300 or age_seconds < 0:
+            return {"error": "Messages can only be edited within five minutes."}, 403
+
+        old_content = decrypt_text(row["content"]) or ""
+        attachment_prefix = "__LIONEX_ATTACHMENT__:"
+        if old_content.startswith(attachment_prefix):
+            return {"error": "File attachments and voice notes cannot be edited."}, 400
+
+        # URL-only media messages are not treated as editable text.
+        if old_content.startswith(("https://media", "http://media")):
+            return {"error": "Media messages cannot be edited."}, 400
+
+        encrypted_content = encrypt_text(new_content)
+        updated = conn.execute("""
+            UPDATE messages
+            SET content=%s
+            WHERE id=%s
+              AND sender=%s
+              AND COALESCE(sender_deleted, 0)=0
+              AND COALESCE(deleted_for_everyone, 0)=0
+        """, (encrypted_content, message_id, me))
+
+        if updated.rowcount != 1:
+            conn.rollback()
+            return {"error": "The message could not be edited."}, 409
+
+        conn.commit()
+        return {"ok": True, "message_id": message_id, "edited": True}
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("DM message edit failed")
+        return {"error": "Message edit failed."}, 500
+    finally:
+        conn.close()
+
+
 @app.route("/api/chat/<user2>/details")
 def chat_details_api(user2):
     if "user" not in session:
