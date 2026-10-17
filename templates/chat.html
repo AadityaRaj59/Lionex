@@ -32,7 +32,7 @@
 
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='css/chat.css') }}?v=dm-mobile-inbox-v1"
+    href="{{ url_for('static', filename='css/chat.css') }}?v=dm-mobile-inbox-v3"
 >
 
 <link
@@ -43,6 +43,7 @@
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
     <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/+esm"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
@@ -788,6 +789,12 @@
 </main>
 
 </div>
+
+{% if not user2 %}
+{% set user = session['user'] %}
+{% set active_page = 'messages' %}
+{% include "components/mobile_nav.html" %}
+{% endif %}
 
 <script>
 const user2 = "{{ user2 or '' }}";
@@ -2504,6 +2511,7 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+<script>if (window.lucide) window.lucide.createIcons();</script>
 </body>
 
 </html>
