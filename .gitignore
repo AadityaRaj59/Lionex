@@ -15,3 +15,5 @@ __pycache__/
 
 # Private user-uploaded chat attachments
 /instance/chat_attachments/
+*.bak-*
+*.emoji-backup*

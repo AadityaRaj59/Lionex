@@ -154,7 +154,7 @@
 <div class="friend-avatar">
     {% if f.profile_pic %}
         <img
-            src="{{ f.profile_pic }}"
+            src="{{ url_for('serve_profile_photo', username=f.username) }}"
             alt="{{ f.username }}"
             loading="lazy"
             onerror="this.remove(); this.parentElement.textContent='{{ f.username[0]|upper }}';"

@@ -3985,6 +3985,66 @@ def chat_home():
         friends=friends
     )
     
+
+@app.route("/profile-photo/<username>")
+def serve_profile_photo(username):
+    """Serve an existing public profile picture from upload storage."""
+    import re
+    from pathlib import Path
+    from flask import send_file, abort
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", username):
+        abort(404)
+
+    conn = db()
+    try:
+        user = conn.execute(
+            "SELECT profile_pic FROM users WHERE username=%s",
+            (username,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if not user or not user.get("profile_pic"):
+        abort(404)
+
+    upload_root = Path(app.config["UPLOAD_FOLDER"]).resolve()
+    stored = str(user["profile_pic"]).replace("\\", "/").strip()
+    stored = stored.lstrip("/")
+    if stored.startswith("static/uploads/"):
+        stored = stored[len("static/uploads/"):]
+
+    relative = Path(stored)
+    candidates = []
+    if not relative.is_absolute():
+        candidates.append(upload_root / relative)
+
+    # Compatibility with legacy profile-picture upload locations.
+    filename = relative.name
+    candidates.extend([
+        upload_root / username / filename,
+        upload_root / username / f"{username}_profile.png",
+        upload_root / username / "posts" / filename,
+        upload_root / username / "posts" / f"{username}_profile.png",
+    ])
+
+    allowed = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+            resolved.relative_to(upload_root)
+        except (ValueError, OSError):
+            continue
+
+        if resolved.is_file() and resolved.suffix.lower() in allowed:
+            response = send_file(resolved, conditional=True, max_age=300)
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Cache-Control"] = "public, max-age=300"
+            return response
+
+    abort(404)
+
+
 @app.route("/chat/<user2>")
 def chat_user(user2):
 
@@ -4090,12 +4150,19 @@ def chat_user(user2):
     target_user = conn.execute("""
         SELECT
             username,
+            profile_pic,
             last_seen
         FROM users
         WHERE username=%s
     """, (
         user2,
     )).fetchone()
+
+    profile_photo = (
+        url_for("serve_profile_photo", username=user2)
+        if target_user and target_user.get("profile_pic")
+        else None
+    )
 
     ai_citizens = {"nova", "atlas", "twinkle", "rogue"}
 
@@ -4154,6 +4221,7 @@ def chat_user(user2):
 
     return render_template(
         "chat.html",
+        profile_photo=profile_photo,
         friends=friends,
         user2=user2,
         online=online,
@@ -4374,7 +4442,11 @@ def chat_details_api(user2):
         return {
             "username": target["username"],
             "name": target.get("name") or target["username"],
-            "profile_pic": target.get("profile_pic") or "",
+            "profile_pic": (
+                url_for("serve_profile_photo", username=user2)
+                if target.get("profile_pic")
+                else ""
+            ),
             "bio": target.get("bio") or "",
             "online": online,
             "last_seen": target.get("last_seen") or ""
