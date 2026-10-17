@@ -248,6 +248,10 @@
 
 <header class="chat-header">
 
+    <button type="button" class="mobile-chat-back" id="mobile-chat-back" aria-label="Back to all chats" title="Back to chats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
+    </button>
+
     <div
         class="chat-user"
         id="open-details"
@@ -551,6 +555,14 @@
             <!-- ==========================================
                  MESSAGE BAR
             =========================================== -->
+
+            <div id="lionex-reply-preview" class="lionex-reply-preview" hidden>
+                <div class="lionex-reply-preview-copy">
+                    <span id="lionex-reply-label" class="lionex-reply-label">Replying</span>
+                    <span id="lionex-reply-text" class="lionex-reply-text"></span>
+                </div>
+                <button type="button" id="lionex-reply-cancel" class="lionex-reply-cancel" aria-label="Cancel reply" title="Cancel reply">×</button>
+            </div>
 
             <div class="message-bar">
                 <input
@@ -1213,6 +1225,7 @@ function openLionexMessageMenu(message, x, y) {
         menu.appendChild(button);
     }
 
+    addAction("Reply", () => startLionexReply(message));
     addAction("Copy", () => copyLionexMessage(message));
 
     if (canEditLionexMessage(message)) {
@@ -1331,6 +1344,19 @@ if (text.startsWith(attachmentPrefix)) {
     }
 }
 
+
+    if (message.reply_to_id && message.reply_to_content) {
+        const replyQuote = document.createElement("div");
+        replyQuote.className = "message-reply-quote";
+        const replyLabel = document.createElement("span");
+        replyLabel.className = "message-reply-quote-label";
+        replyLabel.textContent = message.reply_to_sender === "{{ session['user'] }}" ? "You replied to yourself" : `Reply to ${message.reply_to_sender || "message"}`;
+        const replyText = document.createElement("span");
+        replyText.className = "message-reply-quote-text";
+        replyText.textContent = String(message.reply_to_content).startsWith("__LIONEX_ATTACHMENT__:") ? "Shared attachment" : String(message.reply_to_content);
+        replyQuote.append(replyLabel, replyText);
+        content.appendChild(replyQuote);
+    }
 
     if (message.message_type === "call") {
         bubble.classList.add("call-event-bubble");
@@ -1529,7 +1555,8 @@ async function sendMsg(){
 
                 to:user2,
 
-                message:message
+                message:message,
+                reply_to_id: window.lionexReplyTarget ? Number(window.lionexReplyTarget.id) : null
 
             })
 
@@ -1548,6 +1575,7 @@ async function sendMsg(){
         }
 
         input.value="";
+        clearLionexReply();
 
         stopTyping();
 
@@ -2396,6 +2424,60 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 <script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+<script>
+/* Lionex mobile reply helpers */
+(function () {
+    const app = document.querySelector(".app");
+    const backButton = document.getElementById("mobile-chat-back");
+    const replyPreview = document.getElementById("lionex-reply-preview");
+    const replyLabel = document.getElementById("lionex-reply-label");
+    const replyText = document.getElementById("lionex-reply-text");
+    const replyCancel = document.getElementById("lionex-reply-cancel");
+
+    window.lionexReplyTarget = null;
+
+    if (backButton && app) {
+        backButton.addEventListener("click", function () {
+            app.classList.add("mobile-dm-list");
+        });
+    }
+
+    document.querySelectorAll(".friend-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+            if (app) app.classList.remove("mobile-dm-list");
+        });
+    });
+
+    window.startLionexReply = function (message) {
+        if (!message || !message.id || message.message_type === "call") return;
+        window.lionexReplyTarget = {
+            id: Number(message.id),
+            sender: String(message.sender || ""),
+            content: String(message.content || "")
+        };
+        if (replyLabel) {
+            replyLabel.textContent = message.sender === {{ session['user']|tojson }} ? "Replying to yourself" : "Replying to " + String(message.sender || "message");
+        }
+        if (replyText) {
+            const body = String(message.content || "");
+            replyText.textContent = body.startsWith("__LIONEX_ATTACHMENT__:") ? "Shared attachment" : (body || "Message");
+        }
+        if (replyPreview) replyPreview.hidden = false;
+        const input = document.getElementById("msg");
+        if (input) input.focus();
+    };
+
+    window.clearLionexReply = function () {
+        window.lionexReplyTarget = null;
+        if (replyPreview) replyPreview.hidden = true;
+        if (replyText) replyText.textContent = "";
+        if (replyLabel) replyLabel.textContent = "Replying";
+    };
+
+    if (replyCancel) replyCancel.addEventListener("click", window.clearLionexReply);
+})();
+</script>
+
 </body>
 
 </html>

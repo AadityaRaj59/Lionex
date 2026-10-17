@@ -3999,3 +3999,120 @@ emoji-picker#lionex-emoji-picker {
         transform: none;
     }
 }
+
+
+/* ===== Lionex mobile DM back button + message replies ===== */
+.mobile-chat-back {
+    display: none;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    background: #191920;
+    color: #f5f3ff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mobile-chat-back svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lionex-reply-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 4px 8px;
+    padding: 10px 12px;
+    border-left: 3px solid #8065ff;
+    border-radius: 10px;
+    background: rgba(128,101,255,.12);
+    min-width: 0;
+}
+.lionex-reply-preview[hidden] { display: none !important; }
+.lionex-reply-preview-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.lionex-reply-label, .message-reply-quote-label {
+    color: #b8aaff;
+    font-size: 12px;
+    font-weight: 650;
+}
+.lionex-reply-text {
+    display: block;
+    overflow: hidden;
+    color: #e9e7f2;
+    font-size: 13px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: min(70vw, 620px);
+}
+.lionex-reply-cancel {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    color: #e7e3f5;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+.message-reply-quote {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0 0 8px;
+    padding: 7px 9px;
+    border-left: 3px solid #a18cff;
+    border-radius: 7px;
+    background: rgba(0,0,0,.20);
+    max-width: 100%;
+    text-align: left;
+}
+.message-reply-quote-text {
+    color: rgba(255,255,255,.84);
+    font-size: 12px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+    .mobile-chat-back { display: inline-flex; }
+    .chat-header { gap: 9px; }
+    .chat-header > .chat-user { flex: 1 1 auto; min-width: 0; }
+    .chat-header .chat-actions { flex: 0 0 auto; }
+    .app.mobile-dm-list > .sidebar {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9999 !important;
+        width: 100vw !important;
+        min-width: 0 !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        padding-top: env(safe-area-inset-top);
+        background: #0c0c11 !important;
+        border: 0 !important;
+    }
+    .app.mobile-dm-list > .chat-section { display: none !important; }
+}

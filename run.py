@@ -4228,6 +4228,18 @@ def chat_user(user2):
         status=status
     )    
     
+# One-time per-process migration for persistent DM replies.
+_lionex_reply_schema_ready = False
+
+def ensure_lionex_reply_schema(conn):
+    global _lionex_reply_schema_ready
+    if _lionex_reply_schema_ready:
+        return
+    conn.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id BIGINT REFERENCES messages(id) ON DELETE SET NULL")
+    conn.commit()
+    _lionex_reply_schema_ready = True
+
+
 @app.route("/api/messages/<user2>")
 def get_messages(user2):
 
@@ -4240,6 +4252,7 @@ def get_messages(user2):
         return {"error": "invalid conversation"}, 400
 
     conn = db()
+    ensure_lionex_reply_schema(conn)
 
     u1, u2 = sorted([me, user2])
     connection = conn.execute("""
@@ -4281,7 +4294,11 @@ def get_messages(user2):
             seen,
             sender_deleted,
             receiver_deleted,
-            deleted_for_everyone
+            deleted_for_everyone,
+            reply_to_id,
+            (SELECT r.sender FROM messages r WHERE r.id = messages.reply_to_id) AS reply_to_sender,
+            (SELECT r.content FROM messages r WHERE r.id = messages.reply_to_id) AS reply_to_content,
+            (SELECT r.deleted_for_everyone FROM messages r WHERE r.id = messages.reply_to_id) AS reply_to_deleted_for_everyone
         FROM messages
         WHERE
         (
@@ -4327,6 +4344,14 @@ def get_messages(user2):
 
                 msg["content"] = "[Unable to decrypt message]"
 
+        if msg.get("reply_to_id"):
+            if msg.get("reply_to_deleted_for_everyone"):
+                msg["reply_to_content"] = "This message was deleted"
+            elif msg.get("reply_to_content"):
+                try:
+                    msg["reply_to_content"] = decrypt_text(msg["reply_to_content"])
+                except Exception:
+                    msg["reply_to_content"] = "Message unavailable"
         messages.append(msg)
 
 
@@ -5165,11 +5190,24 @@ def send_message():
     sender = session["user"]
     receiver = data.get("to")
     content = data.get("message", "").strip()
+    raw_reply_to_id = data.get("reply_to_id")
+    if raw_reply_to_id in (None, ""):
+        reply_to_id = None
+    else:
+        try:
+            if isinstance(raw_reply_to_id, bool):
+                raise ValueError
+            reply_to_id = int(raw_reply_to_id)
+            if reply_to_id <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return {"error": "invalid reply target"}, 400
 
     if not receiver or not content:
         return {"error": "invalid data"}, 400
 
     conn = db()
+    ensure_lionex_reply_schema(conn)
 
     try:
         u1, u2 = sorted([sender, receiver])
@@ -5182,6 +5220,16 @@ def send_message():
 
         if not connection:
             return {"error": "not connected"}, 403
+
+        if reply_to_id is not None:
+            reply_row = conn.execute("""
+                SELECT id FROM messages
+                WHERE id = %s
+                  AND ((sender = %s AND receiver = %s)
+                    OR (sender = %s AND receiver = %s))
+            """, (reply_to_id, sender, receiver, receiver, sender)).fetchone()
+            if not reply_row:
+                return {"error": "reply target is not in this conversation"}, 400
 
         # Get the real Lionex user ID for AI memory.
         user_row = conn.execute("""
@@ -5200,13 +5248,15 @@ def send_message():
             (
                 sender,
                 receiver,
-                content
+                content,
+                reply_to_id
             )
-            VALUES (%s, %s, %s)
+            VALUES (%s, %s, %s, %s)
         """, (
             sender,
             receiver,
-            encrypted_content
+            encrypted_content,
+            reply_to_id
         ))
 
         #  AI CITIZEN REPLY 
