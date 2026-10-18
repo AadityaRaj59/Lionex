@@ -11,13 +11,14 @@
     <title>MyStudio • Lionex</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/my_ai_studio.css') }}">
+          href="{{ url_for('static', filename='css/my_ai_studio.css') }}?v=studio-mobile-layout-v2">
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
@@ -73,21 +74,12 @@
 
 </a>
 
-            <a href="#" class="nav-item">
+            <a href="/studio/videos" class="nav-item">
+    <i class="fa-solid fa-video"></i>
+    <span>Videos</span>
+</a>
 
-                <i class="fa-solid fa-video"></i>
-
-                <span>Videos</span>
-
-            </a>
-
-            <a href="#" class="nav-item">
-
-                <i class="fa-solid fa-film"></i>
-
-                <span>Image → Video</span>
-
-            </a>
+            
 
             <a href="#" class="nav-item">
 
@@ -251,7 +243,7 @@
 
 <div class="tool-grid">
 
-<a href="/studio/images" class="tool-card active tool-card-link">
+<a href="/studio/images" class="tool-card active tool-card-link tool-card-image">
 
     <div class="tool-icon">
         <i class="fa-regular fa-image"></i>
@@ -271,53 +263,22 @@
 
 
 
-    <div class="tool-card">
-
-        <div class="tool-icon">
-            <i class="fa-solid fa-video"></i>
-        </div>
-
-        <h3>Videos</h3>
-
-        <p>
-            Create cinematic AI videos in seconds.
-        </p>
-
-        <button class="tool-arrow">
-
-            <i class="fa-solid fa-arrow-right"></i>
-
-        </button>
-
+    <a href="/studio/videos"
+   class="tool-card tool-card-link tool-card-video"
+   aria-label="Open Video Studio">
+    <div class="tool-icon">
+        <i class="fa-solid fa-video"></i>
     </div>
+    <h3>Videos</h3>
+    <p>Create cinematic AI videos in seconds.</p>
+    <span class="tool-arrow" aria-hidden="true">
+        <i class="fa-solid fa-arrow-right"></i>
+    </span>
+</a>
 
 
 
-    <div class="tool-card popular">
-
-        <span class="popular-badge">
-
-            Popular
-
-        </span>
-
-        <div class="tool-icon">
-            <i class="fa-solid fa-film"></i>
-        </div>
-
-        <h3>Image → Video</h3>
-
-        <p>
-            Animate your images with realistic motion.
-        </p>
-
-        <button class="tool-arrow">
-
-            <i class="fa-solid fa-arrow-right"></i>
-
-        </button>
-
-    </div>
+    
 
 
 
@@ -343,25 +304,7 @@
 
 
 
-    <div class="tool-card">
-
-        <div class="tool-icon">
-            <i class="fa-regular fa-file-lines"></i>
-        </div>
-
-        <h3>Documents</h3>
-
-        <p>
-            Summarize, analyze and generate documents.
-        </p>
-
-        <button class="tool-arrow">
-
-            <i class="fa-solid fa-arrow-right"></i>
-
-        </button>
-
-    </div>
+    
 
 
 
@@ -613,6 +556,29 @@
 
 
 <script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+
+<!-- LIONEX STUDIO SHARED MOBILE NAV -->
+{% set user = session['user'] %}
+{% set active_page = 'myai' %}
+{% include "components/mobile_nav.html" %}
+<!-- END LIONEX STUDIO SHARED MOBILE NAV -->
+
+<script>
+/* LIONEX STUDIO NAV ICON INITIALIZATION */
+if (window.lucide) window.lucide.createIcons();
+</script>
+
+<!-- LIONEX STUDIO NAV VIEWPORT FIX START -->
+<script>
+(() => {
+    const nav = document.querySelector("nav.mobile-nav");
+    if (nav && nav.parentElement !== document.documentElement) {
+        document.documentElement.appendChild(nav);
+    }
+})();
+</script>
+<!-- LIONEX STUDIO NAV VIEWPORT FIX END -->
+
 </body>
 
 </html>

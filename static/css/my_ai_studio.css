@@ -1427,3 +1427,290 @@ button{
     }
 
 }
+
+
+/* LIONEX STUDIO MOBILE NAV START */
+.mobile-nav {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .mobile-nav {
+        display: flex !important;
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 99999;
+        box-sizing: border-box;
+        height: 66px;
+        padding: 5px 6px;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 2px;
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 22px;
+        background: rgba(15,15,19,.94);
+        box-shadow: 0 10px 36px rgba(0,0,0,.35);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+    }
+
+    .mobile-nav .mobile-nav-item {
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 15px;
+        color: #898794;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-nav .mobile-nav-item svg {
+        display: block;
+        width: 21px;
+        height: 21px;
+        stroke: currentColor;
+    }
+
+    .mobile-nav .mobile-nav-item span {
+        color: currentColor;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    .mobile-nav .mobile-nav-item.active {
+        color: #b7a7ff;
+        background: rgba(128,101,255,.12);
+    }
+
+    body {
+        padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    }
+}
+/* LIONEX STUDIO MOBILE NAV END */
+
+
+/* LIONEX STUDIO COMPACT TOOL CARDS START */
+.tool-card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.tool-card-link:focus-visible {
+    outline: 2px solid #947cff;
+    outline-offset: 3px;
+}
+
+/* Keep the current desktop design. Refine only mobile/tablet. */
+@media (max-width: 768px) {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .tools-section,
+    .tool-grid,
+    .tool-card {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .tools-section {
+        padding-bottom: 16px;
+    }
+
+    .tools-section > h2 {
+        margin: 22px 0 16px;
+        font-size: clamp(21px, 5.5vw, 27px);
+        line-height: 1.2;
+        letter-spacing: -.6px;
+    }
+
+    .tool-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .tool-grid > .tool-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 32px;
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 13px;
+        row-gap: 4px;
+        width: 100%;
+        min-height: 112px;
+        height: auto;
+        margin: 0;
+        padding: 17px 15px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 19px;
+        background: linear-gradient(115deg, #191820, #111116 80%);
+        box-shadow: 0 7px 22px rgba(0,0,0,.15);
+        text-align: left;
+        transform: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .tool-grid > .tool-card:active {
+        transform: scale(.99);
+        border-color: rgba(139,115,255,.4);
+    }
+
+    .tool-grid > .tool-card.tool-card-image {
+        border-color: rgba(139,115,255,.34);
+        background: linear-gradient(115deg, #211b37, #13121b 78%);
+    }
+
+    .tool-grid > .tool-card.tool-card-video {
+        border-color: rgba(139,115,255,.20);
+        background: linear-gradient(115deg, #1a1926, #111116 82%);
+        cursor: pointer;
+    }
+
+    .tool-grid > .tool-card .tool-icon {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        border: 1px solid rgba(167,147,255,.20);
+        border-radius: 14px;
+        background: rgba(128,101,255,.15);
+        color: #c5b7ff;
+        font-size: 18px;
+    }
+
+    .tool-grid > .tool-card h3 {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        min-width: 0;
+        margin: 0;
+        color: #f8f6ff;
+        font-size: 16px;
+        line-height: 1.25;
+        font-weight: 720;
+        letter-spacing: -.2px;
+    }
+
+    .tool-grid > .tool-card p {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        min-width: 0;
+        margin: 2px 0 0;
+        color: #aaa6b9;
+        font-size: 12px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .tool-grid > .tool-card .tool-arrow {
+        grid-column: 3;
+        grid-row: 1 / 3;
+        align-self: center;
+        justify-self: end;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 50%;
+        background: rgba(255,255,255,.055);
+        color: #c4b6ff;
+        font-size: 12px;
+    }
+
+    .tool-grid > .tool-card .popular-badge {
+        top: 8px;
+        right: 10px;
+        padding: 4px 7px;
+        font-size: 9px;
+    }
+
+    /* Keep the popular badge clear of its title. */
+    .tool-grid > .tool-card.popular h3 {
+        padding-right: 42px;
+    }
+
+    /* Leave room for the floating shared bottom navigation. */
+    .tools-section {
+        margin-bottom: 28px;
+    }
+
+    body {
+        padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+}
+/* LIONEX STUDIO COMPACT TOOL CARDS END */
+
+
+/* LIONEX STUDIO NAV VIEWPORT CSS START */
+@media (max-width: 900px) {
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden !important;
+    }
+
+    main,
+    .tools-section,
+    .tool-grid {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .tool-grid {
+        width: 100%;
+    }
+
+    .tool-grid > .tool-card {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body {
+        padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+    }
+
+    /* The nav is portalled outside body to escape transformed ancestors. */
+    html > nav.mobile-nav {
+        display: flex !important;
+        position: fixed !important;
+        top: auto !important;
+        right: 14px !important;
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        left: 14px !important;
+        z-index: 2147483000 !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+}
+
+@media (min-width: 901px) {
+    html > nav.mobile-nav {
+        display: none !important;
+    }
+}
+/* LIONEX STUDIO NAV VIEWPORT CSS END */

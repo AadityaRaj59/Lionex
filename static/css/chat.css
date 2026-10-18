@@ -4904,7 +4904,11 @@ emoji-picker#lionex-emoji-picker {
 /* END INBOX FIX */
 
 
-/* LIONEX MOBILE NAV — reuse shared components/mobile_nav.html */
+
+
+
+
+/* LIONEX MOBILE NAV — reuse shared component */
 .mobile-nav {
     display: none !important;
 }
