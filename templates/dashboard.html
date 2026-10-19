@@ -31,10 +31,11 @@
 
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_social_final.css') }}">
 </head>
 
 
-<body>
+<body data-current-user="{{ user|e }}">
 
 
     <!-- =====================================================

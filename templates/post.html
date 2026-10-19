@@ -20,9 +20,10 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_social_final.css') }}">
 </head>
 
-<body>
+<body class="post-detail-page">
 
 <div class="main">
 
@@ -79,7 +80,8 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
         <!-- POST CARD -->
 
-        <div class="post-card">
+        <div class="post-card" id="post-{{ post.id }}">
+            <div class="post-repost-floats" data-post-id="{{ post.id }}" hidden></div>
 
             <div class="post-header">
 
@@ -170,42 +172,25 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
             {% endif %}
 
             <div class="post-actions">
-
-                <button
-                type="button"
-                class="action-btn"
-                onclick="likePost({{ post.id }})">
-
-                    <span id="heart-{{ post.id }}">
-                        
-                    </span>
-
-                    <span id="likes-{{ post.id }}">
-                        {{ likes }}
-                    </span>
-
+                <button type="button" class="action-btn like-btn" onclick="likePost({{ post.id }})" aria-label="Like post">
+                    <i data-lucide="heart" id="heart-{{ post.id }}"></i>
+                    <span id="likes-{{ post.id }}">{{ likes }}</span>
                 </button>
-
-                <div class="action-btn">
-
-                     {{ comments|length }}
-
-                </div>
-
-                <button
-                type="button"
-                class="action-btn"
-                onclick="sharePost({{ post.id }})">
-
-                     Share
-
+                <a href="#comments" class="action-btn" aria-label="View comments">
+                    <i data-lucide="message-circle"></i><span>{{ comments|length }}</span>
+                </a>
+                <button type="button" class="action-btn repost-btn" data-post-repost-button="{{ post.id }}" aria-label="Repost post" aria-pressed="false" onclick="togglePostRepost({{ post.id }}, this)">
+                    <i data-lucide="repeat-2"></i><span id="post-repost-count-{{ post.id }}">0</span>
                 </button>
-
+                <button type="button" class="action-btn" onclick="sharePost({{ post.id }})" aria-label="Share post">
+                    <i data-lucide="send"></i><span>Share</span>
+                </button>
             </div>
 
         </div>
 
         <!-- COMMENTS -->
+        <div id="comments"></div>
 
         <div class="post-card">
 
@@ -254,6 +239,14 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
                     </div>
 
                 </div>
+
+
+                    {% if user == 'ishendra_maheshwari' or c.username == user %}
+                    <form method="POST" action="/delete-post-comment/{{ c.id }}" class="comment-delete-form" onsubmit="return confirm('Delete this comment?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="comment-delete-btn"><i data-lucide="trash-2"></i><span>Delete</span></button>
+                    </form>
+                    {% endif %}
 
                 {% endfor %}
 
@@ -307,87 +300,13 @@ href="{{ url_for('static', filename='css/mobile.css') }}">
 
 <div id="toast" class="toast"></div>
 
-<script>
-
-function likePost(postId){
-
-    fetch("/like-post",{
-
-        method:"POST",
-
-        headers:{
-            "Content-Type":"application/json"
-        },
-
-        body:JSON.stringify({
-            post_id:postId
-        })
-
-    })
-
-    .then(response => response.json())
-
-    .then(data => {
-
-        document.getElementById(
-            "likes-" + postId
-        ).innerText = data.likes;
-
-        document.getElementById(
-            "heart-" + postId
-        ).innerText =
-        data.liked ? "" : "";
-
-    });
-
-}
-
-function sharePost(postId){
-
-    const url =
-    window.location.origin +
-    "/post/" +
-    postId;
-
-    navigator.clipboard
-    .writeText(url)
-    .then(() => {
-
-        showToast(
-            " Link copied!"
-        );
-
-    });
-
-}
-
-function showToast(text){
-
-    const toast =
-    document.getElementById(
-        "toast"
-    );
-
-    toast.innerText = text;
-
-    toast.classList.add(
-        "show"
-    );
-
-    setTimeout(() => {
-
-        toast.classList.remove(
-            "show"
-        );
-
-    },2000);
-
-}
-
-</script>
-
-
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
 <script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+{% include "components/mobile_nav.html" %}
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
 </body>
 
 </html>

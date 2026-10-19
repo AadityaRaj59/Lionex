@@ -232,7 +232,12 @@
 
             </button>
 
-        </aside>
+                    {% if user == 'ishendra_maheshwari' %}
+            <button type="button" class="action moderator-reel-delete" data-moderator="true" aria-label="Delete reel for everyone" title="Delete reel for everyone" onclick="deleteReelAsModerator({{ reel.id }}, this)">
+                <i data-lucide="trash-2" aria-hidden="true"></i><span>Delete</span>
+            </button>
+            {% endif %}
+</aside>
 
 
         <!-- =================================================

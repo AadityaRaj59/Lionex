@@ -21,9 +21,10 @@
 
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_social_final.css') }}">
 </head>
 
-<body>
+<body data-current-user="{{ user|e }}">
 
     <div class="reels-feed">
 
@@ -56,6 +57,7 @@
 
 
 <script src="{{ url_for("static", filename="js/csrf.js") }}"></script>
+<script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
 </body>
 
 </html>

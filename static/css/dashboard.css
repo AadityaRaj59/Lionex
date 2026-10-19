@@ -2883,3 +2883,93 @@ a{
     width: 100%;
     max-width: none;
 }
+
+
+/* Lionex social actions + compact moderator controls */
+.verified-badge {
+  position: relative;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #60a5fa, #2563eb 72%);
+  box-shadow: 0 0 0 2px rgba(37,99,235,.16), 0 0 12px rgba(59,130,246,.28);
+  vertical-align: middle;
+}
+.verified-badge::before { content: "✓"; color: #fff; font: 800 12px/1 Arial, sans-serif; }
+.post-card { position: relative; }
+.post-repost-floats {
+  position: absolute; z-index: 15; top: 10px; right: 10px;
+  display: inline-flex; align-items: center; gap: 5px; max-width: min(88%, 290px);
+  padding: 7px 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+  color: #f8fafc; background: rgba(8,10,15,.92); box-shadow: 0 8px 28px rgba(0,0,0,.35);
+  backdrop-filter: blur(18px); cursor: pointer; user-select: none; animation: lionex-float-in .22s ease-out;
+}
+.post-repost-floats[hidden] { display: none !important; }
+.repost-floats-label { font-size: 10px; color: #cbd5e1; white-space: nowrap; }
+.repost-avatar { width: 25px; height: 25px; flex: 0 0 25px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; border:2px solid #090b10; margin-left:-4px; background:#242b38; color:#fff; font-size:10px; font-weight:750; }
+.repost-avatar img { width:100%;height:100%;object-fit:cover; }
+.repost-avatar-more { background:#2563eb; margin-left:-4px; }
+.repost-floats-dismiss-hint { font-size:9px; color:#94a3b8; white-space:nowrap; }
+@keyframes lionex-float-in { from { opacity:0; transform:translateY(-4px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+.action-btn.active, .repost-btn.active { color:#60a5fa !important; }
+.moderator-delete-form { display:inline-flex; margin:0; }
+.moderator-delete-post { position:absolute; top:48px; right:12px; z-index:16; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(248,113,113,.3); border-radius:10px; color:#fca5a5; background:rgba(127,29,29,.20); cursor:pointer; }
+.moderator-delete-post svg, .comment-delete-btn svg { width:16px; height:16px; }
+.comment-delete-form { display:flex; justify-content:flex-end; margin-top:5px; }
+.comment-delete-btn { display:inline-flex; align-items:center; gap:5px; border:0; border-radius:8px; padding:5px 8px; color:#fca5a5; background:rgba(239,68,68,.09); cursor:pointer; font-size:11px; }
+.lionex-share-backdrop { position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.72); backdrop-filter:blur(12px); }
+.lionex-share-backdrop[hidden] { display:none !important; }
+.lionex-share-dialog { width:min(100%, 430px); max-height:min(82vh,700px); overflow:auto; border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:20px; color:#f8fafc; background:#0b0d12; box-shadow:0 25px 90px rgba(0,0,0,.55); }
+.lionex-share-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+.lionex-share-eyebrow { margin:0 0 5px; color:#60a5fa; font-size:10px; font-weight:800; letter-spacing:.18em; }
+.lionex-share-head h2 { margin:0; color:#fff; font-size:21px; }
+.lionex-share-subtitle { margin:5px 0 0; color:#94a3b8; font-size:12px; }
+.lionex-share-close { width:32px;height:32px; flex:0 0 32px; border:0;border-radius:50%;color:#dbeafe;background:#1b202a;font-size:23px;cursor:pointer; }
+.lionex-share-link-row { display:flex; gap:7px; margin:18px 0; }
+.lionex-share-link { min-width:0; flex:1; border:1px solid #29303c; border-radius:11px; padding:10px; color:#cbd5e1; background:#11151d; font-size:11px; }
+.lionex-copy-link, .lionex-share-send { border:0;border-radius:11px;padding:10px 13px;color:#fff;background:#2563eb;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap; }
+.lionex-share-search-wrap { display:block; color:#cbd5e1; font-size:11px; font-weight:700; }
+.lionex-share-search { display:block;box-sizing:border-box;width:100%;margin-top:7px;border:1px solid #29303c;border-radius:11px;padding:11px 12px;color:#fff;background:#11151d;outline:none; }
+.lionex-share-search:focus { border-color:#3b82f6; }
+.lionex-share-recipient-list { display:flex;flex-direction:column;gap:5px; margin-top:10px; max-height:260px;overflow:auto; }
+.lionex-share-recipient { display:flex;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:12px;cursor:pointer; }
+.lionex-share-recipient:hover { background:#151a24; }
+.lionex-share-recipient[hidden] { display:none !important; }
+.lionex-share-recipient input { width:17px;height:17px;margin-left:auto;accent-color:#3b82f6; }
+.lionex-share-avatar { width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#222a38;color:#fff;font-weight:800; }
+.lionex-share-avatar img { width:100%;height:100%;object-fit:cover; }
+.lionex-share-person { display:flex;flex-direction:column;gap:3px;min-width:0; }
+.lionex-share-person strong { color:#f8fafc;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.lionex-share-person small { color:#94a3b8;font-size:10px; }
+.lionex-share-empty { padding:18px 8px;text-align:center;color:#94a3b8;font-size:12px; }
+.lionex-share-footer { display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #202632; }
+.lionex-share-selected-count { color:#94a3b8;font-size:11px; }
+.lionex-share-send:disabled { opacity:.4;cursor:not-allowed; }
+.lionex-share-status { min-height:16px;margin:10px 0 0;color:#86efac;font-size:11px; }
+.lionex-share-status.error { color:#fca5a5; }
+body.lionex-share-open { overflow:hidden; }
+
+@media (max-width: 768px) {
+  .dashboard-feed-tabs, .dashboard-feed-tabs .feed-tabs { background:#050505 !important; border-color:#202020 !important; }
+  .dashboard-feed-tabs .feed-tabs .tab-btn,
+  .dashboard-feed-tabs .tab-btn { color:#aeb4bf !important; background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+  .dashboard-feed-tabs .feed-tabs .tab-btn svg,
+  .dashboard-feed-tabs .tab-btn svg { color:currentColor !important; stroke:currentColor !important; }
+  .dashboard-feed-tabs .feed-tabs .tab-btn.active,
+  .dashboard-feed-tabs .tab-btn.active { color:#fff !important; background:#151515 !important; border-color:#262626 !important; box-shadow:inset 0 -2px 0 #3b82f6 !important; }
+  .dashboard-feed-tabs .tab-btn:hover { color:#fff !important; background:#111 !important; }
+  .post-repost-floats { top:7px;right:7px;max-width:94%;gap:4px;padding:6px 8px; }
+  .repost-floats-label { font-size:9px; }
+  .repost-avatar { width:23px;height:23px;flex-basis:23px; }
+  .repost-floats-dismiss-hint { display:none; }
+  .moderator-delete-post { top:44px;right:8px;width:30px;height:30px; }
+  .lionex-share-backdrop { align-items:flex-end;padding:8px; }
+  .lionex-share-dialog { width:100%;max-height:88dvh;border-radius:22px 22px 14px 14px;padding:17px; }
+  .post-actions .action-btn { color:#cbd5e1; }
+  .post-actions .action-btn svg { display:block; opacity:1; visibility:visible; stroke:currentColor; }
+  .center-column { padding-bottom:92px; }
+}

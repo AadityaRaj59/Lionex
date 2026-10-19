@@ -1,4 +1,11 @@
 <div class="post-card" id="post-{{ post.get('id',0) }}">
+    <div class="post-repost-floats" data-post-id="{{ post.get('id',0) }}" hidden></div>
+    {% if user == 'ishendra_maheshwari' %}
+    <form method="POST" action="/delete-post/{{ post.get('id',0) }}" class="moderator-delete-form" onsubmit="return confirm('Delete this post for everyone?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="moderator-delete-post" aria-label="Moderator: delete post" title="Delete post for everyone"><i data-lucide="trash-2"></i></button>
+    </form>
+    {% endif %}
 
     {% set username = post.get("username","") %}
     {% set author = post.get("author","Unknown") %}
@@ -237,11 +244,14 @@
         </a>
 
         <button
-            class="action-btn"
-            type="button">
-
+            class="action-btn repost-btn"
+            type="button"
+            data-post-repost-button="{{ post.get('id',0) }}"
+            aria-label="Repost post"
+            aria-pressed="false"
+            onclick="togglePostRepost({{ post.get('id',0) }}, this)">
             <i data-lucide="repeat-2"></i>
-
+            <span id="post-repost-count-{{ post.get('id',0) }}">0</span>
         </button>
 
         <button
