@@ -17,3 +17,6 @@ __pycache__/
 /instance/chat_attachments/
 *.bak-*
 *.emoji-backup*
+
+# Local SQLite database; keep out of Git
+/users.db

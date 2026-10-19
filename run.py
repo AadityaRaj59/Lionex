@@ -34,7 +34,8 @@ from flask import (
     session,
     flash,
     Response,
-    stream_with_context
+    stream_with_context,
+    send_from_directory
 )
 
 from flask_socketio import SocketIO
@@ -100,9 +101,47 @@ from routes.reels import reels_bp
 
 
 # APP CONFIG
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 
 app.config.from_object(Config)
+
+# Private chat attachments use persistent storage when configured.
+CHAT_ATTACHMENTS_FOLDER = Path(
+    os.getenv(
+        "CHAT_ATTACHMENTS_FOLDER",
+        str(Path(app.instance_path) / "chat_attachments"),
+    )
+)
+CHAT_ATTACHMENTS_FOLDER.mkdir(
+    parents=True,
+    exist_ok=True,
+    mode=0o700,
+)
+
+try:
+    CHAT_ATTACHMENTS_FOLDER.chmod(0o700)
+except OSError:
+    pass
+
+
+# Preserve the existing /static/... URL structure.
+# Public uploads are served from UPLOAD_FOLDER; CSS, JS and other
+# static assets continue to come from the repository's static directory.
+@app.route("/static/<path:filename>", endpoint="static")
+def serve_static_asset(filename):
+    if filename.startswith("uploads/"):
+        upload_name = filename[len("uploads/"):]
+        upload_root = Path(app.config["UPLOAD_FOLDER"])
+
+        if not upload_root.is_absolute():
+            upload_root = Path(app.root_path) / upload_root
+
+        return send_from_directory(upload_root, upload_name)
+
+    return send_from_directory(
+        Path(app.root_path) / "static",
+        filename,
+    )
 
 limiter.init_app(app)
 
@@ -628,6 +667,7 @@ def init_db():
                     bio
                 )
                 VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
                 """,
                 (
                     name,
@@ -5158,7 +5198,7 @@ def chat_upload_attachment(user2):
             }, 503
 
         uploaded.stream.seek(0)
-        private_dir = Path(app.instance_path) / "chat_attachments"
+        private_dir = CHAT_ATTACHMENTS_FOLDER
         private_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
             private_dir.chmod(0o700)
@@ -5277,7 +5317,7 @@ def chat_download_attachment(user2, token):
     finally:
         conn.close()
 
-    private_dir = Path(app.instance_path) / "chat_attachments"
+    private_dir = CHAT_ATTACHMENTS_FOLDER
     file_path = private_dir / metadata["storage_name"]
 
     # Do not allow a database filename to escape the private storage folder.
