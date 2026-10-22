@@ -808,6 +808,41 @@ def lionex_ai_worker():
 
     import random
 
+    # Cycle across broad subjects rather than repeatedly searching only AI/crypto/space.
+    # GNews Free currently allows 100 requests/day, so query at most once per 30 minutes.
+    news_topics = [
+        ("general", '"breaking news" OR headlines', None),
+        ("world", "world OR international OR geopolitics", None),
+        ("india", "India OR Indian politics OR Indian government", "in"),
+        ("politics", "politics OR election OR parliament OR government", None),
+        ("business", "business OR economy OR companies OR industry", None),
+        ("markets", "stock market OR financial markets OR banking OR inflation", None),
+        ("technology", "technology OR cybersecurity OR software OR telecom", None),
+        ("ai", "artificial intelligence OR robotics OR semiconductors", None),
+        ("crypto", "cryptocurrency OR Bitcoin OR blockchain", None),
+        ("science", "science OR research OR discovery OR experiment", None),
+        ("health", "health OR medicine OR public health", None),
+        ("education", "education OR university OR schools OR students", None),
+        ("environment", "climate OR environment OR conservation OR pollution", None),
+        ("sports", "sports OR cricket OR football OR tennis", None),
+        ("entertainment", "movies OR music OR television OR entertainment", None),
+        ("gaming", "gaming OR esports OR video games", None),
+        ("travel", "travel OR tourism OR aviation OR airlines", None),
+        ("space", "space OR astronomy OR NASA OR ISRO", None),
+        ("public-safety", "crime OR public safety OR disaster response", None),
+        ("culture", "culture OR books OR arts OR food", None),
+        ("weather", "weather OR storm OR flood OR wildfire OR earthquake", None),
+    ]
+    adult_content_terms = (
+        "porn", "pornography", "xxx", "hentai", "onlyfans", "erotic", "erotica",
+        "sex tape", "sex-tape", "leaked nude", "leaked nudes", "nude photo",
+        "nude video", "sexually explicit", "explicit sexual content", "adult film",
+        "adult video", "adult entertainment", "adult website", "camgirl", "cam model",
+        "strip club", "escort service", "sex toy", "sexual content", "nsfw",
+    )
+    news_topic_index = 0
+    last_news_fetch = time.monotonic() - 1800
+
     while True:
 
         time.sleep(120)
@@ -818,167 +853,87 @@ def lionex_ai_worker():
 
             conn = db()
 
-            #  NEWS AI 
+            # NEWS EXPRESS: broad topical coverage, with adult-content keyword filtering.
+            now = time.monotonic()
+            if now - last_news_fetch >= 1800:
+                category, query, country = news_topics[news_topic_index]
+                news_topic_index = (news_topic_index + 1) % len(news_topics)
+                last_news_fetch = now
 
-            for category in ["ai", "crypto", "space"]:
-
-                title = None
-                link = None
-                image_url = None
-
-                #  AI NEWS 
-
-                if category == "ai":
-
+                if not GNEWS_API_KEY:
+                    print("[News Express] GNEWS_API_KEY is not configured; skipping this cycle.")
+                else:
                     try:
+                        params = {
+                            "q": query,
+                            "lang": "en",
+                            "max": 10,
+                        }
+                        if country:
+                            params["country"] = country
 
-                        url = (
-                            f"https://gnews.io/api/v4/search"
-                            f"?q=AI&lang=en&max=3&token={GNEWS_API_KEY}"
+                        response = requests.get(
+                            "https://gnews.io/api/v4/search",
+                            params=params,
+                            headers={"X-Api-Key": GNEWS_API_KEY},
+                            timeout=10,
                         )
+                        response.raise_for_status()
+                        articles = response.json().get("articles", [])
+                        eligible = []
 
-                        data = requests.get(
-                            url,
-                            timeout=5
-                        ).json()
+                        for article in articles:
+                            article_title = (article.get("title") or "").strip()
+                            article_url = (article.get("url") or "").strip()
+                            description = (article.get("description") or "").strip()
+                            if not article_title or not article_url:
+                                continue
 
-                        articles = data.get(
-                            "articles",
-                            []
-                        )
+                            searchable_text = f"{article_title} {description}".casefold()
+                            if any(term in searchable_text for term in adult_content_terms):
+                                continue
 
-                        if articles:
+                            duplicate = conn.execute(
+                                """
+                                SELECT 1 FROM posts
+                                WHERE link = %s OR content = %s
+                                LIMIT 1
+                                """,
+                                (article_url, article_title),
+                            ).fetchone()
+                            if not duplicate:
+                                eligible.append(article)
 
-                            art = random.choice(
-                                articles
-                            )
-
-                            title = art.get("title")
-                            link = art.get("url")
-                            image_url = art.get("image")
+                        if eligible:
+                            # Post up to three distinct safe stories per fetch without flooding the feed.
+                            posted = 0
+                            for article in eligible[:3]:
+                                title = (article.get("title") or "").strip()
+                                link = (article.get("url") or "").strip()
+                                image_url = article.get("image") or None
+                                conn.execute(
+                                    """
+                                    INSERT INTO posts
+                                        (author, username, content, expires_at, link, image)
+                                    VALUES (%s, %s, %s, %s, %s, %s)
+                                    """,
+                                    (
+                                        "LIONEX News Express",
+                                        "lionex_news",
+                                        title,
+                                        (datetime.now() + timedelta(minutes=30)).isoformat(),
+                                        link,
+                                        image_url,
+                                    ),
+                                )
+                                posted += 1
+                                print(f"[News Express] Posted [{category}]: {title}")
+                            conn.commit()
+                        else:
+                            print(f"[News Express] No eligible new articles for [{category}].")
 
                     except Exception as e:
-
-                        print(
-                            "AI fetch error:",
-                            e
-                        )
-
-                #  CRYPTO 
-
-                elif category == "crypto":
-
-                    try:
-
-                        data = requests.get(
-                            "https://api.coingecko.com/api/v3/search/trending",
-                            timeout=5
-                        ).json()
-
-                        coins = data.get(
-                            "coins",
-                            []
-                        )
-
-                        if coins:
-
-                            coin = coins[0]["item"]
-
-                            title = (
-                                f" Trending Crypto: "
-                                f"{coin['name']} ({coin['symbol']})"
-                            )
-
-                            link = (
-                                "https://www.coingecko.com/en/coins/"
-                                f"{coin['id']}"
-                            )
-
-                    except Exception as e:
-
-                        print(
-                            "Crypto fetch error:",
-                            e
-                        )
-
-                #  SPACE 
-
-                elif category == "space":
-
-                    try:
-
-                        data = requests.get(
-                            "https://api.spaceflightnewsapi.net/v4/articles/?limit=3",
-                            timeout=5
-                        ).json()
-
-                        results = data.get(
-                            "results",
-                            []
-                        )
-
-                        if results:
-
-                            art = random.choice(
-                                results
-                            )
-
-                            title = f" {art.get('title')}"
-                            link = art.get("url")
-                            image_url = art.get("image_url")
-
-                    except Exception as e:
-
-                        print(
-                            "Space fetch error:",
-                            e
-                        )
-
-                if not title:
-
-                    continue
-
-                exists = conn.execute(
-                    """
-                    SELECT 1
-                    FROM posts
-                    WHERE content=%s
-                    """,
-                    (title,)
-                ).fetchone()
-
-                if not exists:
-
-                    conn.execute(
-                        """
-                        INSERT INTO posts
-                        (
-                            author,
-                            username,
-                            content,
-                            expires_at,
-                            link,
-                            image
-                        )
-                        VALUES (%s, %s, %s, %s, %s, %s)
-                        """,
-                        (
-                            "LIONEX News Express",
-                            "lionex_news",
-                            title,
-                            (
-                                datetime.now()
-                                + timedelta(minutes=30)
-                            ).isoformat(),
-                            link,
-                            image_url
-                        )
-                    )
-
-                    print(
-                        f" Posted [{category}]:",
-                        title
-                    )
+                        print(f"[News Express] Fetch error for [{category}]: {e}")
 
             #  VISUAL AI 
 
