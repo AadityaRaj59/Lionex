@@ -230,6 +230,21 @@ def upload_video():
 
         conn.close()
 
+        # Queue local AI video analysis after the Reel database write commits.
+        try:
+            from flask import current_app
+            from pathlib import Path
+            from services.ai_media_detector import enqueue_media_analysis
+            media_path = Path(current_app.config["UPLOAD_FOLDER"]) / username / "videos" / "compressed" / result["filename"]
+            enqueue_media_analysis(
+                username=username,
+                media_type="video",
+                media_path=media_path,
+                media_url=result["video"],
+            )
+        except Exception:
+            __import__("logging").getLogger(__name__).exception("Unable to queue local AI video analysis")
+
         return jsonify({
 
             "success": True,

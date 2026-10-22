@@ -1,0 +1,29 @@
+/* Small, neutral status chips for local AI media analysis. */
+.post-media-wrapper,
+.post-media,
+.reel-video-container,
+.pulse-media { position: relative; }
+.lionex-ai-media-badge {
+  position: absolute;
+  z-index: 24;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 999px;
+  background: rgba(9,11,15,.88);
+  color: #f3f4f6;
+  font: 600 10px/1.3 Inter, system-ui, sans-serif;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 3px 14px rgba(0,0,0,.18);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+.lionex-ai-media-badge.is-pending { color: #cbd5e1; }
+.lionex-ai-media-badge.is-ai { border-color: rgba(251,146,60,.35); color: #fed7aa; }
+.lionex-ai-media-badge.is-clear { color: #d1d5db; }
+.lionex-ai-media-badge.is-inconclusive { color: #fde68a; }

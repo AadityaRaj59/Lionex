@@ -89,6 +89,7 @@ from routes.call import register_call_events
 
 # BLUEPRINTS
 from routes.video import video_bp
+from routes.ai_media import ai_media_bp
 from routes.studio import studio_bp
 # Future blueprints
 from routes.reels import reels_bp
@@ -197,6 +198,7 @@ init_oauth(app)
 # REGISTER BLUEPRINTS
 app.register_blueprint(root_bp)
 app.register_blueprint(video_bp)
+app.register_blueprint(ai_media_bp)
 app.register_blueprint(studio_bp)
 
 # Future blueprints
@@ -3110,6 +3112,22 @@ def create_post():
 
         for _, _, temp_path, _ in prepared:
             temp_path.unlink(missing_ok=True)
+
+    # Queue local AI media analysis only after the post and files are committed.
+    # Detector failures never undo or block an otherwise successful upload.
+    if created_files:
+        try:
+            from services.ai_media_detector import enqueue_media_analysis
+            for final_path in created_files:
+                enqueue_media_analysis(
+                    username=username,
+                    media_type="image",
+                    media_path=final_path,
+                    media_url=f"/static/uploads/{username}/posts/{final_path.name}",
+                    post_id=post_id,
+                )
+        except Exception:
+            app.logger.exception("Unable to queue local AI image analysis")
 
     return redirect(url_for("dashboard"))
 @app.route("/generate-ai-post", methods=["POST"])

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_social_final.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pulse.css') }}">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_media_status.css') }}">
 </head>
 <body class="pulse-page" data-current-user="{{ user|e }}">
     {% include "components/sidebar.html" %}
@@ -321,5 +322,6 @@
         });
     });
     </script>
+<script src="{{ url_for('static', filename='js/ai_media_status.js') }}" defer></script>
 </body>
 </html>
