@@ -166,6 +166,53 @@
     <script>
     document.addEventListener("DOMContentLoaded", () => {
         if (window.lucide) window.lucide.createIcons();
+        // Reveal media captions on first click; the next click opens the post/Reel.
+        document.querySelectorAll(".pulse-card .pulse-media").forEach((media) => {
+            media.setAttribute("aria-expanded", "false");
+
+            media.addEventListener("click", (event) => {
+                const card = media.closest(".pulse-card");
+                if (!card) return;
+
+                if (!card.classList.contains("is-caption-open")) {
+                    event.preventDefault();
+
+                    document.querySelectorAll(".pulse-card.is-caption-open")
+                        .forEach((other) => {
+                            other.classList.remove("is-caption-open");
+                            other.querySelector(".pulse-media")
+                                ?.setAttribute("aria-expanded", "false");
+                        });
+
+                    card.classList.add("is-caption-open");
+                    media.setAttribute("aria-expanded", "true");
+                }
+                // When already open, allow the link to navigate normally.
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            if (event.target.closest(".pulse-card")) return;
+
+            document.querySelectorAll(".pulse-card.is-caption-open")
+                .forEach((card) => {
+                    card.classList.remove("is-caption-open");
+                    card.querySelector(".pulse-media")
+                        ?.setAttribute("aria-expanded", "false");
+                });
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+
+            document.querySelectorAll(".pulse-card.is-caption-open")
+                .forEach((card) => {
+                    card.classList.remove("is-caption-open");
+                    card.querySelector(".pulse-media")
+                        ?.setAttribute("aria-expanded", "false");
+                });
+        });
+
         const search = document.getElementById("pulseSearch");
         const cards = [...document.querySelectorAll(".pulse-card")];
         const categoryButtons = [...document.querySelectorAll(".pulse-category")];
