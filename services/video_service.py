@@ -90,25 +90,28 @@ def save_original_video(file, username):
 # VIDEO COMPRESSION
 
 def compress_video(input_path, output_path):
-    """
-    Compress video using H.264.
-    """
+    """Transcode to H.264/AAC, capped at 720p dimensions."""
+    scale_filter = (
+        "scale="
+        "w='if(gte(iw,ih),min(iw,1280),min(iw,720))':"
+        "h='if(gte(iw,ih),min(ih,720),min(ih,1280))':"
+        "force_original_aspect_ratio=decrease:"
+        "force_divisible_by=2"
+    )
 
     command = [
         "ffmpeg",
         "-i", input_path,
-
-        "-vcodec", "libx264",
+        "-vf", scale_filter,
+        "-c:v", "libx264",
         "-preset", "medium",
         "-crf", "23",
-
-        "-acodec", "aac",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
         "-b:a", "128k",
-
         "-movflags", "+faststart",
-
         "-y",
-        output_path
+        output_path,
     ]
 
     subprocess.run(
@@ -116,7 +119,7 @@ def compress_video(input_path, output_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=True,
-        timeout=120
+        timeout=120,
     )
 
     return output_path
@@ -215,13 +218,19 @@ def get_video_metadata(video_path):
 # VALIDATION
 
 def validate_aspect_ratio(width, height, video_type):
-    """Accept any valid aspect ratio for feed videos and Reels."""
+    """Enforce strict maximum output dimensions for feed videos and Reels."""
     if width <= 0 or height <= 0:
         return False
 
-    # Reels may be portrait, square, or landscape (including 16:9).
-    return video_type in {"feed", "reel"}
+    if video_type not in {"feed", "reel"}:
+        return False
 
+    # Landscape and square: maximum 1280 x 720.
+    if width >= height:
+        return width <= 1280 and height <= 720
+
+    # Portrait: maximum 720 x 1280.
+    return width <= 720 and height <= 1280
 
 
 def process_video(file, username, video_type="feed"):
