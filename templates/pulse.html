@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ title }} · Lionex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/call.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_social_final.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pulse.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="pulse-page" data-current-user="{{ user|e }}">
+    {% include "components/sidebar.html" %}
+
+    <div class="pulse-shell">
+        <main class="pulse-main">
+            <header class="pulse-heading">
+                <div class="pulse-heading-copy">
+                    <div class="pulse-kicker">LIONEX <span>/</span> DISCOVER</div>
+                    <h1>Pulse<span class="pulse-orb" aria-hidden="true"></span></h1>
+                    <p>Discover what’s happening across Lionex.</p>
+                </div>
+                <label class="pulse-search" aria-label="Search Pulse content">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <input id="pulseSearch" type="search" placeholder="Search creators, topics, or ideas..." autocomplete="off">
+                    <kbd>⌘ K</kbd>
+                </label>
+            </header>
+
+            <nav class="pulse-categories" aria-label="Explore categories">
+                <button type="button" class="pulse-category active" data-filter="all">For You</button>
+                <button type="button" class="pulse-category" data-filter="reels">Reels</button>
+                <button type="button" class="pulse-category" data-filter="design">Design</button>
+                <button type="button" class="pulse-category" data-filter="technology">Technology</button>
+                <button type="button" class="pulse-category" data-filter="ai">AI Creations</button>
+                <button type="button" class="pulse-category" data-filter="lifestyle">Lifestyle</button>
+                <button type="button" class="pulse-category" data-filter="gaming">Gaming</button>
+            </nav>
+
+            {% if items %}
+            <section class="pulse-grid" aria-label="{{ title }} media">
+                {% for item in items %}
+                <article class="pulse-card"
+                         data-kind="{{ item.kind }}"
+                         data-search="{{ (item.creator_name ~ ' ' ~ item.creator_username ~ ' ' ~ item.content ~ ' ' ~ item.get('hashtags', ''))|lower|e }}">
+                    <a class="pulse-media {% if not item.preview_url %}pulse-media-no-image{% endif %}"
+                       href="{{ item.url }}"
+                       aria-label="Open {{ item.kind }} by @{{ item.creator_username }}">
+                        {% if item.preview_url %}
+                        <img src="{{ item.preview_url }}" alt="{{ item.content[:110] }}" loading="lazy">
+                        {% else %}
+                        <div class="pulse-fallback-art" aria-hidden="true"><span>{{ 'REEL' if item.is_video else 'PULSE' }}</span></div>
+                        {% endif %}
+                        <span class="pulse-type"><i data-lucide="{{ 'play' if item.is_video else 'image' }}"></i>{{ 'REEL' if item.is_video else 'POST' }}</span>
+                        {% if item.is_video %}<span class="pulse-play" aria-hidden="true"><i data-lucide="play"></i></span>{% endif %}
+                        <div class="pulse-media-shade"></div>
+                        <div class="pulse-media-caption">
+                            {% if loop.index == 1 %}<span class="pulse-feature-eyebrow">FEATURED DISCOVERY</span>{% endif %}
+                            {% if item.content %}<strong>{{ item.content[:100] }}</strong>{% else %}<strong>Worth discovering.</strong>{% endif %}
+                            {% if loop.index == 1 %}<span class="pulse-feature-subtitle">Ideas, people, and perspectives from across Lionex.</span>{% endif %}
+                        </div>
+                        <div class="pulse-media-metrics">
+                            <span><i data-lucide="heart"></i>{{ item.like_count }}</span>
+                            <span><i data-lucide="eye"></i>{{ item.total_views }}</span>
+                            {% if mode == 'trending' and item.recent_views %}<span class="pulse-growth">+{{ item.recent_views }} / 24h</span>{% endif %}
+                        </div>
+                    </a>
+                    <div class="pulse-card-footer">
+                        <a class="pulse-creator-avatar" href="{{ url_for('profile', username=item.creator_username) }}" aria-label="View @{{ item.creator_username }}">
+                            {% if item.creator_profile_pic %}
+                            <img src="{{ url_for('serve_profile_photo', username=item.creator_username) }}" alt="" loading="lazy">
+                            {% else %}<span>{{ (item.creator_name or 'L')[0]|upper }}</span>{% endif %}
+                        </a>
+                        <div class="pulse-creator-meta">
+                            <a href="{{ url_for('profile', username=item.creator_username) }}" class="pulse-creator-name">{{ item.creator_name }}</a>
+                            <span>@{{ item.creator_username }}</span>
+                        </div>
+                        {% if item.creator_username and item.creator_username != user %}
+                        <button class="pulse-follow-btn"
+                                type="button"
+                                data-follow-url="{{ url_for('pulse.follow_user', username=item.creator_username) }}"
+                                data-following="{{ 'true' if item.is_following else 'false' }}">
+                            {{ 'Following' if item.is_following else '+ Follow' }}
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% if item.followed_liker %}
+                    <div class="pulse-liked-by"><i data-lucide="heart"></i> Liked by <strong>@{{ item.followed_liker }}</strong> you follow</div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </section>
+            <div class="pulse-no-results" id="pulseNoResults" hidden>No matches in this discovery feed.</div>
+            {% else %}
+            <section class="pulse-empty">
+                <span class="pulse-empty-icon"><i data-lucide="compass"></i></span>
+                {% if mode == 'following' %}
+                <h2>Your Following feed is waiting</h2>
+                <p>Follow creators. Their liked posts and Reels will appear here.</p>
+                <a href="/feed">Discover creators <i data-lucide="arrow-up-right"></i></a>
+                {% elif mode == 'trending' %}
+                <h2>Trends need real activity</h2>
+                <p>As people view and engage with public posts and Reels, the leaderboard will reflect recorded activity.</p>
+                {% else %}
+                <h2>Find your next obsession.</h2>
+                <p>Public posts and Reels will appear here as creators share their work.</p>
+                {% endif %}
+            </section>
+            {% endif %}
+        </main>
+
+        <aside class="pulse-right" aria-label="Explore sidebar">
+            <section class="pulse-panel popular-panel">
+                <header class="pulse-panel-heading"><h2>Popular on Pulse</h2><span>From real content</span></header>
+                {% if popular_topics %}
+                <ol class="pulse-topic-list">
+                    {% for topic in popular_topics %}
+                    <li>
+                        <span class="pulse-topic-rank">{{ loop.index }}</span>
+                        <span class="pulse-topic-art art-{{ loop.index }}"><i data-lucide="{{ ['sparkles','cpu','palette','atom','camera'][loop.index0] }}"></i></span>
+                        <div class="pulse-topic-copy"><strong>#{{ topic.tag }}</strong><span>{{ topic.count }} matching posts/Reels in this feed</span></div>
+                        <i class="pulse-topic-arrow" data-lucide="chevron-right"></i>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <div class="pulse-panel-empty"><i data-lucide="hash"></i><p>Hashtags will surface here as creators add them to posts and Reels.</p></div>
+                {% endif %}
+            </section>
+
+            <section class="pulse-panel creators-panel">
+                <header class="pulse-panel-heading"><h2>Creators to discover</h2><span>{{ creator_suggestions|length }} creators</span></header>
+                {% if creator_suggestions %}
+                <div class="pulse-creator-list">
+                    {% for creator in creator_suggestions %}
+                    <div class="pulse-suggested-creator">
+                        <a href="{{ url_for('profile', username=creator.username) }}" class="pulse-suggested-avatar">
+                            {% if creator.profile_pic %}
+                            <img src="{{ url_for('serve_profile_photo', username=creator.username) }}" alt="" loading="lazy">
+                            {% else %}<span>{{ (creator.name or 'L')[0]|upper }}</span>{% endif %}
+                        </a>
+                        <div class="pulse-suggested-meta">
+                            <a href="{{ url_for('profile', username=creator.username) }}">{{ creator.name }}</a>
+                            <span>@{{ creator.username }}</span>
+                        </div>
+                        <button class="pulse-follow-btn" type="button"
+                                data-follow-url="{{ url_for('pulse.follow_user', username=creator.username) }}"
+                                data-following="{{ 'true' if creator.is_following else 'false' }}">
+                            {{ 'Following' if creator.is_following else '+ Follow' }}
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="pulse-panel-empty"><i data-lucide="users"></i><p>New creators with public content will show up here.</p></div>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+
+    {% include "components/mobile_nav.html" %}
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) window.lucide.createIcons();
+        const search = document.getElementById("pulseSearch");
+        const cards = [...document.querySelectorAll(".pulse-card")];
+        const categoryButtons = [...document.querySelectorAll(".pulse-category")];
+        const noResults = document.getElementById("pulseNoResults");
+        let activeFilter = "all";
+        const categoryRules = {
+            reels: (card) => card.dataset.kind === "reel",
+            design: (card) => /design|art|architect|creative|fashion|photo|visual/.test(card.dataset.search),
+            technology: (card) => /tech|code|gpu|computer|ai model|software|robot|digital/.test(card.dataset.search),
+            ai: (card) => /\bai\b|artificial intelligence|generation|prompt|model/.test(card.dataset.search),
+            lifestyle: (card) => /travel|food|fitness|life|health|nature|home|style/.test(card.dataset.search),
+            gaming: (card) => /game|gaming|gamer|playstation|xbox|steam|esport/.test(card.dataset.search)
+        };
+        const applyFilters = () => {
+            const query = (search?.value || "").trim().toLowerCase();
+            let shown = 0;
+            cards.forEach((card) => {
+                const matchesQuery = !query || card.dataset.search.includes(query);
+                const matcher = categoryRules[activeFilter];
+                const matchesCategory = !matcher || matcher(card);
+                const visible = matchesQuery && matchesCategory;
+                card.hidden = !visible;
+                if (visible) shown += 1;
+            });
+            if (noResults) noResults.hidden = shown !== 0;
+        };
+        search?.addEventListener("input", applyFilters);
+        categoryButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                activeFilter = button.dataset.filter || "all";
+                categoryButtons.forEach((other) => {
+                    const active = other === button;
+                    other.classList.toggle("active", active);
+                    other.setAttribute("aria-pressed", active ? "true" : "false");
+                });
+                applyFilters();
+            });
+        });
+        document.querySelectorAll(".pulse-follow-btn").forEach((button) => {
+            button.addEventListener("click", async () => {
+                const wasFollowing = button.dataset.following === "true";
+                const oldText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Saving…";
+                try {
+                    const response = await fetch(button.dataset.followUrl, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.content || ""
+                        },
+                        body: JSON.stringify({ action: wasFollowing ? "unfollow" : "follow" })
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.error || "Follow action failed");
+                    button.dataset.following = result.following ? "true" : "false";
+                    button.textContent = result.following ? "Following" : "+ Follow";
+                } catch (error) {
+                    console.error("Pulse follow action failed:", error);
+                    button.textContent = oldText.trim() || "Retry";
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+        document.addEventListener("keydown", (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault(); search?.focus();
+            }
+            if (event.key === "Escape" && document.activeElement === search) {
+                search.value = ""; applyFilters(); search.blur();
+            }
+        });
+    });
+    </script>
+</body>
+</html>

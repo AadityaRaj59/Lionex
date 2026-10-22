@@ -25,7 +25,7 @@
 
 
     <!-- EXPLORE -->
-    <li class="{% if request.path == '/feed' %}active{% endif %}">
+    <li class="{% if request.path in ['/feed', '/following', '/trending'] %}active{% endif %}">
         <a href="/feed">
 
             <i data-lucide="compass"></i>

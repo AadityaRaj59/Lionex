@@ -1,23 +1,25 @@
-<div class="feed-tabs">
-
-    <button class="tab-btn active">
+<nav class="feed-tabs" aria-label="Feed sections">
+    <a href="/dashboard"
+       class="tab-btn {% if request.path == '/dashboard' %}active{% endif %}">
         <i data-lucide="house"></i>
         <span>Feed</span>
-    </button>
+    </a>
 
-    <button class="tab-btn">
+    <a href="/feed"
+       class="tab-btn {% if request.path == '/feed' %}active{% endif %}">
         <i data-lucide="compass"></i>
         <span>Explore</span>
-    </button>
+    </a>
 
-    <button class="tab-btn">
+    <a href="/following"
+       class="tab-btn {% if request.path == '/following' %}active{% endif %}">
         <i data-lucide="users"></i>
         <span>Following</span>
-    </button>
+    </a>
 
-    <button class="tab-btn">
+    <a href="/trending"
+       class="tab-btn {% if request.path == '/trending' %}active{% endif %}">
         <i data-lucide="trending-up"></i>
         <span>Trending</span>
-    </button>
-
-</div>
+    </a>
+</nav>
