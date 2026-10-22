@@ -117,6 +117,30 @@
       }
     } catch (error) { toast(error.message || "Could not update like"); }
   };
+  window.togglePostSave = async function(postId, button) {
+    if (!button || button.dataset.busy === "true") return;
+    button.dataset.busy = "true";
+    try {
+      const response = await fetch(`/api/posts/${postId}/save`, {
+        method: "POST", credentials: "same-origin", headers: headers(), body: "{}"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "Bookmark update failed");
+      document.querySelectorAll(`[data-post-save-button="${postId}"]`).forEach((btn) => {
+        btn.classList.toggle("saved", Boolean(data.saved));
+        btn.setAttribute("aria-pressed", String(Boolean(data.saved)));
+        btn.setAttribute("aria-label", data.saved ? "Remove bookmark" : "Save post");
+        const icon = btn.querySelector("svg");
+        if (icon) icon.style.fill = data.saved ? "currentColor" : "none";
+      });
+      toast(data.saved ? "Post saved" : "Bookmark removed");
+    } catch (error) {
+      toast(error.message || "Could not update bookmark");
+    } finally {
+      button.dataset.busy = "false";
+    }
+  };
+
   async function loadRepostState(postId) {
     try {
       const response = await fetch(`/api/posts/${postId}/reposters`, {credentials: "same-origin"});

@@ -219,6 +219,9 @@
 
         <button
             class="action-btn like-btn {% if post.get('liked') %}liked{% endif %}"
+            type="button"
+            aria-label="Like post"
+            aria-pressed="{{ 'true' if post.get('liked') else 'false' }}"
             onclick="likePost({{ post.get('id',0) }})">
 
             <i
@@ -265,11 +268,13 @@
     </div>
 
     <button
-        class="action-btn bookmark"
-        type="button">
-
+        class="action-btn bookmark{% if post.get('saved') %} saved{% endif %}"
+        type="button"
+        data-post-save-button="{{ post.get('id',0) }}"
+        aria-label="Save post"
+        aria-pressed="{{ 'true' if post.get('saved') else 'false' }}"
+        onclick="togglePostSave({{ post.get('id',0) }}, this)">
         <i data-lucide="bookmark"></i>
-
     </button>
 
 

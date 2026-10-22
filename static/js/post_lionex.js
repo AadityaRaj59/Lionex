@@ -139,7 +139,7 @@ cards.forEach(card => {
                 "SUPPORTED: MP4 · MOV · MKV · WEBM";
 
             videoTypeInput.value =
-                "feed";
+                "reel";
 
         }
 
@@ -420,7 +420,7 @@ form.addEventListener("submit",function(e){
 
         formData.set(
             "video_type",
-            "feed"
+            "reel"
         );
 
     }

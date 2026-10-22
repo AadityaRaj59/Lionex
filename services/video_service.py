@@ -215,24 +215,12 @@ def get_video_metadata(video_path):
 # VALIDATION
 
 def validate_aspect_ratio(width, height, video_type):
-    """
-    Feed:
-        Accept any valid video.
-
-    Reel:
-        Accept any portrait video.
-    """
-
+    """Accept any valid aspect ratio for feed videos and Reels."""
     if width <= 0 or height <= 0:
         return False
 
-    if video_type == "feed":
-        return True
-
-    if video_type == "reel":
-        return height > width
-
-    return False
+    # Reels may be portrait, square, or landscape (including 16:9).
+    return video_type in {"feed", "reel"}
 
 
 

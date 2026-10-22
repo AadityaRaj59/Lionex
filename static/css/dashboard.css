@@ -2973,3 +2973,21 @@ body.lionex-share-open { overflow:hidden; }
   .post-actions .action-btn svg { display:block; opacity:1; visibility:visible; stroke:currentColor; }
   .center-column { padding-bottom:92px; }
 }
+
+/* Social action states: persistent state is supplied by the server. */
+.post-card .like-btn.liked {
+    color: #f0445e;
+}
+.post-card .like-btn.liked svg {
+    fill: currentColor;
+    stroke: currentColor;
+}
+.post-card .bookmark.saved {
+    color: #f0f1f4;
+}
+.post-card .bookmark.saved svg {
+    fill: currentColor;
+}
+.post-card .repost-btn.active {
+    color: #e5e7eb;
+}

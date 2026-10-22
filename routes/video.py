@@ -63,10 +63,9 @@ def upload_video():
         ""
     )
 
-    video_type = request.form.get(
-        "video_type",
-        "feed"
-    )
+    # This endpoint handles user-uploaded videos; store every one as a Reel.
+    # Keep this server-side so older clients sending "feed" cannot bypass it.
+    video_type = "reel"
 
 
     # Scan the original upload before video processing or public storage.

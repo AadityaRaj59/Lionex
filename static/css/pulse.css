@@ -692,3 +692,30 @@
         transition: none;
     }
 }
+
+
+/* Pulse media captions: hidden until the viewer selects a card. */
+.pulse-page .pulse-media-caption {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateY(5px);
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+}
+.pulse-page .pulse-card.is-caption-open .pulse-media-caption {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0);
+    z-index: 6;
+    left: 12px;
+    right: 12px;
+    bottom: 48px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 8px;
+    background: rgba(8,9,12,.88);
+    backdrop-filter: blur(10px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .pulse-page .pulse-media-caption { transition: none; }
+}
