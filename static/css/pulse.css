@@ -487,3 +487,40 @@
     .pulse-card-footer .pulse-follow-btn { display: none; }
     .pulse-card:nth-child(1) .pulse-media { height: 250px; min-height: 250px; }
 }
+
+
+/* PULSE PATCH: favicon logo and sidebar mark */
+.pulse-page .sidebar .logo-section::after {
+    content: "" !important;
+    display: block !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: url("/static/images/lionex_favicon.png")
+                center / contain no-repeat !important;
+    box-shadow: none !important;
+    color: transparent !important;
+}
+
+/* Mobile Pulse: use the bottom navigation instead of the left rail */
+@media screen and (max-width: 768px) {
+    .pulse-page .sidebar {
+        display: none !important;
+    }
+
+    .pulse-page .center-column,
+    .pulse-page .pulse-center {
+        margin-left: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .pulse-page .pulse-content {
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+}
