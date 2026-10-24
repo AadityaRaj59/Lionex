@@ -1,4 +1,5 @@
 sudo service postgresql start
+password for PostgreSQL - 2005@Ishuraj
 
 Conclusion
 35 comments
@@ -15,3 +16,6 @@ Reflecting on what you have learnt, which areas and applications of Generative A
 How will you apply what you have learned to your work?
 
 Discuss in the comments.
+
+cd /mnt/c/Lionex
+source /home/ishendra/.venvs/lionex/bin/activate
