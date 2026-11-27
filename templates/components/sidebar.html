@@ -48,6 +48,18 @@
     </li>
 
 
+    <!-- REALITY -->
+    <li class="{% if request.path.startswith('/reality') %}active{% endif %}">
+        <a href="/reality">
+
+            <i data-lucide="box"></i>
+
+            <span>Reality</span>
+
+        </a>
+    </li>
+
+
     <!-- MESSAGES -->
     <li class="{% if request.path == '/chat' %}active{% endif %}">
         <a href="/chat">

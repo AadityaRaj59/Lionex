@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project.title }} • Reality Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reality.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "{{ url_for('static', filename='vendor/three/build/three.module.js') }}",
+            "three/addons/": "{{ url_for('static', filename='vendor/three/examples/jsm/') }}"
+        }
+    }
+    </script>
+</head>
+<body class="reality-body reality-workspace" id="reality-workspace" data-project-id="{{ project.id }}">
+
+<header class="ws-topbar">
+    <a href="/reality" class="ws-back" aria-label="Back to Reality Studio"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="ws-title">
+        <input id="project-title" value="{{ project.title }}" maxlength="120" aria-label="Project name">
+        <span class="status-pill status-{{ project.status }}" id="project-status">{{ project.status }}</span>
+    </div>
+    <div class="ws-actions">
+        <button class="icon-btn" id="undo-btn" title="Undo (Ctrl+Z)" disabled><i class="fa-solid fa-rotate-left"></i></button>
+        <button class="icon-btn" id="redo-btn" title="Redo (Ctrl+Shift+Z)" disabled><i class="fa-solid fa-rotate-right"></i></button>
+        <span class="save-state" id="save-state" aria-live="polite">Saved</span>
+        <button class="btn btn-ghost" id="walk-btn" title="First-person walk (WASD, Esc to exit)"><i class="fa-solid fa-person-walking"></i> Walk</button>
+        <button class="btn btn-ghost" id="unity-btn"><i class="fa-solid fa-vr-cardboard"></i> Open in Unity / VR</button>
+        <button class="btn btn-primary" id="export-btn"><i class="fa-solid fa-file-export"></i> Export</button>
+    </div>
+</header>
+
+<div class="ws-grid">
+
+    <!-- LEFT -->
+    <aside class="ws-panel ws-left">
+        <div class="tabs" role="tablist">
+            <button role="tab" class="tab active" data-tab="scene">Scene</button>
+            <button role="tab" class="tab" data-tab="furniture">Furniture</button>
+            <button role="tab" class="tab" data-tab="capture">Capture</button>
+            <button role="tab" class="tab" data-tab="materials">Materials</button>
+        </div>
+
+        <section class="tab-panel active" data-panel="scene">
+            <h4>Environment</h4>
+            <p class="muted small" id="environment-info"></p>
+            <h4>Objects <span class="count" id="object-count">0</span></h4>
+            <ul class="hierarchy" id="hierarchy"></ul>
+            <h4>Lights</h4>
+            <ul class="hierarchy" id="light-list"></ul>
+        </section>
+
+        <section class="tab-panel" data-panel="furniture">
+            <input type="search" id="furniture-search" placeholder="Search furniture" aria-label="Search furniture">
+            <p class="muted small" id="size-note"></p>
+            <div class="catalog-list" id="furniture-list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="capture">
+            <div class="capture-block" id="capture-image">
+                <h4><i class="fa-regular fa-images"></i> Photos</h4>
+                <p class="muted small" id="image-hint"></p>
+                <label class="dropzone">
+                    <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" multiple>
+                    <span>Choose photos</span>
+                </label>
+                <button class="btn btn-primary btn-block" id="reconstruct-image-btn">Reconstruct from photos</button>
+            </div>
+            <div class="capture-block" id="capture-video">
+                <h4><i class="fa-solid fa-video"></i> Walkthrough video</h4>
+                <p class="muted small" id="video-hint"></p>
+                <label class="dropzone">
+                    <input type="file" id="video-input" accept="video/mp4,video/quicktime">
+                    <span>Choose a video</span>
+                </label>
+                <button class="btn btn-primary btn-block" id="reconstruct-video-btn">Reconstruct from video</button>
+            </div>
+            <div class="upload-progress" id="upload-progress" hidden>
+                <div class="bar"><div class="fill" id="upload-fill"></div></div>
+                <span id="upload-label"></span>
+            </div>
+            <ul class="upload-results" id="upload-results"></ul>
+            <h4>Source files <span class="count" id="source-count">0</span></h4>
+            <div class="thumb-grid" id="source-grid"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="materials">
+            <h4>Surfaces</h4>
+            <div class="surface-editor" id="surface-editor"></div>
+            <h4>Material presets</h4>
+            <div class="swatch-grid" id="material-grid"></div>
+        </section>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="ws-viewport" id="viewport">
+        <canvas id="viewport-canvas" aria-label="3D viewport"></canvas>
+        <div class="viewport-overlay top-left" id="viewport-badge"></div>
+        <div class="viewport-overlay bottom-left muted small" id="viewport-help">
+            Drag to orbit · Right-drag to pan · Scroll to zoom · Click an object to select · W/E/R move/rotate/scale
+        </div>
+        <div class="viewport-toolbar" role="toolbar" aria-label="Viewport tools">
+            <button class="icon-btn active" data-mode="translate" title="Move (W)"><i class="fa-solid fa-up-down-left-right"></i></button>
+            <button class="icon-btn" data-mode="rotate" title="Rotate (E)"><i class="fa-solid fa-rotate"></i></button>
+            <button class="icon-btn" data-mode="scale" title="Scale (R)"><i class="fa-solid fa-maximize"></i></button>
+            <button class="icon-btn" id="frame-btn" title="Frame scene (F)"><i class="fa-solid fa-expand"></i></button>
+        </div>
+        <div class="webgl-error" id="webgl-error" hidden>Your browser could not start WebGL, so the 3D preview is unavailable.</div>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="ws-panel ws-right">
+        <div class="tabs" role="tablist">
+            <button role="tab" class="tab active" data-tab="ai">AI Designer</button>
+            <button role="tab" class="tab" data-tab="props">Properties</button>
+            <button role="tab" class="tab" data-tab="lighting">Lighting</button>
+        </div>
+
+        <section class="tab-panel active" data-panel="ai">
+            <form id="ai-form">
+                <label for="ai-prompt" class="small muted">Describe the change</label>
+                <textarea id="ai-prompt" rows="4" maxlength="1000"
+                    placeholder="Convert this room into a luxurious modern bedroom with a king-size bed and warm indirect lighting."></textarea>
+                <div class="chip-row" id="ai-examples"></div>
+                <button type="submit" class="btn btn-primary btn-block" id="ai-submit"><i class="fa-solid fa-wand-magic-sparkles"></i> Propose changes</button>
+            </form>
+            <div class="ai-proposal" id="ai-proposal" hidden>
+                <h4>Proposal</h4>
+                <p id="ai-summary"></p>
+                <ol class="op-list" id="ai-ops"></ol>
+                <div class="dialog-actions">
+                    <button class="btn btn-ghost" id="ai-discard">Discard</button>
+                    <button class="btn btn-primary" id="ai-apply">Apply</button>
+                </div>
+            </div>
+            <p class="form-error" id="ai-error" role="alert"></p>
+        </section>
+
+        <section class="tab-panel" data-panel="props">
+            <div id="props-empty" class="muted small">Select an object in the viewport or the Scene list.</div>
+            <form id="props-form" hidden>
+                <label>Name <input name="name" maxlength="80"></label>
+                <fieldset class="vec3"><legend>Position (m)</legend>
+                    <input name="px" type="number" step="any"><input name="py" type="number" step="any"><input name="pz" type="number" step="any">
+                </fieldset>
+                <fieldset class="vec3"><legend>Rotation (°)</legend>
+                    <input name="rx" type="number" step="any"><input name="ry" type="number" step="any"><input name="rz" type="number" step="any">
+                </fieldset>
+                <fieldset class="vec3"><legend>Scale</legend>
+                    <input name="sx" type="number" step="any" min="0.01"><input name="sy" type="number" step="any" min="0.01"><input name="sz" type="number" step="any" min="0.01">
+                </fieldset>
+                <label>Material <select name="material" id="props-material"></select></label>
+                <p class="muted small" id="props-size"></p>
+                <label class="toggle"><input type="checkbox" name="locked"> Locked</label>
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-danger" id="props-delete"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                    <button type="submit" class="btn btn-primary">Apply</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tab-panel" data-panel="lighting">
+            <div id="lighting-editor"></div>
+            <button class="btn btn-ghost btn-block" id="add-light-btn"><i class="fa-regular fa-lightbulb"></i> Add warm point light</button>
+            <h4>Measured size</h4>
+            <p class="muted small">Only enter measurements you have taken. Lionex never guesses room dimensions.</p>
+            <form id="dims-form" class="vec3-form">
+                <label>W <input name="width" type="number" step="0.01" min="0.5" max="500"></label>
+                <label>D <input name="depth" type="number" step="0.01" min="0.5" max="500"></label>
+                <label>H <input name="height" type="number" step="0.01" min="1.5" max="100"></label>
+                <button type="submit" class="btn btn-ghost">Set</button>
+            </form>
+        </section>
+    </aside>
+
+    <!-- BOTTOM -->
+    <footer class="ws-bottom">
+        <div class="bottom-col">
+            <h4>Revisions</h4>
+            <ol class="timeline" id="timeline"></ol>
+        </div>
+        <div class="bottom-col">
+            <h4>Jobs</h4>
+            <ul class="job-list" id="job-list"></ul>
+        </div>
+    </footer>
+</div>
+
+<dialog class="reality-dialog" id="unity-dialog">
+    <div class="dialog-form">
+        <h2>Open in Lionex Reality (Unity)</h2>
+        <h4>Standalone headset (Quest)</h4>
+        <p class="muted small">Start Lionex Reality in the headset and choose “Pair”. Enter the 8-character code it shows.</p>
+        <form id="pair-form" class="pair-form">
+            <input id="pair-code" maxlength="9" placeholder="ABCD-2345" autocomplete="off" aria-label="Headset pairing code">
+            <button type="submit" class="btn btn-primary">Pair headset</button>
+        </form>
+        <p class="small" id="pair-result" role="status"></p>
+        <h4>Desktop or PC VR</h4>
+        <p class="muted small">Paste these into the Lionex Reality desktop or VR app. The access key only opens this project,
+            expires in <span id="unity-ttl"></span> minutes, and is not your Lionex password.</p>
+        <label>Server <input id="unity-api" readonly></label>
+        <label>Project <input id="unity-project" readonly></label>
+        <label>Access key <textarea id="unity-token" rows="3" readonly></textarea></label>
+        <div class="dialog-actions">
+            <button class="btn btn-ghost" id="unity-copy">Copy all</button>
+            <button class="btn btn-primary" id="unity-close">Done</button>
+        </div>
+    </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/reality_workspace.js') }}"></script>
+</body>
+</html>

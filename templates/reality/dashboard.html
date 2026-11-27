@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reality Studio • Lionex</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reality.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/lionex_favicon.png') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body class="reality-body">
+
+<div class="reality-ambient" aria-hidden="true"></div>
+
+<div class="reality-app">
+
+    <aside class="reality-sidebar">
+        <a href="/reality" class="reality-brand">
+            <img src="{{ url_for('static', filename='images/lionex_favicon.png') }}" alt="Lionex" class="reality-brand-logo">
+            <div class="brand-copy">
+                <strong>Reality</strong>
+                <span>Spaces in 3D</span>
+            </div>
+        </a>
+        <nav class="reality-nav">
+            <a href="/reality" class="nav-item active"><i class="fa-solid fa-cube"></i><span>Reality Studio</span></a>
+            <a href="#new" class="nav-item" data-start="image"><i class="fa-regular fa-images"></i><span>Image to 3D</span></a>
+            <a href="#new" class="nav-item" data-start="video"><i class="fa-solid fa-video"></i><span>Video to 3D</span></a>
+            <a href="#new" class="nav-item" data-start="design"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Interior Designer</span></a>
+            <a href="#projects" class="nav-item"><i class="fa-regular fa-folder-open"></i><span>My Projects</span></a>
+        </nav>
+        <div class="reality-sidebar-foot">
+            <a href="/studio" class="nav-item"><i class="fa-solid fa-palette"></i><span>MyStudio</span></a>
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-arrow-left"></i><span>Back to Lionex</span></a>
+        </div>
+    </aside>
+
+    <main class="reality-main">
+
+        <header class="reality-hero">
+            <div>
+                <p class="eyebrow">Lionex Reality</p>
+                <h1>Turn real spaces into editable 3D.</h1>
+                <p class="hero-copy">Capture a room with photos or a walkthrough video, redesign it with the AI interior designer, and walk through it in 3D or VR.</p>
+            </div>
+            <button class="btn btn-primary" id="new-project-btn" type="button"><i class="fa-solid fa-plus"></i> New project</button>
+        </header>
+
+        {% if not available %}
+        <div class="notice notice-error" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Lionex Reality is temporarily unavailable. The rest of Lionex is not affected.
+        </div>
+        {% endif %}
+
+        <section class="feature-grid" aria-label="What you can do">
+            <article class="feature-card" data-start="image">
+                <i class="fa-regular fa-images"></i>
+                <h3>Image to 3D</h3>
+                <p>Upload overlapping photos of a space. Lionex checks sharpness, duplicates and coverage before reconstruction.</p>
+            </article>
+            <article class="feature-card" data-start="video">
+                <i class="fa-solid fa-video"></i>
+                <h3>Video to 3D</h3>
+                <p>Upload a slow MP4 or MOV walkthrough. Lionex extracts sharp, distinct frames for reconstruction.</p>
+            </article>
+            <article class="feature-card" data-start="design">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <h3>Interior Designer</h3>
+                <p>Describe the change. The AI proposes validated edits you review, apply and undo.</p>
+            </article>
+            <article class="feature-card" data-start="design">
+                <i class="fa-solid fa-vr-cardboard"></i>
+                <h3>Walkthrough &amp; VR</h3>
+                <p>Walk the space in your browser, or open it in the Lionex Reality Unity app.</p>
+            </article>
+        </section>
+
+        <div class="provider-banner" id="provider-banner" hidden>
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="provider-banner-text"></span>
+        </div>
+
+        <section class="projects-section" id="projects">
+            <div class="section-head">
+                <h2>My projects</h2>
+                <label class="toggle"><input type="checkbox" id="show-archived"> Show archived</label>
+            </div>
+            <div class="project-grid" id="project-grid" aria-live="polite">
+                <div class="empty-state" id="projects-loading">Loading projects…</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<dialog class="reality-dialog" id="new-project-dialog">
+    <form method="dialog" id="new-project-form" class="dialog-form">
+        <h2>New Reality project</h2>
+        <label>Project name
+            <input name="title" required maxlength="120" placeholder="e.g. Master bedroom redesign">
+        </label>
+        <label>Space type
+            <select name="space_type">
+                {% for t in space_types %}
+                <option value="{{ t }}">{{ t.replace('_', ' ').title() }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Notes <span class="muted">(optional)</span>
+            <textarea name="description" maxlength="2000" rows="3" placeholder="What do you want to achieve?"></textarea>
+        </label>
+        <input type="hidden" name="start" value="">
+        <p class="form-error" id="new-project-error" role="alert"></p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-ghost" value="cancel" id="new-project-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" value="create">Create project</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reality_dashboard.js') }}"></script>
+</body>
+</html>

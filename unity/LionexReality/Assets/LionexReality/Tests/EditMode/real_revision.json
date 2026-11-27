@@ -1,0 +1,184 @@
+{
+ "id": 8,
+ "number": 8,
+ "source": "user",
+ "message": "Entered measured room size",
+ "scene": {
+  "space": {
+   "type": "bedroom",
+   "dimensions": {
+    "depth": 5.1,
+    "width": 4.2,
+    "height": 2.8,
+    "source": "user"
+   }
+  },
+  "units": "meters",
+  "lights": [
+   {
+    "id": "lgt_ambient0",
+    "name": "Ambient",
+    "type": "ambient",
+    "color": "#FFFFFF",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "intensity": 0.6
+   },
+   {
+    "id": "lgt_sun00001",
+    "name": "Key light",
+    "type": "directional",
+    "color": "#FFF4E5",
+    "position": [
+     4,
+     8,
+     3
+    ],
+    "intensity": 1.2
+   }
+  ],
+  "schema": "lionex.reality.scene",
+  "objects": [
+   {
+    "id": "obj_bb9c82d85ed2",
+    "name": "King-size bed",
+    "size": [
+     1.93,
+     1.1,
+     2.13
+    ],
+    "locked": false,
+    "asset_id": null,
+    "category": "bed",
+    "material": "walnut_wood",
+    "transform": {
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      90.0,
+      0.0
+     ]
+    },
+    "catalog_id": "bed_king",
+    "size_source": "catalog"
+   },
+   {
+    "id": "obj_bbde608e4e84",
+    "name": "Nightstand",
+    "size": [
+     0.5,
+     0.55,
+     0.4
+    ],
+    "locked": false,
+    "asset_id": null,
+    "category": "storage",
+    "material": "walnut_wood",
+    "transform": {
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "catalog_id": "nightstand",
+    "size_source": "catalog"
+   },
+   {
+    "id": "obj_a1238cef426d",
+    "name": "Wardrobe",
+    "size": [
+     1.8,
+     2.2,
+     0.6
+    ],
+    "locked": false,
+    "asset_id": null,
+    "category": "storage",
+    "material": "walnut_wood",
+    "transform": {
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      -1.5,
+      0.0,
+      1.5
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "catalog_id": "wardrobe",
+    "size_source": "catalog"
+   }
+  ],
+  "version": 1,
+  "surfaces": {
+   "floor": {
+    "material": "marble_white"
+   },
+   "walls": {
+    "material": null
+   },
+   "ceiling": {
+    "material": null
+   }
+  },
+  "materials": {
+   "oak_wood": {
+    "name": "Natural oak",
+    "color": "#B8875A",
+    "preset": "oak_wood",
+    "metalness": 0.0,
+    "roughness": 0.55
+   },
+   "walnut_wood": {
+    "name": "Walnut",
+    "color": "#5C3B24",
+    "preset": "walnut_wood",
+    "metalness": 0.0,
+    "roughness": 0.5
+   },
+   "marble_white": {
+    "name": "Polished white marble",
+    "color": "#F2F1EC",
+    "preset": "marble_white",
+    "metalness": 0.0,
+    "roughness": 0.15
+   }
+  },
+  "environment": {
+   "mesh_asset_id": null,
+   "source_job_id": null,
+   "representation": "none",
+   "splat_asset_id": null
+  }
+ }
+}

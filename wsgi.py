@@ -9,6 +9,7 @@ from run import (
     lionex_ai_worker,
     ai_post_worker,
     studio_generation_worker,
+    start_reality,
 )
 
 logger = logging.getLogger("gunicorn.error")
@@ -57,6 +58,8 @@ def initialize_application():
     with app.app_context():
         init_db()
         create_studio_tables()
+        # Lionex Reality: never blocks startup; disables itself on failure.
+        start_reality(app)
 
     logger.info("Lionex database initialization completed.")
     start_background_workers()

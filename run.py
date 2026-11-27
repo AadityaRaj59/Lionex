@@ -204,6 +204,10 @@ app.register_blueprint(studio_bp)
 # Future blueprints
 app.register_blueprint(reels_bp)
 app.register_blueprint(pulse_bp)
+
+# Lionex Reality (isolated module; disables itself on failure)
+from services.reality import init_reality, start_reality
+init_reality(app, csrf)
 # app.register_blueprint(posts_bp)
 # app.register_blueprint(chat_bp)
 # app.register_blueprint(profile_bp)
@@ -6255,6 +6259,9 @@ if __name__ == "__main__":
 
         # Initialize MyStudio database tables
         create_studio_tables()
+
+        # Initialize Lionex Reality tables and worker
+        start_reality(app)
 
 
     # Lionex AI citizen worker
