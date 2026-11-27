@@ -35,6 +35,44 @@ FURNITURE = {
     "reception_desk": ("Reception desk", "table", [2.40, 1.10, 0.80], "marble_white"),
     "stage_platform": ("Stage platform", "structure", [6.00, 0.60, 4.00], "velvet_burgundy"),
     "bar_counter": ("Bar counter", "table", [3.00, 1.10, 0.60], "walnut_wood"),
+    # Kitchen, bathroom and living additions (models from the Kenney Furniture Kit)
+    "fridge": ("Fridge", "kitchen", [0.70, 1.80, 0.70], "plaster_white"),
+    "stove": ("Electric stove", "kitchen", [0.76, 0.90, 0.65], "black_leather"),
+    "kitchen_sink": ("Kitchen sink unit", "kitchen", [0.80, 0.90, 0.60], "plaster_white"),
+    "kitchen_cabinet": ("Kitchen base cabinet", "kitchen", [0.60, 0.90, 0.60], "oak_wood"),
+    "kitchen_upper_cabinet": ("Kitchen wall cabinet", "kitchen", [0.60, 0.70, 0.35], "oak_wood"),
+    "bar_stool": ("Bar stool", "seating", [0.40, 0.75, 0.40], "black_leather"),
+    "bathtub": ("Bathtub", "bathroom", [1.70, 0.60, 0.75], "plaster_white"),
+    "toilet": ("Toilet", "bathroom", [0.40, 0.80, 0.70], "plaster_white"),
+    "shower": ("Shower", "bathroom", [0.90, 2.10, 0.90], "crystal_glass"),
+    "bathroom_sink": ("Bathroom sink", "bathroom", [0.60, 0.85, 0.45], "plaster_white"),
+    "washer": ("Washing machine", "appliance", [0.60, 0.85, 0.60], "plaster_white"),
+    "tv_modern": ("Television", "appliance", [1.25, 0.80, 0.25], "black_leather"),
+    "side_table": ("Side table", "table", [0.50, 0.55, 0.50], "oak_wood"),
+    "ottoman": ("Ottoman", "seating", [0.80, 0.42, 0.80], "linen_beige"),
+    "lounge_design_sofa": ("Designer sofa", "seating", [2.00, 0.80, 0.90], "velvet_emerald"),
+}
+
+# Real 3D models for catalog items: Kenney Furniture Kit 2.0, CC0 (public domain),
+# stored in static/reality/models/kenney-furniture/ with its License.txt.
+# Each model is scaled to fit the item's catalog size exactly, so sizes stay honest.
+# Items without an entry render as a proportioned box.
+MODEL_BASE_URL = "/static/reality/models/kenney-furniture/"
+CATALOG_MODELS = {
+    "bed_king": "bedDouble.glb", "bed_queen": "bedDouble.glb", "bed_single": "bedSingle.glb",
+    "nightstand": "cabinetBedDrawerTable.glb", "wardrobe": "bookcaseClosedDoors.glb",
+    "dresser": "cabinetBedDrawer.glb", "sofa_3": "loungeSofa.glb", "sofa_l": "loungeSofaCorner.glb",
+    "armchair": "loungeChair.glb", "dining_chair": "chair.glb", "banquet_chair": "chairCushion.glb",
+    "office_chair": "chairDesk.glb", "coffee_table": "tableCoffee.glb", "dining_table_6": "table.glb",
+    "round_table_10": "tableRound.glb", "desk": "desk.glb", "conference_table": "tableCross.glb",
+    "tv_unit": "cabinetTelevision.glb", "bookshelf": "bookcaseOpen.glb", "rug_large": "rugRectangle.glb",
+    "plant_tall": "pottedPlant.glb", "floor_lamp": "lampRoundFloor.glb", "pendant_light": "lampSquareCeiling.glb",
+    "reception_desk": "deskCorner.glb", "bar_counter": "kitchenBar.glb",
+    "fridge": "kitchenFridgeLarge.glb", "stove": "kitchenStoveElectric.glb", "kitchen_sink": "kitchenSink.glb",
+    "kitchen_cabinet": "kitchenCabinetDrawer.glb", "kitchen_upper_cabinet": "kitchenCabinetUpper.glb",
+    "bar_stool": "stoolBar.glb", "bathtub": "bathtub.glb", "toilet": "toilet.glb", "shower": "shower.glb",
+    "bathroom_sink": "bathroomSink.glb", "washer": "washer.glb", "tv_modern": "televisionModern.glb",
+    "side_table": "sideTable.glb", "ottoman": "loungeSofaOttoman.glb", "lounge_design_sofa": "loungeDesignSofa.glb",
 }
 
 MATERIALS = {
@@ -72,8 +110,10 @@ def furniture_item(catalog_id):
     if not entry:
         return None
     name, category, size, material = entry
+    model = CATALOG_MODELS.get(catalog_id)
     return {"catalog_id": catalog_id, "name": name, "category": category,
-            "size": list(size), "material": material}
+            "size": list(size), "material": material,
+            "model_url": MODEL_BASE_URL + model if model else None}
 
 
 def material_preset(material_id):
@@ -91,4 +131,5 @@ def public_catalog():
         "materials": [{"id": k, **material_preset(k)} for k in MATERIALS],
         "space_types": SPACE_TYPES,
         "size_note": "Furniture sizes are typical catalog dimensions, not measurements of your space.",
+        "models_credit": "Furniture models: Kenney Furniture Kit (CC0), www.kenney.nl",
     }

@@ -215,3 +215,19 @@ def test_identify_model_file(tmp_path):
     html.write_bytes(b"<html><script>")
     with pytest.raises(ProviderError):
         identify_model_file(html)
+
+
+# ----------------------------------------------------------------- catalog
+
+def test_catalog_models_exist_and_are_glb():
+    from pathlib import Path
+    from services.reality.catalog import CATALOG_MODELS, FURNITURE, MODEL_BASE_URL, public_catalog
+    root = Path(__file__).resolve().parents[2]
+    assert set(CATALOG_MODELS) <= set(FURNITURE)
+    for item in public_catalog()["furniture"]:
+        if item["model_url"] is None:
+            continue
+        assert item["model_url"].startswith(MODEL_BASE_URL)
+        path = root / item["model_url"].lstrip("/")
+        assert path.read_bytes()[:4] == b"glTF", path
+    assert (root / "static/reality/models/kenney-furniture/License.txt").read_text().find("CC0") >= 0

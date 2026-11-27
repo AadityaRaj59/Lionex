@@ -1,5 +1,11 @@
 # Lionex Reality — Changelog
 
+## 2026-11-27: Real furniture models and provider research
+
+**Added:** 140 GLB models from the Kenney Furniture Kit 2.0 (CC0, `static/reality/models/kenney-furniture/`, 2.3 MB, licence included); 15 new catalog items (kitchen, bathroom, appliances, living); 40 of 42 catalog items now render as real models, fitted to their catalog size, in both the web viewer and Unity (Unity path unverified); a provider research and recommendation section in `REALITY_PROVIDER_SETUP.md`.
+
+**Tests:** Python 63 passed (+1 catalog-model check); C# 29 passed (catalog model URL parsing, plus a live GLB download from the server); browser check of the real models.
+
 ## 2026-11-27: Headset pairing
 
 **Added:** `services/reality/pairing.py`, `reality_pairings` table, `POST /reality/api/projects/<id>/pair`, `POST /reality/api/client/pair/start`, `POST /reality/api/client/pair/poll`, a "Pair headset" field in the workspace's Unity dialog, Unity `PairingClient` (core), `RealityServerConfig`, pairing in `RealityApp` and the desktop panel, and an in-headset code display in `VrSupport`.

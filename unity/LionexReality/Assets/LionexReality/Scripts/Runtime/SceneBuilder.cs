@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Lionex.Reality.Core;
@@ -41,9 +42,14 @@ namespace Lionex.Reality
             _root = new GameObject("Lionex Reality Scene").transform;
         }
 
+        IReadOnlyDictionary<string, CatalogItem> _catalog = new Dictionary<string, CatalogItem>();
+
         public async Task BuildAsync(SceneDocument scene, IReadOnlyDictionary<string, AssetInfo> assets,
-                                     CancellationToken cancellation)
+                                     IReadOnlyList<CatalogItem> furniture, CancellationToken cancellation)
         {
+            var catalog = new Dictionary<string, CatalogItem>();
+            foreach (var item in furniture ?? new List<CatalogItem>()) catalog[item.CatalogId] = item;
+            _catalog = catalog;
             // A newer revision may arrive while models download; the older build then stops.
             var generation = ++_generation;
             if (_content != null) UnityEngine.Object.Destroy(_content.gameObject);
@@ -187,6 +193,25 @@ namespace Lionex.Reality
                     bounds = AddProxy(go, obj, scene);
                 }
             }
+            else if (obj.CatalogId != null && _catalog.TryGetValue(obj.CatalogId, out var item) && item.ModelUrl != null)
+            {
+                bounds = AddProxy(go, obj, scene); // shown until the model loads, kept if it fails
+                try
+                {
+                    var modelAsset = new AssetInfo { Id = "catalog:" + item.CatalogId, Kind = "object_model",
+                                                     MimeType = "model/gltf-binary", OriginalName = item.Name, DownloadUrl = item.ModelUrl };
+                    var model = await _models.InstantiateAsync(modelAsset, go.transform, cancellation);
+                    var tint = obj.Material != null && obj.Material != item.DefaultMaterial
+                        ? _materials.Get(scene.ResolveMaterial(obj.Material)) : null;
+                    FitModel(go.transform, model, obj.Size ?? item.Size, tint);
+                    var proxy = go.transform.Find("Proxy");
+                    if (proxy != null) UnityEngine.Object.Destroy(proxy.gameObject);
+                }
+                catch (Exception error) when (!(error is OperationCanceledException))
+                {
+                    Warning?.Invoke($"Could not load the model for {obj.Name}; showing a box instead. ({error.Message})");
+                }
+            }
             else
             {
                 bounds = AddProxy(go, obj, scene);
@@ -213,6 +238,26 @@ namespace Lionex.Reality
             var bounds = new Bounds(new Vector3(0, s.y / 2f, 0), s);
             AddBoxCollider(go, bounds);
             return bounds;
+        }
+
+        /// <summary>
+        /// Scale a catalog model per axis to exactly the item's size (W×H×D m) and place its base
+        /// centre at the owner's origin, matching the web viewer. Optionally tint every renderer.
+        /// </summary>
+        static void FitModel(Transform owner, GameObject model, Vec3 size, Material tint)
+        {
+            var raw = LocalRendererBounds(owner, model);
+            var target = new Vector3((float)size.X, (float)size.Y, (float)size.Z);
+            var scale = new Vector3(target.x / Mathf.Max(raw.size.x, 1e-4f), target.y / Mathf.Max(raw.size.y, 1e-4f),
+                                    target.z / Mathf.Max(raw.size.z, 1e-4f));
+            model.transform.localScale = Vector3.Scale(model.transform.localScale, scale);
+            var fitted = LocalRendererBounds(owner, model);
+            model.transform.localPosition -= new Vector3(fitted.center.x, fitted.min.y, fitted.center.z);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+                if (tint != null) renderer.sharedMaterials = Enumerable.Repeat(tint, renderer.sharedMaterials.Length).ToArray();
+            }
         }
 
         static void AddBoxCollider(GameObject go, Bounds localBounds)

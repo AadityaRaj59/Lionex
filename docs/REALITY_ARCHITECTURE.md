@@ -28,6 +28,7 @@ templates/reality/             dashboard.html, workspace.html
 static/js/reality_*.js         vanilla JS; ES module plus vendored three.js for the viewport
 static/css/reality.css         MyStudio palette and tokens
 static/vendor/three/           three.js 0.187.0 (MIT), unmodified, only the files that are imported
+static/reality/models/         Kenney Furniture Kit 2.0 GLB models (CC0) used for catalog furniture
 tests/reality/                 pytest: unit + API + worker, each run uses its own throwaway database
 ```
 

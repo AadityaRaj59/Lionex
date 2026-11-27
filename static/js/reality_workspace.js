@@ -161,7 +161,7 @@ class Viewer {
 
     clear(group) {
         group.traverse((node) => {
-            if (node.geometry) node.geometry.dispose();
+            if (node.geometry && !node.userData.sharedGeometry) node.geometry.dispose();
             if (node.material && !node.userData.sharedMaterial) {
                 (Array.isArray(node.material) ? node.material : [node.material]).forEach((m) => m.dispose());
             }
@@ -244,8 +244,21 @@ class Viewer {
             this.loadModel(asset).then((model) => {
                 if (!model) return;
                 const clone = model.clone(true);
-                clone.traverse((n) => { if (n.isMesh) { n.castShadow = true; n.userData.objectId = obj.id; } });
+                clone.traverse((n) => { if (n.isMesh) { n.castShadow = true; n.userData.objectId = obj.id; n.userData.sharedGeometry = true; n.userData.sharedMaterial = true; } });
                 group.add(clone);
+            });
+        } else if (this.catalogModels && this.catalogModels.get(obj.catalog_id)?.model_url) {
+            // Real catalog model (Kenney Furniture Kit, CC0) fitted to the catalog size.
+            const item = this.catalogModels.get(obj.catalog_id);
+            const pick = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]),
+                new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+            pick.position.y = size[1] / 2;
+            pick.userData.objectId = obj.id;
+            group.add(pick);
+            const override = obj.material && obj.material !== item.material ? this.material(doc.materials, obj.material) : null;
+            this.loadUrl(item.model_url).then((model) => {
+                if (!model) return;
+                group.add(this.fitModel(model, size, obj.id, override));
             });
         } else {
             const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), this.material(doc.materials, obj.material));
@@ -260,6 +273,38 @@ class Viewer {
         }
         this.groups.objects.add(group);
         this.objectNodes.set(obj.id, group);
+    }
+
+    loadUrl(url) {
+        if (!this.modelCache.has(url)) {
+            this.modelCache.set(url, this.loader.loadAsync(url)
+                .then((gltf) => gltf.scene)
+                .catch(() => null)); // falls back to the invisible pick box only
+        }
+        return this.modelCache.get(url);
+    }
+
+    /** Clone a model, scale it per axis to exactly `size` (W×H×D m) and put its base centre at the origin. */
+    fitModel(model, size, objectId, overrideMaterial) {
+        const clone = model.clone(true);
+        clone.updateMatrixWorld(true);
+        const raw = new THREE.Box3().setFromObject(clone).getSize(new THREE.Vector3());
+        clone.scale.multiply(new THREE.Vector3(
+            size[0] / Math.max(raw.x, 1e-4), size[1] / Math.max(raw.y, 1e-4), size[2] / Math.max(raw.z, 1e-4)));
+        clone.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(clone);
+        const centre = box.getCenter(new THREE.Vector3());
+        clone.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z));
+        clone.traverse((node) => {
+            if (!node.isMesh) return;
+            node.castShadow = true;
+            node.receiveShadow = true;
+            node.userData.objectId = objectId;
+            node.userData.sharedGeometry = true; // owned by the cached source model
+            if (overrideMaterial) node.material = overrideMaterial;
+            node.userData.sharedMaterial = !overrideMaterial; // source materials are shared; overrides are per object
+        });
+        return clone;
     }
 
     loadModel(asset) {
@@ -972,6 +1017,7 @@ async function loadProject() {
 async function init() {
     const [catalog, status] = await Promise.all([api("/reality/api/catalog"), api("/reality/api/status")]);
     state.catalog = catalog;
+    viewer.catalogModels = new Map(catalog.furniture.map((item) => [item.catalog_id, item]));
     state.limits = status.limits;
     $("image-hint").textContent = `JPEG, PNG or WebP, up to ${status.limits.max_image_mb} MB each. ` +
         `At least ${status.limits.min_images} sharp, overlapping photos taken from different positions.`;

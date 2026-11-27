@@ -71,6 +71,10 @@ namespace Lionex.Reality.Core
         public string Name { get; set; }
         public string Category { get; set; }
         public Vec3 Size { get; set; }
+        /// <summary>Default material id; when an object keeps it, the model's own colours are shown.</summary>
+        public string DefaultMaterial { get; set; }
+        /// <summary>Public GLB model for this item (server-relative), or null for a proxy box.</summary>
+        public string ModelUrl { get; set; }
     }
 
     public sealed class ProjectSnapshot
@@ -223,6 +227,8 @@ namespace Lionex.Reality.Core
                     Name = (string)f["name"],
                     Category = (string)f["category"],
                     Size = SceneDocument.ReadVec3(f["size"], Vec3.One),
+                    DefaultMaterial = (string)f["material"],
+                    ModelUrl = (string)f["model_url"],
                 }).ToList(),
                 MaterialPresets = (catalog["materials"] as JArray ?? new JArray()).OfType<JObject>()
                     .Select(m => MaterialDef.From((string)m["id"], m)).ToList(),

@@ -161,7 +161,7 @@ namespace Lionex.Reality.Core.Tests
                 ["assets"] = new JArray(),
                 ["catalog"] = new JObject
                 {
-                    ["furniture"] = new JArray(new JObject { ["catalog_id"] = "desk", ["name"] = "Desk", ["category"] = "table", ["size"] = new JArray(1.4, 0.75, 0.7) }),
+                    ["furniture"] = new JArray(new JObject { ["catalog_id"] = "desk", ["name"] = "Desk", ["category"] = "table", ["size"] = new JArray(1.4, 0.75, 0.7), ["material"] = "oak_wood", ["model_url"] = "/static/reality/models/kenney-furniture/desk.glb" }),
                     ["materials"] = new JArray(new JObject { ["id"] = "oak_wood", ["name"] = "Oak", ["color"] = "#B8875A", ["roughness"] = 0.55, ["metalness"] = 0 }),
                 },
             }.ToString();
@@ -181,6 +181,10 @@ namespace Lionex.Reality.Core.Tests
             Assert.AreEqual("https://lionex.example/reality/api/client/project", http.Requests[0].Url);
             Assert.AreEqual(3, snapshot.Revision.Scene.Objects.Count);
             Assert.AreEqual("Desk", snapshot.Furniture[0].Name);
+            Assert.AreEqual("/static/reality/models/kenney-furniture/desk.glb", snapshot.Furniture[0].ModelUrl);
+            Assert.AreEqual("oak_wood", snapshot.Furniture[0].DefaultMaterial);
+            Assert.AreEqual("https://lionex.example/static/reality/models/kenney-furniture/desk.glb",
+                            Conn().Resolve(snapshot.Furniture[0].ModelUrl));
         }
 
         [Test]

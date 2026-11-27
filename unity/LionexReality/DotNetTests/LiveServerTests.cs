@@ -61,6 +61,11 @@ namespace Lionex.Reality.Core.LiveTests
             Assert.That(snapshot.Furniture.Count, Is.GreaterThan(10));
             Assert.That(snapshot.MaterialPresets.Any(m => m.Id == "marble_white"));
             Assert.That(snapshot.Revision.Scene, Is.Not.Null);
+            // Catalog models are downloadable as real GLB files from the same server.
+            var bed = snapshot.Furniture.Single(f => f.CatalogId == "bed_king");
+            Assert.That(bed.ModelUrl, Does.EndWith(".glb"));
+            var bytes = await _api.DownloadAsync(new AssetInfo { Id = "catalog:bed_king", DownloadUrl = bed.ModelUrl }, 10_000_000);
+            Assert.AreEqual("glTF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
         }
 
         [Test]

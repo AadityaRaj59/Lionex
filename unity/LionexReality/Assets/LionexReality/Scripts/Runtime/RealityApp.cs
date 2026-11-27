@@ -167,7 +167,7 @@ namespace Lionex.Reality
             {
                 Warnings.Clear();
                 var snapshot = Session.Snapshot;
-                await Builder.BuildAsync(snapshot.Revision.Scene, snapshot.Assets, _lifetime.Token);
+                await Builder.BuildAsync(snapshot.Revision.Scene, snapshot.Assets, snapshot.Furniture, _lifetime.Token);
                 Selection.Reselect(selectedId);
                 if (_firstBuild)
                 {

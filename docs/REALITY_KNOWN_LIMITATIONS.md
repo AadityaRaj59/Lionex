@@ -6,7 +6,7 @@
 |---|---|---|
 | Compile and run the Unity Runtime/VR/Editor assemblies; fix package versions | No Unity Editor on the build machine | Open `unity/LionexReality` in Unity 6 LTS and follow `REALITY_UNITY_SETUP.md` |
 | VR on real hardware (PC VR, Quest build) | No headset or Unity here | A device plus an Android/OpenXR build |
-| 3D reconstruction / text-to-3D providers | APIs, licences and costs are unverified; paid APIs need approval | Owner picks a provider and approves the cost, then supplies an API key. See `REALITY_PROVIDER_SETUP.md` |
+| 3D reconstruction / object-generation providers | Research is done: MakeSplat recommended for rooms, Meshy for objects. Licences and costs need confirming; paid APIs need approval | Owner confirms terms, creates accounts and supplies API keys; then the adapters get written. See `REALITY_PROVIDER_SETUP.md` |
 | Charging credits for Reality | No existing debit rule (MyStudio never debits either) | Owner decides the prices and rules |
 | Gaussian-splat rendering in Unity | Needs a third-party renderer; licence must be checked | Owner approves a renderer |
 | Production deployment | Needs your hosting, ClamAV, persistent storage | See `REALITY_DEPLOYMENT.md` |
@@ -21,7 +21,7 @@
 
 ## Current behaviour to be aware of
 
-- Without a reconstruction, the 3D view is a **catalog preview**. Furniture is shown as proportioned boxes at typical catalog sizes, on an unmeasured floor unless the user enters measurements.
+- Without a reconstruction, the 3D view is a **catalog preview** on an unmeasured floor unless the user enters measurements. 40 of 42 catalog items use real low-poly models (Kenney Furniture Kit, CC0) scaled to typical catalog sizes; the chandelier and stage remain boxes. The models are stylised, not photoreal.
 - Browser Gaussian-splat display is a **point preview only**. Full splat rendering is planned for Unity.
 - Coverage checks are heuristics (sharpness, perceptual-hash de-duplication, counts). They are not a geometric coverage measurement.
 - Walls, floor and ceiling are only drawn after the user enters measured dimensions.
